@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html class="dark" lang="en">
+<head>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <script src="../app.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&amp;family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+    <style>
+        body { background-color: #0B0E14; color: #e5e2e3; font-family: 'Inter', sans-serif; }
+        .font-display { font-family: 'Space Grotesk', sans-serif; }
+    </style>
+</head>
+<body class="bg-[#0B0E14] text-[#e5e2e3] font-body-lg min-h-screen">
+<main class="pt-24 pb-32 px-5 max-w-4xl mx-auto">
+    <div class="mb-8 flex items-center justify-between">
+        <h1 class="text-2xl font-bold text-white font-display">Event Journal</h1>
+        <span class="bg-[#4edea3]/10 text-[#4edea3] px-3 py-1 rounded-full text-xs font-bold border border-[#4edea3]/20">LIVE</span>
+    </div>
+    <div id="logs-container" class="space-y-4">
+        <!-- Logs will be injected here -->
+        <div class="p-8 text-center opacity-50">
+            <p>Syncing log database...</p>
+        </div>
+    </div>
+</main>
+
+<script>
+    NetShield.injectTopBar('History');
+    NetShield.injectBottomNav('history');
+
+    function renderLogs() {
+        if (!window.Android) return;
+        const logs = JSON.parse(window.Android.getActivityLogs());
+        const container = document.getElementById('logs-container');
+        container.innerHTML = '';
+
+        logs.forEach(log => {
+            const card = document.createElement('div');
+            card.className = 'glass-card rounded-xl p-4 flex items-start gap-4 clickable';
+            card.onclick = () => NetShield.navigateTo('detailed_log_view');
+            card.innerHTML = `
+                <span class="material-symbols-outlined ${log.color}">${log.icon}</span>
+                <div class="flex-grow">
+                    <div class="flex justify-between items-start">
+                        <h3 class="font-mono text-white text-sm">${log.event}</h3>
+                        <span class="text-[10px] text-gray-500 font-mono">${log.time ? new Date(log.time).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}) + ' ' + new Date(log.time).toLocaleDateString([],{month:'short',day:'numeric'}) : '—'}</span>
+                    </div>
+                    <p class="text-xs text-gray-400 mt-1">${log.desc}</p>
+                </div>
+            `;
+            container.appendChild(card);
+        });
+    }
+    window.onload = renderLogs;
+</script>
+</body>
+</html>

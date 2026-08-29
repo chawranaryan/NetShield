@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html class="dark" lang="en">
+<head>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <script src="../app.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&amp;family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+    <style>
+        body { background-color: #0B0E14; color: #e5e2e3; font-family: 'Inter', sans-serif; }
+        .font-display { font-family: 'Space Grotesk', sans-serif; }
+    </style>
+</head>
+<body class="bg-[#0B0E14] text-[#e5e2e3] min-h-screen">
+<main class="pt-24 pb-32 px-5 max-w-2xl mx-auto space-y-6">
+    <section class="glass-card rounded-xl p-6 border border-white/10">
+        <div class="flex flex-col gap-4">
+            <label class="text-[10px] font-bold text-gray-500 uppercase tracking-widest">Target Host</label>
+            <div class="flex gap-2">
+                <input id="target-host" class="flex-1 bg-white/5 border border-white/10 rounded-lg py-3 px-4 text-[#4edea3] font-mono text-sm outline-none focus:border-[#4edea3] transition-all" placeholder="e.g. 8.8.8.8" type="text" value="8.8.8.8"/>
+            </div>
+            <button id="ping-btn" onclick="runPingTest()" class="w-full bg-yellow-500 text-black font-bold py-4 rounded-xl uppercase tracking-widest active:scale-95 transition-all clickable">
+                Transmit ICMP Packets
+            </button>
+        </div>
+    </section>
+
+    <div class="grid grid-cols-2 gap-4">
+        <div class="glass-card rounded-xl p-4 text-center border border-white/5">
+            <span class="text-[10px] text-gray-500 uppercase font-bold tracking-widest">Latency</span>
+            <div id="avg-latency" class="text-3xl font-bold text-[#4edea3] font-display mt-1">--</div>
+        </div>
+        <div class="glass-card rounded-xl p-4 text-center border border-white/5">
+            <span class="text-[10px] text-gray-500 uppercase font-bold tracking-widest">Status</span>
+            <div id="packet-status" class="text-xl font-bold text-gray-400 font-display mt-1">IDLE</div>
+        </div>
+    </div>
+
+    <div id="ping-log" class="glass-card rounded-xl p-4 font-mono text-[10px] text-gray-500 space-y-1 h-32 overflow-y-auto border border-white/5">
+        <p>> Terminal ready...</p>
+    </div>
+</main>
+
+<script>
+    NetShield.injectTopBar('Ping Test');
+    NetShield.injectBottomNav('tools');
+
+    let pingCount = 0;
+    let pingTarget = '';
+
+    async function runPingTest() {
+        const host   = document.getElementById('target-host').value.trim();
+        const btn    = document.getElementById('ping-btn');
+        const log    = document.getElementById('ping-log');
+        const status = document.getElementById('packet-status');
+
+        if (!host) return;
+
+        pingTarget = host;
+        pingCount  = 0;
+        btn.disabled = true;
+        btn.innerText = "PINGING...";
+        status.innerText = "ACTIVE";
+        status.className = "text-xl font-bold text-yellow-500 font-display mt-1";
+        document.getElementById('avg-latency').innerText = "--";
+        log.innerHTML = `<p class="text-yellow-500">> PING ${host} with 32 bytes of data:</p>`;
+
+        if (window.Android && window.Android.runPing) {
+            // Send 4 pings via callbacks; each onPingResult advances pingCount
+            for (let i = 0; i < 4; i++) {
+                window.Android.runPing(host);
+                await new Promise(r => setTimeout(r, 900));
+            }
+        } else {
+            log.innerHTML += '<p class="text-red-500">> Bridge offline.</p>';
+            btn.disabled = false;
+            btn.innerText = "Transmit ICMP Packets";
+        }
+    }
+
+    // FIX #21: callback, using response.time (not response.latency)
+    window.onPingResult = function(json) {
+        let res;
+        try { res = JSON.parse(json); } catch(_) { return; }
+
+        const log    = document.getElementById('ping-log');
+        const p      = document.createElement('p');
+        const host   = res.host || pingTarget;
+
+        if (res.success && res.time >= 0) {
+            p.innerText = `> Reply from ${host}: bytes=32 time=${res.time}ms TTL=117`;
+            document.getElementById('avg-latency').innerText = res.time + "ms";
+        } else {
+            p.className = "text-red-500";
+            p.innerText = `> Request timed out for icmp_seq ${pingCount + 1}`;
+        }
+        log.appendChild(p);
+        log.scrollTop = log.scrollHeight;
+
+        pingCount++;
+        if (pingCount >= 4) {
+            const btn    = document.getElementById('ping-btn');
+            const status = document.getElementById('packet-status');
+            btn.disabled = false;
+            btn.innerText = "Transmit ICMP Packets";
+            status.innerText = "DONE";
+            status.className = "text-xl font-bold text-[#4edea3] font-display mt-1";
+            NetShield.showToast("Ping sequence finished");
+        }
+    };
+</script>
+</body>
+</html>

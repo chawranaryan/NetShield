@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html class="dark" lang="en">
+<head>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <title>WiShield - Risk Engine Analysis</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="../app.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;600;700;900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+    <style>
+        body { background-color: #0B0E14; color: #e5e2e3; font-family: 'Inter', sans-serif; }
+        .font-display { font-family: 'Space Grotesk', sans-serif; }
+    </style>
+</head>
+<body class="bg-[#0B0E14] text-[#e5e2e3] min-h-screen">
+    <main class="pt-24 pb-32 px-5 max-w-xl mx-auto space-y-6">
+        <section class="glass-card rounded-2xl p-6 text-center border border-white/10 shadow-2xl relative overflow-hidden space-y-4">
+            <h2 class="text-xl font-black text-white font-display">System Risk Profile</h2>
+            <div class="relative w-44 h-44 mx-auto flex items-center justify-center">
+                <div class="w-36 h-36 rounded-full border-4 border-red-500 flex flex-col items-center justify-center bg-red-500/10 shadow-[0_0_40px_rgba(239,68,68,0.25)]">
+                    <span class="text-2xl font-black text-red-500 uppercase tracking-widest font-display">HIGH</span>
+                    <span class="text-[10px] text-gray-400 font-mono">Threat Score</span>
+                </div>
+            </div>
+            <p class="text-xs text-gray-400 max-w-xs mx-auto leading-relaxed">
+                Critical vulnerabilities identified on local segment. Isolation recommended.
+            </p>
+        </section>
+
+        <div class="space-y-3">
+            <h3 class="text-xs font-bold text-gray-400 uppercase tracking-widest px-1 font-mono">Identified Anomalies</h3>
+            <div onclick="NetShield.navigateTo('alert_details_screen')" class="glass-card p-4 rounded-2xl flex items-center justify-between border-l-4 border-red-500 clickable border-t border-r border-b border-white/5">
+                <div class="flex items-center gap-3">
+                    <span class="material-symbols-outlined text-red-400">warning</span>
+                    <div>
+                        <p class="font-bold text-white text-sm font-display">Credential Traffic Exposure</p>
+                        <p class="text-xs text-gray-400">Node A7 sending unencrypted auth headers</p>
+                    </div>
+                </div>
+                <span class="material-symbols-outlined text-gray-500">chevron_right</span>
+            </div>
+        </div>
+
+        <button onclick="NetShield.showToast('Applying security patches...'); NetShield.goBack();" class="w-full py-4 bg-[#4edea3] text-[#003824] font-bold rounded-xl active:scale-95 transition-all text-xs font-display uppercase tracking-widest shadow-[0_0_20px_rgba(78,222,163,0.25)]">
+            Mitigate Risk Profiles
+        </button>
+    </main>
+
+    <script>
+        NetShield.injectTopBar('Risk Engine');
+        NetShield.injectBottomNav('tools');
+    </script>
+</body>
+</html>

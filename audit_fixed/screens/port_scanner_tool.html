@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html class="dark" lang="en">
+<head>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <script src="../app.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&amp;family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+    <style>
+        body { background-color: #0B0E14; color: #e5e2e3; font-family: 'Inter', sans-serif; }
+        .font-display { font-family: 'Space Grotesk', sans-serif; }
+    </style>
+</head>
+<body class="bg-[#0B0E14] text-[#e5e2e3] min-h-screen">
+<main class="pt-24 pb-32 px-5 max-w-2xl mx-auto">
+    <section class="mb-8">
+        <h2 class="text-2xl font-bold text-white mb-2 font-display">Port Audit</h2>
+        <p class="text-sm text-gray-400">Scanning for open services on the target host.</p>
+        <div class="mt-4 glass-card p-4 rounded-xl flex gap-2 border border-white/10">
+            <input id="target-ip" class="bg-transparent border-none focus:ring-0 flex-1 font-mono text-white placeholder:text-gray-600" placeholder="Target IP" type="text" value="192.168.1.1"/>
+            <button id="scan-btn" onclick="startPortScan()" class="bg-purple-600 text-white px-6 py-2 rounded-lg font-bold active:scale-95 transition-all">SCAN</button>
+        </div>
+    </section>
+
+    <div id="port-results" class="space-y-3">
+        <!-- Results -->
+    </div>
+</main>
+
+<script>
+    NetShield.injectTopBar('Port Scanner');
+    NetShield.injectBottomNav('tools');
+
+    function startPortScan() {
+        const ip        = document.getElementById('target-ip').value.trim();
+        const container = document.getElementById('port-results');
+        const btn       = document.getElementById('scan-btn');
+        if (!ip) return;
+
+        btn.disabled = true;
+        btn.classList.add('opacity-50');
+        NetShield.showToast("Starting audit for " + ip);
+        container.innerHTML = '<div class="p-10 text-center opacity-50 font-mono text-xs text-purple-400 animate-pulse">PROBING_PORTS...</div>';
+
+        if (window.Android && window.Android.runPortScan) {
+            window.Android.runPortScan(ip);
+        } else {
+            container.innerHTML = '<p class="text-center text-red-500 font-mono text-xs py-8">BACKEND_NOT_AVAILABLE</p>';
+            btn.disabled = false;
+            btn.classList.remove('opacity-50');
+        }
+    }
+
+    // FIX #10: results delivered via callback
+    window.onPortScanResults = function(json) {
+        const container = document.getElementById('port-results');
+        const btn       = document.getElementById('scan-btn');
+        let results;
+        try { results = JSON.parse(json); } catch(_) { results = []; }
+
+        btn.disabled = false;
+        btn.classList.remove('opacity-50');
+        container.innerHTML = '';
+
+        if (!results || results.length === 0) {
+            container.innerHTML = '<p class="text-center text-gray-500 font-mono text-xs py-8">NO_OPEN_PORTS_FOUND</p>';
+            return;
+        }
+
+        results.forEach(res => {
+            const isOpen = res.state === 'OPEN';
+            const div    = document.createElement('div');
+            div.className = `glass-card p-4 rounded-xl flex items-center justify-between border-l-4 ${isOpen ? 'border-red-500' : 'border-white/10'} clickable`;
+            div.innerHTML = `
+                <div>
+                    <p class="font-bold text-white text-sm">Port ${res.port}</p>
+                    <p class="text-[10px] text-gray-500 uppercase font-mono">${res.service || 'Unknown'}</p>
+                </div>
+                <span class="text-[10px] font-bold px-2 py-1 rounded uppercase border ${isOpen ? 'bg-red-500/20 text-red-400 border-red-500/30' : 'bg-white/5 text-gray-500 border-white/10'}">${res.state}</span>
+            `;
+            container.appendChild(div);
+        });
+    };
+</script>
+</body></html>

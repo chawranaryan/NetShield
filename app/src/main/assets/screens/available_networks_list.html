@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html class="dark" lang="en">
+<head>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1.0, viewport-fit=cover" name="viewport"/>
+    <title>WiShield - Wi-Fi Scanner</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="../app.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;600;700;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+    <style>
+        body { background-color: #000000; color: #e5e2e3; font-family: 'Inter', sans-serif; }
+        .font-display { font-family: 'Space Grotesk', sans-serif; }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    </style>
+</head>
+<body class="bg-black text-[#e5e2e3] min-h-screen">
+    <!-- Header Bar -->
+    <header class="fixed top-0 w-full z-50 flex justify-between items-center px-4 h-16 bg-black/90 backdrop-blur-xl border-b border-white/10">
+        <div class="flex items-center gap-3">
+            <button onclick="NetShield.goBack()" class="p-1 hover:bg-white/10 rounded-full transition-colors active:scale-90">
+                <span class="material-symbols-outlined text-gray-200 text-2xl">arrow_back</span>
+            </button>
+            <h1 class="text-xl font-bold text-white font-display">Wi-Fi Scanner</h1>
+        </div>
+        <div class="flex items-center gap-4">
+            <button onclick="openSortModal()" class="flex items-center gap-1 text-sky-400 font-bold font-mono text-sm hover:text-sky-300 active:scale-95">
+                <span>AZ</span>
+                <span class="material-symbols-outlined text-base">unfold_more</span>
+            </button>
+            <button onclick="openFilterModal()" class="text-sky-400 hover:text-sky-300 active:scale-95 flex items-center">
+                <span class="material-symbols-outlined text-2xl">filter_list</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- Sub-header Tabs -->
+    <div class="fixed top-16 w-full z-40 bg-black border-b border-white/10 flex px-4">
+        <button id="tab-ap" onclick="switchTab('ap')" class="py-3 px-2 text-sky-400 font-bold text-sm border-b-2 border-sky-400 mr-6 transition-all font-display">
+            Access points
+        </button>
+        <button id="tab-channels" onclick="switchTab('channels')" class="py-3 px-2 text-gray-400 font-medium text-sm border-b-2 border-transparent transition-all font-display hover:text-white">
+            Channels
+        </button>
+    </div>
+
+    <!-- Main Content Area -->
+    <main class="pt-32 pb-24 px-0 max-w-2xl mx-auto">
+        <!-- Tab 1: Access Points List -->
+        <div id="view-access-points">
+            <!-- ── TOP FILTER NETWORKS BAR ────────────────────────────────────── -->
+            <div class="bg-black/90 p-3 border-b border-white/10 flex items-center justify-between gap-2 overflow-x-auto no-scrollbar">
+                <div class="flex items-center gap-2 shrink-0">
+                    <button onclick="setBandFilter('all'); renderAccessPoints();" id="top-btn-band-all" class="px-3 py-1.5 rounded-full border border-sky-400 bg-sky-400/10 text-sky-400 font-bold text-xs font-mono">All Bands</button>
+                    <button onclick="setBandFilter('2.4'); renderAccessPoints();" id="top-btn-band-24" class="px-3 py-1.5 rounded-full border border-white/10 text-gray-400 font-bold text-xs font-mono">2.4 GHz</button>
+                    <button onclick="setBandFilter('5'); renderAccessPoints();" id="top-btn-band-5" class="px-3 py-1.5 rounded-full border border-white/10 text-gray-400 font-bold text-xs font-mono">5 GHz</button>
+                </div>
+                <button onclick="setConnectedFilter(!filterYouOnly); renderAccessPoints();" id="top-btn-conn" class="px-3 py-1.5 rounded-full border border-white/10 text-gray-400 font-bold text-xs font-mono shrink-0 flex items-center gap-1">
+                    <span class="material-symbols-outlined text-sm">person</span>
+                    <span>Connected Only</span>
+                </button>
+            </div>
+
+            <div id="networks-container" class="divide-y divide-white/10 space-y-0">
+                <div class="p-12 text-center text-gray-500 font-mono text-xs">
+                    Scanning radio spectrum...
+                </div>
+            </div>
+        </div>
+
+        <!-- Tab 2: Channel Analyzer -->
+        <div id="view-channels" class="hidden p-5 space-y-6">
+            <!-- 2.4 GHz Band -->
+            <div class="glass-card rounded-2xl p-5 border border-white/10 space-y-4">
+                <div class="flex justify-between items-center">
+                    <div>
+                        <h3 class="text-base font-bold text-white font-display">2.4 GHz Channel Analyzer</h3>
+                        <p class="text-xs text-gray-400">Spectrum distribution & overlap (CH 1 - 14)</p>
+                    </div>
+                    <span class="bg-sky-500/10 text-sky-400 text-[10px] font-bold px-2.5 py-1 rounded-full border border-sky-500/20 font-mono">2.4 GHz</span>
+                </div>
+
+                <div class="h-44 w-full relative bg-black/40 rounded-xl p-2 border border-white/5">
+                    <svg id="svg-24ghz" class="w-full h-full" viewBox="0 0 400 150">
+                        <!-- Grid lines -->
+                        <line x1="0" y1="130" x2="400" y2="130" stroke="#333" stroke-width="1"/>
+                        <!-- Channels 1..14 -->
+                        <text x="25" y="145" fill="#777" font-size="9" text-anchor="middle">CH 1</text>
+                        <text x="115" y="145" fill="#777" font-size="9" text-anchor="middle">CH 6</text>
+                        <text x="215" y="145" fill="#777" font-size="9" text-anchor="middle">CH 11</text>
+                        <text x="315" y="145" fill="#777" font-size="9" text-anchor="middle">CH 14</text>
+                    </svg>
+                </div>
+
+                <div class="p-3 bg-white/5 rounded-xl border border-white/5 space-y-1">
+                    <p class="text-[10px] text-gray-400 uppercase font-bold font-mono">Recommended 2.4 GHz Channels</p>
+                    <p id="rec-24ghz" class="text-xs text-emerald-400 font-bold font-mono">Channel 1 & Channel 6 (Lowest Overlap)</p>
+                </div>
+            </div>
+
+            <!-- 5 GHz Band -->
+            <div class="glass-card rounded-2xl p-5 border border-white/10 space-y-4">
+                <div class="flex justify-between items-center">
+                    <div>
+                        <h3 class="text-base font-bold text-white font-display">5 GHz Channel Analyzer</h3>
+                        <p class="text-xs text-gray-400">High-throughput band rating (CH 36 - 165)</p>
+                    </div>
+                    <span class="bg-purple-500/10 text-purple-400 text-[10px] font-bold px-2.5 py-1 rounded-full border border-purple-500/20 font-mono">5 GHz</span>
+                </div>
+
+                <div class="h-44 w-full relative bg-black/40 rounded-xl p-2 border border-white/5">
+                    <svg id="svg-5ghz" class="w-full h-full" viewBox="0 0 400 150">
+                        <line x1="0" y1="130" x2="400" y2="130" stroke="#333" stroke-width="1"/>
+                        <text x="40" y="145" fill="#777" font-size="9" text-anchor="middle">CH 36</text>
+                        <text x="140" y="145" fill="#777" font-size="9" text-anchor="middle">CH 60</text>
+                        <text x="240" y="145" fill="#777" font-size="9" text-anchor="middle">CH 100</text>
+                        <text x="340" y="145" fill="#777" font-size="9" text-anchor="middle">CH 165</text>
+                    </svg>
+                </div>
+
+                <div class="p-3 bg-white/5 rounded-xl border border-white/5 space-y-1">
+                    <p class="text-[10px] text-gray-400 uppercase font-bold font-mono">Recommended 5 GHz Channels</p>
+                    <p id="rec-5ghz" class="text-xs text-emerald-400 font-bold font-mono">Channel 60 & Channel 36 (Zero Crowding)</p>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Sort Modal -->
+    <div id="sort-modal" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-md hidden flex items-end justify-center p-4">
+        <div class="glass-card w-full max-w-lg rounded-3xl p-6 border border-white/10 space-y-4 bg-black">
+            <div class="flex justify-between items-center pb-2 border-b border-white/10">
+                <h3 class="text-lg font-bold text-white font-display">Sort Access Points</h3>
+                <button onclick="closeSortModal()" class="text-gray-400 hover:text-white">
+                    <span class="material-symbols-outlined">close</span>
+                </button>
+            </div>
+            <div class="space-y-2">
+                <button onclick="applySort('signal')" class="w-full text-left p-3.5 rounded-xl hover:bg-white/5 flex justify-between items-center text-sm font-bold text-white">
+                    <span>Signal Strength (Strongest First)</span>
+                    <span class="material-symbols-outlined text-sky-400 text-lg">signal_cellular_alt</span>
+                </button>
+                <button onclick="applySort('name')" class="w-full text-left p-3.5 rounded-xl hover:bg-white/5 flex justify-between items-center text-sm font-bold text-white">
+                    <span>SSID Name (A to Z)</span>
+                    <span class="material-symbols-outlined text-sky-400 text-lg">sort_by_alpha</span>
+                </button>
+                <button onclick="applySort('channel')" class="w-full text-left p-3.5 rounded-xl hover:bg-white/5 flex justify-between items-center text-sm font-bold text-white">
+                    <span>Channel Number (CH 1 - 165)</span>
+                    <span class="material-symbols-outlined text-sky-400 text-lg">cell_tower</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Filter Modal (Positioned at the TOP of the screen) -->
+    <div id="filter-modal" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-md hidden flex items-start justify-center pt-20 px-4">
+        <div class="glass-card w-full max-w-lg rounded-3xl p-6 border border-white/10 space-y-4 bg-black">
+            <div class="flex justify-between items-center pb-2 border-b border-white/10">
+                <h3 class="text-lg font-bold text-white font-display">Filter Networks</h3>
+                <button onclick="closeFilterModal()" class="text-gray-400 hover:text-white">
+                    <span class="material-symbols-outlined">close</span>
+                </button>
+            </div>
+            <div class="space-y-4">
+                <div>
+                    <label class="text-xs font-bold text-gray-400 uppercase font-mono mb-2 block">Frequency Band</label>
+                    <div class="grid grid-cols-3 gap-2">
+                        <button onclick="setBandFilter('all')" id="btn-band-all" class="py-2.5 rounded-xl border border-sky-400 bg-sky-400/10 text-sky-400 font-bold text-xs">All Bands</button>
+                        <button onclick="setBandFilter('2.4')" id="btn-band-24" class="py-2.5 rounded-xl border border-white/10 text-gray-400 font-bold text-xs">2.4 GHz</button>
+                        <button onclick="setBandFilter('5')" id="btn-band-5" class="py-2.5 rounded-xl border border-white/10 text-gray-400 font-bold text-xs">5 GHz</button>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="text-xs font-bold text-gray-400 uppercase font-mono mb-2 block">Connected Status</label>
+                    <div class="grid grid-cols-2 gap-2">
+                        <button onclick="setConnectedFilter(false)" id="btn-conn-all" class="py-2.5 rounded-xl border border-sky-400 bg-sky-400/10 text-sky-400 font-bold text-xs">All Networks</button>
+                        <button onclick="setConnectedFilter(true)" id="btn-conn-you" class="py-2.5 rounded-xl border border-white/10 text-gray-400 font-bold text-xs">Connected Only ("You")</button>
+                    </div>
+                </div>
+
+                <button onclick="closeFilterModal()" class="w-full py-3.5 bg-sky-500 text-black font-bold rounded-xl text-xs font-display uppercase tracking-widest active:scale-95">
+                    Apply Filters
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        NetShield.injectBottomNav('scan');
+
+        let rawScanResults = [];
+        let currentSort = 'signal';
+        let filterBand = 'all';
+        let filterYouOnly = false;
+
+        function startWifiScanning() {
+            if (window.Android && window.Android.startWifiScan) {
+                window.Android.startWifiScan();
+            }
+            // Fetch initial results or fallback
+            const results = (window.Android && window.Android.getScanResults)
+                ? JSON.parse(window.Android.getScanResults())
+                : NetShield.getScanResults();
+
+            rawScanResults = results;
+            renderAccessPoints();
+            renderChannelGraphs();
+        }
+
+        function switchTab(tab) {
+            const btnAp = document.getElementById('tab-ap');
+            const btnChannels = document.getElementById('tab-channels');
+            const viewAp = document.getElementById('view-access-points');
+            const viewChannels = document.getElementById('view-channels');
+
+            if (tab === 'ap') {
+                btnAp.className = "py-3 px-2 text-sky-400 font-bold text-sm border-b-2 border-sky-400 mr-6 transition-all font-display";
+                btnChannels.className = "py-3 px-2 text-gray-400 font-medium text-sm border-b-2 border-transparent transition-all font-display hover:text-white";
+                viewAp.classList.remove('hidden');
+                viewChannels.classList.add('hidden');
+            } else {
+                btnChannels.className = "py-3 px-2 text-sky-400 font-bold text-sm border-b-2 border-sky-400 transition-all font-display";
+                btnAp.className = "py-3 px-2 text-gray-400 font-medium text-sm border-b-2 border-transparent mr-6 transition-all font-display hover:text-white";
+                viewChannels.classList.remove('hidden');
+                viewAp.classList.add('hidden');
+                renderChannelGraphs();
+            }
+        }
+
+        let lastRenderedHtml = '';
+
+        function renderAccessPoints() {
+            const container = document.getElementById('networks-container');
+            if (!rawScanResults || rawScanResults.length === 0) {
+                container.innerHTML = '<div class="text-center p-12 text-gray-500 font-mono text-xs">NO_ACCESS_POINTS_DISCOVERED</div>';
+                lastRenderedHtml = '';
+                return;
+            }
+
+            // Deduplicate by unique BSSID or SSID + Band combination so networks don't appear duplicated
+            const uniqueMap = new Map();
+            rawScanResults.forEach(ap => {
+                const key = (ap.bssid && ap.bssid !== "00:00:00:00:00:00") ? ap.bssid : (ap.ssid + '_' + (ap.band || '2.4'));
+                if (!uniqueMap.has(key)) {
+                    uniqueMap.set(key, ap);
+                }
+            });
+
+            let filtered = Array.from(uniqueMap.values()).filter(ap => {
+                if (filterBand === '2.4' && !ap.band.includes('2.4')) return false;
+                if (filterBand === '5' && !ap.band.includes('5')) return false;
+                if (filterYouOnly && !ap.isYou) return false;
+                return true;
+            });
+
+            filtered.sort((a, b) => {
+                if (currentSort === 'signal') return b.rssi - a.rssi;
+                if (currentSort === 'name') return a.ssid.localeCompare(b.ssid);
+                if (currentSort === 'channel') return (a.channel || 0) - (b.channel || 0);
+                return 0;
+            });
+
+            let html = '';
+            filtered.forEach(ap => {
+                const rssi = ap.rssi || -70;
+                let signalBarColor = 'bg-[#ef4444]'; // Red for weak
+                if (rssi >= -60) {
+                    signalBarColor = 'bg-[#22c55e]'; // Green for strong
+                } else if (rssi >= -80) {
+                    signalBarColor = 'bg-[#eab308]'; // Amber for medium
+                }
+
+                const vendor = ap.vendor || 'Nokia';
+                const band = ap.band || (ap.frequency && ap.frequency.includes('5') ? '5 GHz' : '2.4 GHz');
+                const channel = ap.channel || 1;
+                const channelWidth = ap.channelWidth || '20 MHz';
+                const security = ap.security || 'WPA2';
+                const macDisplay = NetShield.formatMacAddress ? NetShield.formatMacAddress(ap.bssid) : String(ap.bssid).toUpperCase();
+
+                html += `
+                    <div class="relative bg-black px-4 py-5 flex items-stretch justify-between border-b border-white/10 hover:bg-white/[0.02]">
+                        <div class="flex-1 pr-4 space-y-2">
+                            <!-- Header & MAC -->
+                            <div>
+                                <h3 class="font-bold text-white text-lg font-display tracking-tight leading-snug">${ap.ssid}</h3>
+                                <p class="font-mono text-xs text-gray-400 font-semibold mt-0.5">${macDisplay}</p>
+                                <p class="text-xs text-gray-400 font-sans mt-0.5">${vendor}</p>
+                            </div>
+
+                            <!-- Badges Row -->
+                            <div class="flex flex-wrap items-center gap-1.5 pt-1">
+                                <!-- Security Badge -->
+                                <span class="inline-flex items-center gap-1 bg-[#059669] text-white font-bold text-[11px] px-2.5 py-1 rounded-full shadow-sm">
+                                    <span>${security}</span>
+                                    <span class="material-symbols-outlined text-[13px]">lock</span>
+                                </span>
+
+                                <!-- Band Badge -->
+                                <span class="inline-flex items-center gap-1 bg-[#27272a] text-gray-300 text-[11px] px-2.5 py-1 rounded-full border border-white/5 font-medium">
+                                    <span>${band}</span>
+                                    <span class="material-symbols-outlined text-[13px]">cell_tower</span>
+                                </span>
+
+                                <!-- Channel Width / Bandwidth Badge -->
+                                <span class="inline-flex items-center gap-1 bg-[#27272a] text-gray-300 text-[11px] px-2.5 py-1 rounded-full border border-white/5 font-medium font-mono">
+                                    <span>${channelWidth}</span>
+                                    <span class="material-symbols-outlined text-[13px]">graphic_eq</span>
+                                </span>
+
+                                <!-- Channel Badge -->
+                                <span class="inline-flex items-center gap-1 bg-[#27272a] text-gray-300 text-[11px] px-2.5 py-1 rounded-full border border-white/5 font-medium font-mono">
+                                    <span>CH ${channel}</span>
+                                    <span class="material-symbols-outlined text-[13px]">cell_tower</span>
+                                </span>
+
+                                <!-- RSSI Badge -->
+                                <span class="inline-flex items-center gap-1 bg-[#27272a] text-gray-300 text-[11px] px-2.5 py-1 rounded-full border border-white/5 font-medium">
+                                    <span>${rssi} dBm</span>
+                                    <span class="material-symbols-outlined text-[13px]">equalizer</span>
+                                </span>
+
+                                ${ap.isYou ? `
+                                    <!-- Connected "You" Badge -->
+                                    <span class="inline-flex items-center gap-1 bg-[#27272a] text-white font-bold text-[11px] px-2.5 py-1 rounded-full border border-white/10">
+                                        <span>You</span>
+                                        <span class="material-symbols-outlined text-[13px]">person</span>
+                                    </span>
+                                ` : ''}
+
+                                ${(ap.isYou && ap.linkSpeed) ? `
+                                    <!-- Speed Badge -->
+                                    <span class="inline-flex items-center gap-1 bg-[#27272a] text-gray-300 text-[11px] px-2.5 py-1 rounded-full border border-white/5 font-medium">
+                                        <span>${ap.linkSpeed}</span>
+                                        <span class="material-symbols-outlined text-[13px]">wifi_tethering</span>
+                                    </span>
+                                ` : ''}
+                            </div>
+                        </div>
+
+                        <!-- Far Right Vertical Signal Indicator Bar -->
+                        <div class="w-2 rounded-full ${signalBarColor} self-stretch shrink-0 shadow-sm my-1"></div>
+                    </div>
+                `;
+            });
+
+            if (container.innerHTML !== html) {
+                container.innerHTML = html;
+            }
+        }
+
+        function renderChannelGraphs() {
+            const svg24 = document.getElementById('svg-24ghz');
+            const svg5 = document.getElementById('svg-5ghz');
+            if (!svg24 || !svg5) return;
+
+            // Render curves on 2.4GHz SVG
+            let paths24 = '<line x1="0" y1="130" x2="400" y2="130" stroke="#333" stroke-width="1"/>';
+            paths24 += '<text x="25" y="145" fill="#777" font-size="9" text-anchor="middle">CH 1</text>';
+            paths24 += '<text x="115" y="145" fill="#777" font-size="9" text-anchor="middle">CH 6</text>';
+            paths24 += '<text x="215" y="145" fill="#777" font-size="9" text-anchor="middle">CH 11</text>';
+            paths24 += '<text x="315" y="145" fill="#777" font-size="9" text-anchor="middle">CH 14</text>';
+
+            const aps24 = rawScanResults.filter(ap => (ap.band && ap.band.includes('2.4')) || (ap.channel && ap.channel <= 14));
+            aps24.forEach((ap, idx) => {
+                const ch = ap.channel || 1;
+                const cx = Math.min(380, Math.max(25, ch * 25));
+                const h = Math.min(100, Math.max(30, (ap.rssi + 100) * 1.5));
+                const y = 130 - h;
+                const colors = ['#38bdf8', '#4edea3', '#facc15', '#f87171', '#c084fc'];
+                const color = colors[idx % colors.length];
+
+                paths24 += `
+                    <path d="M${cx - 35},130 Q${cx},${y} ${cx + 35},130" fill="${color}" fill-opacity="0.2" stroke="${color}" stroke-width="2"/>
+                    <text x="${cx}" y="${y - 4}" fill="${color}" font-size="8" font-weight="bold" text-anchor="middle">${ap.ssid}</text>
+                `;
+            });
+            svg24.innerHTML = paths24;
+
+            // Render curves on 5GHz SVG
+            let paths5 = '<line x1="0" y1="130" x2="400" y2="130" stroke="#333" stroke-width="1"/>';
+            paths5 += '<text x="40" y="145" fill="#777" font-size="9" text-anchor="middle">CH 36</text>';
+            paths5 += '<text x="140" y="145" fill="#777" font-size="9" text-anchor="middle">CH 60</text>';
+            paths5 += '<text x="240" y="145" fill="#777" font-size="9" text-anchor="middle">CH 100</text>';
+            paths5 += '<text x="340" y="145" fill="#777" font-size="9" text-anchor="middle">CH 165</text>';
+
+            const aps5 = rawScanResults.filter(ap => (ap.band && ap.band.includes('5')) || (ap.channel && ap.channel > 14));
+            aps5.forEach((ap, idx) => {
+                const ch = ap.channel || 36;
+                const cx = Math.min(380, Math.max(30, (ch - 30) * 2.6));
+                const h = Math.min(100, Math.max(30, (ap.rssi + 100) * 1.5));
+                const y = 130 - h;
+                const colors = ['#c084fc', '#38bdf8', '#4edea3', '#facc15'];
+                const color = colors[idx % colors.length];
+
+                paths5 += `
+                    <path d="M${cx - 40},130 Q${cx},${y} ${cx + 40},130" fill="${color}" fill-opacity="0.2" stroke="${color}" stroke-width="2"/>
+                    <text x="${cx}" y="${y - 4}" fill="${color}" font-size="8" font-weight="bold" text-anchor="middle">${ap.ssid}</text>
+                `;
+            });
+            svg5.innerHTML = paths5;
+
+            // Fetch dynamic backend channel analytics
+            const analytics = NetShield.getChannelAnalytics();
+            if (analytics) {
+                const rec24 = document.getElementById('rec-24ghz');
+                const rec5 = document.getElementById('rec-5ghz');
+                if (rec24 && analytics.recommended24Ghz) rec24.innerText = analytics.recommended24Ghz;
+                if (rec5 && analytics.recommended5Ghz) rec5.innerText = analytics.recommended5Ghz;
+            }
+        }
+
+        function openSortModal() {
+            document.getElementById('sort-modal').classList.remove('hidden');
+        }
+        function closeSortModal() {
+            document.getElementById('sort-modal').classList.add('hidden');
+        }
+        function applySort(type) {
+            currentSort = type;
+            closeSortModal();
+            renderAccessPoints();
+        }
+
+        function openFilterModal() {
+            document.getElementById('filter-modal').classList.remove('hidden');
+        }
+        function closeFilterModal() {
+            document.getElementById('filter-modal').classList.add('hidden');
+            renderAccessPoints();
+        }
+        function setBandFilter(band) {
+            filterBand = band;
+            const activeTop = 'px-3 py-1.5 rounded-full border border-sky-400 bg-sky-400/10 text-sky-400 font-bold text-xs font-mono';
+            const inactiveTop = 'px-3 py-1.5 rounded-full border border-white/10 text-gray-400 font-bold text-xs font-mono';
+
+            document.getElementById('btn-band-all').className = band === 'all' ? 'py-2.5 rounded-xl border border-sky-400 bg-sky-400/10 text-sky-400 font-bold text-xs' : 'py-2.5 rounded-xl border border-white/10 text-gray-400 font-bold text-xs';
+            document.getElementById('btn-band-24').className = band === '2.4' ? 'py-2.5 rounded-xl border border-sky-400 bg-sky-400/10 text-sky-400 font-bold text-xs' : 'py-2.5 rounded-xl border border-white/10 text-gray-400 font-bold text-xs';
+            document.getElementById('btn-band-5').className = band === '5' ? 'py-2.5 rounded-xl border border-sky-400 bg-sky-400/10 text-sky-400 font-bold text-xs' : 'py-2.5 rounded-xl border border-white/10 text-gray-400 font-bold text-xs';
+
+            if (document.getElementById('top-btn-band-all')) document.getElementById('top-btn-band-all').className = band === 'all' ? activeTop : inactiveTop;
+            if (document.getElementById('top-btn-band-24')) document.getElementById('top-btn-band-24').className = band === '2.4' ? activeTop : inactiveTop;
+            if (document.getElementById('top-btn-band-5')) document.getElementById('top-btn-band-5').className = band === '5' ? activeTop : inactiveTop;
+        }
+        function setConnectedFilter(youOnly) {
+            filterYouOnly = youOnly;
+            document.getElementById('btn-conn-all').className = !youOnly ? 'py-2.5 rounded-xl border border-sky-400 bg-sky-400/10 text-sky-400 font-bold text-xs' : 'py-2.5 rounded-xl border border-white/10 text-gray-400 font-bold text-xs';
+            document.getElementById('btn-conn-you').className = youOnly ? 'py-2.5 rounded-xl border border-sky-400 bg-sky-400/10 text-sky-400 font-bold text-xs' : 'py-2.5 rounded-xl border border-white/10 text-gray-400 font-bold text-xs';
+            
+            const topConn = document.getElementById('top-btn-conn');
+            if (topConn) {
+                topConn.className = youOnly 
+                    ? 'px-3 py-1.5 rounded-full border border-sky-400 bg-sky-400/10 text-sky-400 font-bold text-xs font-mono shrink-0 flex items-center gap-1' 
+                    : 'px-3 py-1.5 rounded-full border border-white/10 text-gray-400 font-bold text-xs font-mono shrink-0 flex items-center gap-1';
+            }
+        }
+
+        window.onWifiScanResults = function(json) {
+            let results;
+            try { results = JSON.parse(json); } catch(e) { return; }
+            rawScanResults = results;
+            renderAccessPoints();
+            renderChannelGraphs();
+        };
+
+        window.onload = startWifiScanning;
+    </script>
+</body>
+</html>

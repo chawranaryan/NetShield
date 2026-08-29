@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html class="dark" lang="en">
+<head>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <script src="../app.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&amp;family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+    <style>
+        .glass-card { background: rgba(20, 27, 38, 0.7); backdrop-filter: blur(20px); border: 1px solid rgba(255, 255, 255, 0.08); transition: all 0.3s ease; }
+        body { background-color: #0B0E14; color: #e5e2e3; font-family: 'Inter', sans-serif; }
+        .font-display { font-family: 'Space Grotesk', sans-serif; }
+        details > summary { list-style: none; }
+        details > summary::-webkit-details-marker { display: none; }
+    </style>
+</head>
+<body class="bg-background text-on-background min-h-screen">
+<header class="fixed top-0 w-full z-50 flex justify-between items-center px-5 h-16 bg-[#0B0E14]/80 backdrop-blur-xl border-b border-white/10">
+    <div class="flex items-center gap-3">
+        <button onclick="NetShield.goBack()" class="p-1 hover:bg-white/5 rounded-full transition-colors">
+            <span class="material-symbols-outlined text-gray-400">arrow_back</span>
+        </button>
+        <span class="text-xl font-black text-white tracking-widest uppercase font-display">FAQ</span>
+    </div>
+</header>
+<main class="pt-24 pb-32 px-5 max-w-2xl mx-auto space-y-6">
+    <section class="mb-8">
+        <h2 class="text-3xl font-bold text-white mb-2 font-display">Protocols & FAQ</h2>
+        <p class="text-sm text-gray-400">Common technical queries regarding the NetShield environment.</p>
+    </section>
+
+    <div class="space-y-4">
+        <details class="glass-card rounded-xl overflow-hidden group">
+            <summary class="p-4 flex justify-between items-center cursor-pointer">
+                <span class="font-bold text-sm">How does NetShield detect MITM attacks?</span>
+                <span class="material-symbols-outlined transition-transform group-open:rotate-180">expand_more</span>
+            </summary>
+            <div class="px-4 pb-4 text-xs text-gray-400 leading-relaxed">
+                NetShield monitors ARP tables and SSL certificate fingerprints in real-time. If a gateway signature changes or an unauthorized proxy is detected, the Heuristic Engine triggers an immediate Crimson Alert.
+            </div>
+        </details>
+
+        <details class="glass-card rounded-xl overflow-hidden group">
+            <summary class="p-4 flex justify-between items-center cursor-pointer">
+                <span class="font-bold text-sm">Is my data encrypted locally?</span>
+                <span class="material-symbols-outlined transition-transform group-open:rotate-180">expand_more</span>
+            </summary>
+            <div class="px-4 pb-4 text-xs text-gray-400 leading-relaxed">
+                Yes. All activity logs and scan results are stored in an encrypted SQLite database on your device, accessible only via your biometric signature or encryption key.
+            </div>
+        </details>
+    </div>
+</main>
+</body></html>

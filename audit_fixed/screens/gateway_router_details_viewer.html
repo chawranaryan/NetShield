@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>NetShield - Gateway Details</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700;900&amp;family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<style>
+        .glass-panel {
+            background: rgba(20, 27, 38, 0.7);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+        body { background-color: #0B0E14; color: #e5e2e3; }
+    </style>
+</head>
+<body class="bg-background text-on-background font-body-sm overflow-x-hidden">
+<header class="fixed top-0 w-full z-50 flex justify-between items-center px-5 h-16 bg-[#0B0E14]/80 backdrop-blur-xl border-b border-white/10">
+    <div class="flex items-center gap-3">
+        <h1 class="text-xl font-black text-white tracking-widest uppercase font-display">NetShield</h1>
+    </div>
+</header>
+<main class="pt-24 pb-32 px-5 max-w-lg mx-auto min-h-screen">
+    <section class="mb-8">
+        <div class="relative w-full aspect-square glass-panel rounded-3xl flex items-center justify-center overflow-hidden">
+            <div class="relative z-10 flex flex-col items-center">
+                <div class="mb-6 p-4 bg-[#4edea3]/10 rounded-full border border-[#4edea3]/20">
+                    <span class="material-symbols-outlined text-[#4edea3] !text-6xl" style="font-variation-settings: 'FILL' 1;">router</span>
+                </div>
+                <h1 class="text-2xl font-bold text-white mb-2 text-center">ASUS RT-AX88U</h1>
+                <div class="flex items-center gap-2">
+                    <span class="flex h-2 w-2 rounded-full bg-[#4edea3] animate-pulse"></span>
+                    <span class="text-xs font-bold text-[#4edea3] tracking-widest uppercase">GATEWAY ACTIVE</span>
+                </div>
+            </div>
+        </div>
+    </section>
+    <section class="grid grid-cols-2 gap-4 mb-8">
+        <div class="glass-panel p-4 rounded-xl">
+            <span class="text-[10px] text-gray-500 uppercase">System IP</span>
+            <div id="gw-ip" class="text-lg font-mono text-white">Detecting...</div>
+        </div>
+        <div class="glass-panel p-4 rounded-xl">
+            <span class="text-[10px] text-gray-500 uppercase">Firmware</span>
+            <div class="text-lg font-mono text-white">3.0.0.4</div>
+        </div>
+    </section>
+    <button class="w-full h-14 rounded-xl bg-[#4edea3] text-[#003824] font-bold flex items-center justify-center gap-2">
+        <span class="material-symbols-outlined">settings_ethernet</span>
+        View Router Admin Page
+    </button>
+</main>
+<script>
+    window.onload = function() {
+        if (!window.Android || !window.Android.getIdentityInfo) return;
+        const info = JSON.parse(window.Android.getIdentityInfo());
+        document.getElementById('gw-ip').innerText = info.gateway || 'N/A';
+    };
+    window.onIdentityInfoReady = function(json) {
+        const info = JSON.parse(json);
+        document.getElementById('gw-ip').innerText = info.gateway || 'N/A';
+    };
+</script>
+</body></html>

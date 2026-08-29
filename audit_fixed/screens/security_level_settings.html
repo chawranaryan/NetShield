@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html class="dark" lang="en">
+<head>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <script src="../app.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&amp;family=Inter:wght@300;400;500;600&amp;display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+    <style>
+        .glass-panel { background: rgba(20, 27, 38, 0.7); backdrop-filter: blur(24px); border: 1px solid rgba(255, 255, 255, 0.08); transition: all 0.2s ease; }
+        body { background-color: #0B0E14; color: #e5e2e3; font-family: 'Inter', sans-serif; }
+        .font-display { font-family: 'Space Grotesk', sans-serif; }
+    </style>
+</head>
+<body class="bg-background text-on-background min-h-screen pb-32">
+<header class="fixed top-0 w-full z-50 flex justify-between items-center px-5 h-16 bg-[#0B0E14]/80 backdrop-blur-xl border-b border-white/10">
+    <div class="flex items-center gap-3">
+        <button onclick="NetShield.goBack()" class="p-1 hover:bg-white/5 rounded-full transition-colors">
+            <span class="material-symbols-outlined text-gray-400">arrow_back</span>
+        </button>
+        <h1 class="text-xl font-black text-white tracking-widest uppercase font-display">Security</h1>
+    </div>
+</header>
+<main class="pt-24 px-5 max-w-2xl mx-auto space-y-8">
+    <h2 class="text-3xl font-bold text-white font-display">Security Levels</h2>
+    <div class="space-y-4">
+        <div class="glass-panel p-4 rounded-xl flex items-center justify-between">
+            <div class="flex items-start gap-4">
+                <span class="material-symbols-outlined text-[#4edea3]">shield_with_heart</span>
+                <div>
+                    <h4 class="font-bold text-white">Real-time Protection</h4>
+                    <p class="text-xs text-gray-400">Continuous monitoring of traffic.</p>
+                </div>
+            </div>
+            <label class="relative inline-flex items-center cursor-pointer">
+                <input type="checkbox" checked class="sr-only peer" onchange="NetShield.showToast('Security Protocol Updated')">
+                <div class="w-11 h-6 bg-gray-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-[#00a572]"></div>
+            </label>
+        </div>
+
+        <div class="glass-panel p-4 rounded-xl flex items-center justify-between">
+            <div class="flex items-start gap-4">
+                <span class="material-symbols-outlined text-yellow-500">radar</span>
+                <div>
+                    <h4 class="font-bold text-white">Heuristic Analysis</h4>
+                    <p class="text-xs text-gray-400">Identify unknown threat patterns.</p>
+                </div>
+            </div>
+            <label class="relative inline-flex items-center cursor-pointer">
+                <input type="checkbox" class="sr-only peer" onchange="NetShield.showToast('Heuristics Engine Initialized')">
+                <div class="w-11 h-6 bg-gray-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-[#00a572]"></div>
+            </label>
+        </div>
+    </div>
+</main>
+</body></html>

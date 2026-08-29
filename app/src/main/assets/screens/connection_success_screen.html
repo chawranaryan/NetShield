@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html class="dark" lang="en">
+<head>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <title>WiShield - Connection Secure</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="../app.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;600;700;900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+    <style>
+        body { background-color: #0B0E14; color: #e5e2e3; font-family: 'Inter', sans-serif; }
+        .font-display { font-family: 'Space Grotesk', sans-serif; }
+    </style>
+</head>
+<body class="bg-[#0B0E14] text-[#e5e2e3] min-h-screen flex items-center justify-center p-5">
+    <main class="w-full max-w-sm mx-auto z-10 pt-12 text-center space-y-6">
+        <div class="relative">
+            <div class="w-28 h-28 rounded-full border-2 border-[#4edea3]/40 bg-[#4edea3]/10 flex items-center justify-center mx-auto shadow-[0_0_50px_rgba(78,222,163,0.35)]">
+                <span class="material-symbols-outlined text-[#4edea3] text-6xl" style="font-variation-settings: 'FILL' 1;">check_circle</span>
+            </div>
+        </div>
+
+        <div class="space-y-2">
+            <div class="inline-flex items-center px-3 py-1 bg-[#4edea3]/10 border border-[#4edea3]/20 rounded-full">
+                <span class="w-2 h-2 rounded-full bg-[#4edea3] mr-2"></span>
+                <span class="text-xs font-bold text-[#4edea3] uppercase font-mono">Protected Link</span>
+            </div>
+            <h1 class="text-3xl font-black text-white font-display">Connection Secure</h1>
+            <p class="text-xs text-gray-400 max-w-xs mx-auto leading-relaxed">Your network traffic is encrypted through quantum-resistant TLS tunnels.</p>
+        </div>
+
+        <button onclick="NetShield.navigateTo('home_safe_status')" class="w-full bg-[#4edea3] text-[#003824] font-bold py-4 rounded-xl active:scale-95 transition-all text-xs font-display uppercase tracking-widest shadow-[0_0_20px_rgba(78,222,163,0.25)]">
+            Go to Command Center
+        </button>
+    </main>
+
+    <script>
+        NetShield.injectTopBar('Connection Verified');
+    </script>
+</body>
+</html>

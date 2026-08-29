@@ -1,0 +1,32 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Outer Emerald Shield -->
+    <path
+        android:fillColor="#4EDEA3"
+        android:pathData="M54,22 L80,33 C80,61 54,84 54,84 C54,84 28,61 28,33 Z" />
+    <!-- Inner Dark Shield Layer -->
+    <path
+        android:fillColor="#0B0E14"
+        android:pathData="M54,27 L75,36 C75,58 54,77 54,77 C54,77 33,58 33,36 Z" />
+    <!-- Central Wi-Fi Wave 1 (Outer Arc) -->
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#4EDEA3"
+        android:strokeWidth="3"
+        android:strokeLineCap="round"
+        android:pathData="M42,46 A14,14 0 0,1 66,46" />
+    <!-- Central Wi-Fi Wave 2 (Middle Arc) -->
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#4EDEA3"
+        android:strokeWidth="3"
+        android:strokeLineCap="round"
+        android:pathData="M47,53 A8,8 0 0,1 61,53" />
+    <!-- Center Beacon Point -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M54,58 m-2.5,0 a2.5,2.5 0 1,0 5,0 a2.5,2.5 0 1,0 -5,0" />
+</vector>

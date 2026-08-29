@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html class="dark" lang="en">
+<head>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <script src="../app.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&amp;family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+    <style>
+        .glass-card { background: rgba(20, 27, 38, 0.7); backdrop-filter: blur(24px); border: 1px solid rgba(255, 255, 255, 0.08); box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.8); }
+        .tech-border { position: relative; background: rgba(11, 14, 20, 0.6); border: 1px solid rgba(192, 199, 214, 0.1); transition: all 0.3s ease; }
+        .tech-border:focus-within { border-color: #4edea3; box-shadow: 0 0 15px rgba(78, 222, 163, 0.15); }
+        body { min-height: 100dvh; background-color: #0B0E14; color: #e5e2e3; font-family: 'Inter', sans-serif; }
+        .font-display { font-family: 'Space Grotesk', sans-serif; }
+    </style>
+</head>
+<body class="bg-[#0B0E14] flex flex-col items-center justify-center p-5 relative overflow-hidden">
+    <main class="relative z-10 w-full max-w-[420px] flex flex-col gap-8">
+        <header class="flex flex-col items-center text-center gap-1">
+            <div class="w-16 h-16 mb-4 flex items-center justify-center rounded-xl bg-[#4edea3]/10 border border-[#4edea3]/20 shadow-[0_0_20px_rgba(78,222,163,0.15)]">
+                <span class="material-symbols-outlined text-[#4edea3] text-4xl" style="font-variation-settings: 'FILL' 1;">shield_lock</span>
+            </div>
+            <h1 class="text-3xl font-bold tracking-widest uppercase font-display">NetShield</h1>
+            <p class="text-xs text-gray-500 tracking-wide uppercase font-display">Enterprise Defense Matrix</p>
+        </header>
+
+        <section class="glass-card rounded-xl p-6 flex flex-col gap-6">
+            <h2 class="text-xl font-bold text-white font-display">System Access</h2>
+            <form id="loginForm" onsubmit="handleLogin(event)" class="flex flex-col gap-4">
+                <div class="flex flex-col gap-2">
+                    <label class="text-[10px] font-bold text-gray-500 uppercase ml-1">Identity Protocol</label>
+                    <div class="tech-border rounded-lg flex items-center px-4 py-2">
+                        <span class="material-symbols-outlined text-gray-500 text-lg mr-3">alternate_email</span>
+                        <input id="email" class="bg-transparent border-none focus:ring-0 text-white w-full text-sm" placeholder="email@nexus.com" type="email" required/>
+                    </div>
+                </div>
+                <div class="flex flex-col gap-2">
+                    <label class="text-[10px] font-bold text-gray-500 uppercase ml-1">Encryption Key</label>
+                    <div class="tech-border rounded-lg flex items-center px-4 py-2">
+                        <span class="material-symbols-outlined text-gray-500 text-lg mr-3">key</span>
+                        <input id="password" class="bg-transparent border-none focus:ring-0 text-white w-full text-sm" placeholder="••••••••" type="password" required/>
+                    </div>
+                </div>
+                <button class="mt-4 bg-[#4edea3] text-[#003824] font-bold py-3 rounded-lg uppercase tracking-widest active:scale-95 transition-all" type="submit">
+                    Initialize Login
+                </button>
+            </form>
+        </section>
+
+        <footer class="flex flex-col items-center gap-4">
+            <p class="text-sm text-gray-500">New operative seeking entry?</p>
+            <p class="text-center"><a onclick="NetShield.navigateTo('forgot_password')" class="text-xs text-[#4edea3] cursor-pointer hover:underline">Forgot Password?</a></p>
+        <button onclick="NetShield.navigateTo('signup_screen')" class="w-full tech-border bg-white/5 py-3 rounded-lg text-xs font-bold text-white uppercase tracking-widest active:scale-95 transition-all">
+                Create Account
+            </button>
+        </footer>
+    </main>
+
+    <script>
+        function handleLogin(e) {
+            e.preventDefault();
+            const email = document.getElementById('email').value.trim();
+            const pass  = document.getElementById('password').value;
+            if (!email || !pass) { showError('Please enter your email and password.'); return; }
+            if (window.Android && window.Android.performLogin) {
+                window.Android.performLogin(email, pass);
+            } else { NetShield.showToast("Bridge Offline"); }
+        }
+
+        function showError(msg) {
+            let b = document.getElementById('login-err');
+            if (!b) {
+                b = document.createElement('div');
+                b.id = 'login-err';
+                b.className = 'flex items-center gap-2 bg-red-500/10 border border-red-500/30 rounded-lg px-4 py-3 text-xs text-red-400 font-bold';
+                document.getElementById('loginForm').prepend(b);
+            }
+            b.innerHTML = '<span class="material-symbols-outlined text-red-400 text-sm">error</span>' + msg;
+            b.classList.remove('hidden');
+            setTimeout(() => b.classList.add('hidden'), 4000);
+        }
+
+        window.onLoginError = function(msg) {
+            showError(msg || 'Login failed. Check your credentials.');
+            document.getElementById('password').value = '';
+        };
+    </script>
+</body>
+</html>

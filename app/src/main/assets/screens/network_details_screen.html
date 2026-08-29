@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html class="dark" lang="en">
+<head>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <title>WiShield - Network Details</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="../app.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;600;700;900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+    <style>
+        body { background-color: #0B0E14; color: #e5e2e3; font-family: 'Inter', sans-serif; }
+        .font-display { font-family: 'Space Grotesk', sans-serif; }
+    </style>
+</head>
+<body class="bg-[#0B0E14] text-[#e5e2e3] min-h-screen">
+    <main class="pt-24 pb-32 px-5 max-w-2xl mx-auto space-y-6">
+        <section class="relative overflow-hidden rounded-3xl glass-card p-6 flex flex-col items-center justify-center text-center border border-white/10 shadow-2xl">
+            <div class="w-16 h-16 bg-[#4edea3]/10 border border-[#4edea3]/20 rounded-full flex items-center justify-center mb-3 text-[#4edea3] emerald-glow">
+                <span class="material-symbols-outlined text-3xl">wifi</span>
+            </div>
+            <h2 id="ssid-display" class="text-2xl font-black text-white mb-1 font-display">NetShield_Mesh_5G</h2>
+            <p id="security-display" class="text-xs text-[#4edea3] font-mono font-bold mb-4">WPA3-Enterprise • Verified Link</p>
+
+            <div class="grid grid-cols-2 gap-3 w-full border-t border-white/5 pt-4">
+                <div class="glass-card p-3.5 rounded-xl border border-white/5 text-left">
+                    <p class="text-[10px] text-gray-400 uppercase font-bold font-mono">Assigned IP</p>
+                    <p id="ip-display" class="font-mono text-xs text-white font-bold mt-0.5">192.168.1.105</p>
+                </div>
+                <div class="glass-card p-3.5 rounded-xl border border-white/5 text-left">
+                    <p class="text-[10px] text-gray-400 uppercase font-bold font-mono">Gateway</p>
+                    <p id="gateway-display" class="font-mono text-xs text-white font-bold mt-0.5">192.168.1.1</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="space-y-3">
+            <div class="glass-card p-4 rounded-2xl flex items-center justify-between border border-white/10">
+                <div class="flex items-center gap-3">
+                    <span class="material-symbols-outlined text-gray-400">signal_cellular_alt</span>
+                    <p class="text-xs text-gray-300">Signal Strength</p>
+                </div>
+                <p id="signal-display" class="text-xs font-bold text-[#4edea3] font-mono">-42 dBm</p>
+            </div>
+            <div class="glass-card p-4 rounded-2xl flex items-center justify-between border border-white/10">
+                <div class="flex items-center gap-3">
+                    <span class="material-symbols-outlined text-gray-400">dns</span>
+                    <p class="text-xs text-gray-300">Primary DNS</p>
+                </div>
+                <p id="dns-display" class="text-xs font-bold text-white font-mono">1.1.1.1</p>
+            </div>
+        </section>
+
+        <button onclick="NetShield.navigateTo('deep_analysis_screen')" class="w-full py-4 bg-[#4edea3] text-[#003824] rounded-xl font-bold uppercase tracking-widest active:scale-95 transition-all text-xs font-display shadow-[0_0_20px_rgba(78,222,163,0.25)]">
+            Analyze Network Security
+        </button>
+    </main>
+
+    <script>
+        NetShield.injectTopBar('Network Details');
+        NetShield.injectBottomNav('scan');
+
+        window.onload = function() {
+            if (window.Android && window.Android.getGatewayInfo) {
+                const info = JSON.parse(window.Android.getGatewayInfo());
+                document.getElementById('ssid-display').innerText = info.ssid || 'WiShield_Mesh_5G';
+                document.getElementById('ip-display').innerText = info.localIp || '192.168.1.105';
+                document.getElementById('gateway-display').innerText = info.gatewayIp || '192.168.1.1';
+                document.getElementById('signal-display').innerText = (info.rssi || -42) + " dBm";
+                document.getElementById('dns-display').innerText = info.dns1 || '1.1.1.1';
+            } else {
+                const info = NetShield.getGatewayInfo();
+                document.getElementById('ssid-display').innerText = info.ssid;
+                document.getElementById('ip-display').innerText = info.localIp;
+                document.getElementById('gateway-display').innerText = info.gatewayIp;
+                document.getElementById('signal-display').innerText = info.rssi + " dBm";
+                document.getElementById('dns-display').innerText = info.dns1;
+            }
+        };
+    </script>
+</body>
+</html>

@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Space+Grotesk:wght@300;400;500;600;700;900&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<style>
+        .glass-panel {
+            background: rgba(20, 27, 38, 0.7);
+            backdrop-filter: blur(24px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .success-glow {
+            box-shadow: 0 0 60px -15px rgba(111, 251, 190, 0.3);
+        }
+        body { background-color: #0B0E14; color: #e5e2e3; }
+    </style>
+</head>
+<body class="bg-background text-on-background min-h-screen flex flex-col items-center justify-center p-5">
+<div class="w-full max-w-md flex flex-col items-center z-10">
+<div class="relative mb-12">
+<div class="w-32 h-32 rounded-full border-2 border-[#4edea3]/30 flex items-center justify-center success-glow relative overflow-hidden">
+<span class="material-symbols-outlined text-[#4edea3] text-[64px]" style="font-variation-settings: 'FILL' 1;">check_circle</span>
+</div>
+</div>
+<div class="text-center mb-12">
+<h1 class="text-3xl font-bold text-white mb-2">Connection Secure</h1>
+<p class="text-sm text-gray-400 max-w-[280px] mx-auto">Your digital footprint is now fully encrypted and invisible to external probes.</p>
+</div>
+<button class="w-full bg-[#4edea3] text-[#003824] font-bold h-14 rounded-xl uppercase tracking-widest">Go to Dashboard</button>
+</div>
+</body></html>

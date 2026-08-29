@@ -1,0 +1,1531 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WiShield — Enterprise Security Matrix</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Material Symbols -->
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" />
+    <!-- Custom Style System -->
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div id="app-layout">
+        <!-- ── SIDEBAR NAVIGATION ───────────────────────────────────────────── -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <div class="sidebar-logo">
+                    <span class="material-symbols-outlined">shield_lock</span>
+                </div>
+                <div>
+                    <h1 class="text-base font-bold text-white leading-none">WiShield</h1>
+                    <span class="text-[10px] font-bold text-emerald-400 tracking-wider uppercase">Enterprise Web</span>
+                </div>
+            </div>
+
+            <nav class="sidebar-nav">
+                <div class="nav-section-title">Dashboards</div>
+                <a onclick="NetShieldApp.navigateTo('home_safe_status')" data-view="home_safe_status" class="nav-item active">
+                    <span class="material-symbols-outlined text-emerald-400">shield</span>
+                    <span>Status — Safe</span>
+                </a>
+                <a onclick="NetShieldApp.navigateTo('home_suspicious_status')" data-view="home_suspicious_status" class="nav-item">
+                    <span class="material-symbols-outlined text-amber-400">warning</span>
+                    <span>Status — Suspicious</span>
+                </a>
+                <a onclick="NetShieldApp.navigateTo('home_danger_status')" data-view="home_danger_status" class="nav-item">
+                    <span class="material-symbols-outlined text-red-400">gpp_maybe</span>
+                    <span>Status — Danger</span>
+                </a>
+                <a onclick="NetShieldApp.navigateTo('connected_network_overview')" data-view="connected_network_overview" class="nav-item">
+                    <span class="material-symbols-outlined">wifi</span>
+                    <span>Network Overview</span>
+                </a>
+
+                <div class="nav-section-title">Security Tools</div>
+                <a onclick="NetShieldApp.navigateTo('network_scanner_tool')" data-view="network_scanner_tool" class="nav-item">
+                    <span class="material-symbols-outlined">radar</span>
+                    <span>Network Scanner</span>
+                </a>
+                <a onclick="NetShieldApp.navigateTo('port_scanner_tool')" data-view="port_scanner_tool" class="nav-item">
+                    <span class="material-symbols-outlined">lan</span>
+                    <span>Port Scanner</span>
+                </a>
+                <a onclick="NetShieldApp.navigateTo('ping_test_tool')" data-view="ping_test_tool" class="nav-item">
+                    <span class="material-symbols-outlined">graphic_eq</span>
+                    <span>Ping Test Tool</span>
+                </a>
+                <a onclick="NetShieldApp.navigateTo('dns_lookup_tool')" data-view="dns_lookup_tool" class="nav-item">
+                    <span class="material-symbols-outlined">dns</span>
+                    <span>DNS Lookup</span>
+                </a>
+                <a onclick="NetShieldApp.navigateTo('network_speed_latency_test')" data-view="network_speed_latency_test" class="nav-item">
+                    <span class="material-symbols-outlined">speed</span>
+                    <span>Internet Speed Test</span>
+                </a>
+
+                <div class="nav-section-title">Cyber Threats</div>
+                <a onclick="NetShieldApp.navigateTo('mitm_attack_detection_screen')" data-view="mitm_attack_detection_screen" class="nav-item">
+                    <span class="material-symbols-outlined text-red-400">security_update_warning</span>
+                    <span>MITM Audit</span>
+                </a>
+                <a onclick="NetShieldApp.navigateTo('arp_spoofing_detection_screen')" data-view="arp_spoofing_detection_screen" class="nav-item">
+                    <span class="material-symbols-outlined text-red-400">lock_reset</span>
+                    <span>ARP Spoofing</span>
+                </a>
+                <a onclick="NetShieldApp.navigateTo('evil_twin_detection_screen')" data-view="evil_twin_detection_screen" class="nav-item">
+                    <span class="material-symbols-outlined text-amber-400">wifi_find</span>
+                    <span>Evil Twin Audit</span>
+                </a>
+                <a onclick="NetShieldApp.navigateTo('notifications_list')" data-view="notifications_list" class="nav-item">
+                    <span class="material-symbols-outlined text-amber-400">notifications</span>
+                    <span class="flex-1">Security Alerts</span>
+                    <span id="sidebar-alert-badge" class="badge badge-high text-[9px] px-1.5 py-0.5 font-bold">0</span>
+                </a>
+
+                <div class="nav-section-title">Settings & System</div>
+                <a onclick="NetShieldApp.navigateTo('main_settings_screen')" data-view="main_settings_screen" class="nav-item">
+                    <span class="material-symbols-outlined">settings</span>
+                    <span>Main Settings</span>
+                </a>
+                <a onclick="NetShieldApp.navigateTo('help_center_screen')" data-view="help_center_screen" class="nav-item">
+                    <span class="material-symbols-outlined">help</span>
+                    <span>Help Center</span>
+                </a>
+            </nav>
+
+            <div class="sidebar-footer">
+                <div class="user-profile-card">
+                    <div id="user-profile-avatar" class="avatar-circle">AG</div>
+                    <div class="flex-1 overflow-hidden">
+                        <div id="user-profile-name" class="font-bold text-white text-xs truncate">Agent Operative</div>
+                        <div id="user-profile-email" class="text-[11px] text-gray-400 truncate">operative@netshield.sec</div>
+                    </div>
+                    <button onclick="NetShieldApp.logout()" title="Logout" class="text-gray-400 hover:text-red-400 p-1">
+                        <span class="material-symbols-outlined text-lg">logout</span>
+                    </button>
+                </div>
+            </div>
+        </aside>
+
+        <!-- ── MAIN APPLICATION CONTENT ──────────────────────────────────────── -->
+        <main class="main-content">
+            <!-- Top App Bar -->
+            <header class="top-bar">
+                <div class="flex items-center gap-3">
+                    <button id="mobile-menu-btn" onclick="NetShieldApp.toggleSidebar()" class="md:hidden text-gray-300 hover:text-white">
+                        <span class="material-symbols-outlined">menu</span>
+                    </button>
+                    <span class="font-code text-xs text-gray-400 uppercase tracking-widest">WiShield Web Console v2.4</span>
+                </div>
+                <div class="flex items-center gap-3">
+                    <!-- Security Alert Bell & Dropdown -->
+                    <div class="relative">
+                        <button id="alert-bell-btn" onclick="NetShieldApp.toggleAlertDropdown()" title="Security Alerts" class="relative p-2 text-gray-300 hover:text-white rounded-lg bg-white/5 border border-white/10 flex items-center justify-center transition-all active:scale-95">
+                            <span class="material-symbols-outlined text-xl text-amber-400">notifications</span>
+                            <span id="topbar-alert-count" class="absolute -top-1.5 -right-1.5 px-1.5 py-0.2 bg-red-500 text-white text-[10px] font-bold rounded-full animate-pulse hidden">0</span>
+                        </button>
+
+                        <!-- Alerts Dropdown Menu -->
+                        <div id="alert-dropdown" class="absolute right-0 mt-2 w-80 bg-[#141B26] border border-white/10 rounded-xl shadow-2xl z-50 hidden backdrop-blur-xl">
+                            <div class="p-3 border-b border-white/10 flex justify-between items-center bg-black/40 rounded-t-xl">
+                                <div class="flex items-center gap-2">
+                                    <span class="material-symbols-outlined text-amber-400 text-sm">security</span>
+                                    <span class="font-bold text-white text-xs uppercase tracking-wider font-display">Security Threats</span>
+                                </div>
+                                <button onclick="NetShieldApp.toggleAudioAlerts()" id="audio-toggle-btn" class="text-xs text-gray-400 hover:text-emerald-400 flex items-center gap-1">
+                                    <span class="material-symbols-outlined text-sm">volume_up</span>
+                                </button>
+                            </div>
+                            <div id="alert-dropdown-list" class="max-h-64 overflow-y-auto p-2 space-y-1">
+                                <div class="text-center py-4 text-xs text-gray-400 font-mono">No active threat alerts.</div>
+                            </div>
+                            <div class="p-2 border-t border-white/10 text-center bg-black/20 rounded-b-xl flex justify-between px-3 text-xs">
+                                <button onclick="NetShieldApp.clearAllAlerts()" class="text-gray-400 hover:text-red-400">Clear All</button>
+                                <a onclick="NetShieldApp.navigateTo('notifications_list')" class="text-emerald-400 font-bold hover:underline cursor-pointer">Open Alert Center &rarr;</a>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </header>
+
+            <!-- Emergency Threat Alert Banner -->
+            <div id="emergency-alert-banner" class="hidden bg-red-600/90 border-b border-red-400 text-white px-4 py-2.5 flex items-center justify-between shadow-xl backdrop-blur-md">
+                <div class="flex items-center gap-3">
+                    <span class="material-symbols-outlined text-2xl animate-pulse text-yellow-300">warning</span>
+                    <div>
+                        <div id="emergency-banner-title" class="font-bold text-xs uppercase tracking-wider font-display">Critical Threat Detected!</div>
+                        <div id="emergency-banner-msg" class="text-xs text-red-100">Gateway MAC mismatch identified — Possible ARP Spoofing attack.</div>
+                    </div>
+                </div>
+                <div class="flex items-center gap-2">
+                    <button onclick="NetShieldApp.navigateTo('notifications_list')" class="bg-white text-red-600 hover:bg-gray-100 font-bold text-xs px-3 py-1 rounded-lg font-display uppercase tracking-wider">Investigate</button>
+                    <button onclick="document.getElementById('emergency-alert-banner').classList.add('hidden')" class="text-red-200 hover:text-white p-1">
+                        <span class="material-symbols-outlined text-sm">close</span>
+                    </button>
+                </div>
+            </div>
+
+            <div class="view-container">
+
+                <!-- ── VIEW 1: HOME SAFE STATUS ──────────────────────────────────── -->
+                <section id="view-home_safe_status" class="app-view">
+                    <div class="glass-card p-6 text-center max-w-2xl mx-auto mb-8">
+                        <div class="status-ring-container status-ring-safe mb-4">
+                            <div class="radar-pulse"></div>
+                            <span class="material-symbols-outlined text-6xl text-emerald-400 z-10">verified_user</span>
+                        </div>
+                        <h2 class="text-3xl font-bold text-white mb-2">Network Environment Secured</h2>
+                        <p class="text-gray-400 text-sm mb-6">No MITM attacks, ARP spoofing, or rogue access points detected on active interface.</p>
+                        
+                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 text-left">
+                            <div class="bg-black/30 p-3 rounded-xl border border-white/5">
+                                <div class="text-xs text-gray-400">Gateway IP</div>
+                                <div id="safe-gateway" class="font-code text-sm font-bold text-white">192.168.1.1</div>
+                            </div>
+                            <div class="bg-black/30 p-3 rounded-xl border border-white/5">
+                                <div class="text-xs text-gray-400">Signal Strength</div>
+                                <div id="safe-rssi" class="font-code text-sm font-bold text-emerald-400">-48 dBm</div>
+                            </div>
+                            <div class="bg-black/30 p-3 rounded-xl border border-white/5">
+                                <div class="text-xs text-gray-400">Encryption</div>
+                                <div id="safe-encryption" class="font-code text-sm font-bold text-white">WPA2/WPA3</div>
+                            </div>
+                            <div class="bg-black/30 p-3 rounded-xl border border-white/5">
+                                <div class="text-xs text-gray-400">Risk Matrix</div>
+                                <div id="safe-risk" class="font-code text-sm font-bold text-emerald-400">LOW (0.02)</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                        <div onclick="NetShieldApp.navigateTo('network_scanner_tool')" class="glass-card glass-card-interactive p-5">
+                            <span class="material-symbols-outlined text-cyan-400 text-3xl mb-2">radar</span>
+                            <h3 class="text-lg font-bold text-white">Network Scanner</h3>
+                            <p class="text-gray-400 text-xs mt-1">Discover active devices connected to local subnet.</p>
+                        </div>
+                        <div onclick="NetShieldApp.navigateTo('mitm_attack_detection_screen')" class="glass-card glass-card-interactive p-5">
+                            <span class="material-symbols-outlined text-emerald-400 text-3xl mb-2">security</span>
+                            <h3 class="text-lg font-bold text-white">MITM Guard</h3>
+                            <p class="text-gray-400 text-xs mt-1">Real-time ARP cache and SSL interception validation.</p>
+                        </div>
+                        <div onclick="NetShieldApp.navigateTo('port_scanner_tool')" class="glass-card glass-card-interactive p-5">
+                            <span class="material-symbols-outlined text-purple-400 text-3xl mb-2">lan</span>
+                            <h3 class="text-lg font-bold text-white">Port Auditor</h3>
+                            <p class="text-gray-400 text-xs mt-1">Check open ports and potential vulnerabilities.</p>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ── VIEW 2: HOME SUSPICIOUS STATUS DASHBOARD ──────────────────── -->
+                <section id="view-home_suspicious_status" class="app-view" style="display:none;">
+                    <!-- Suspicious Dashboard Hero Header -->
+                    <div class="glass-card p-6 mb-6 border-amber-500/40 relative overflow-hidden">
+                        <div class="absolute -right-10 -bottom-10 w-48 h-48 bg-amber-500/10 rounded-full blur-3xl pointer-events-none"></div>
+                        <div class="flex flex-col md:flex-row items-center justify-between gap-6">
+                            <div class="flex items-center gap-5 text-left">
+                                <div class="status-ring-container status-ring-suspicious shrink-0">
+                                    <div class="radar-pulse"></div>
+                                    <span class="material-symbols-outlined text-5xl text-amber-400 z-10">warning</span>
+                                </div>
+                                <div>
+                                    <div class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-500/20 text-amber-400 border border-amber-500/30 uppercase font-code mb-1">
+                                        Perimeter Anomaly Warning
+                                    </div>
+                                    <h2 class="text-2xl font-black text-amber-400 font-display">Suspicious Network Behavior</h2>
+                                    <p class="text-gray-300 text-xs mt-1 max-w-xl">
+                                        Unsolicited TCP probes, port scans, or unencrypted public spectrum detected on local subnet interface.
+                                    </p>
+                                </div>
+                            </div>
+                            <div class="flex gap-3 shrink-0">
+                                <button onclick="NetShieldApp.runMitmAudit()" class="btn-primary text-xs">
+                                    <span class="material-symbols-outlined text-sm">cleaning_services</span>
+                                    <span>Run Full Security Audit</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- 4 Metric KPI Cards -->
+                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-6">
+                            <div class="bg-black/40 p-3.5 rounded-xl border border-amber-500/20 text-left">
+                                <div class="text-[11px] text-gray-400 font-medium">Anomaly Count</div>
+                                <div id="suspicious-anomaly-count" class="text-lg font-bold text-amber-400 font-code mt-0.5">0 Detected</div>
+                                <div class="text-[10px] text-gray-400">Spectrum Probes</div>
+                            </div>
+                            <div class="bg-black/40 p-3.5 rounded-xl border border-amber-500/20 text-left">
+                                <div class="text-[11px] text-gray-400 font-medium">Risk Score</div>
+                                <div id="suspicious-risk-score" class="text-lg font-bold text-amber-400 font-code mt-0.5">MEDIUM (0.42)</div>
+                                <div class="text-[10px] text-amber-400/80">Elevated Monitoring</div>
+                            </div>
+                            <div class="bg-black/40 p-3.5 rounded-xl border border-amber-500/20 text-left">
+                                <div class="text-[11px] text-gray-400 font-medium">Active Gateway IP</div>
+                                <div id="suspicious-target-ip" class="text-lg font-bold text-white font-code mt-0.5">192.168.1.1</div>
+                                <div class="text-[10px] text-gray-400">Active Subnet Router</div>
+                            </div>
+                            <div class="bg-black/40 p-3.5 rounded-xl border border-amber-500/20 text-left">
+                                <div class="text-[11px] text-gray-400 font-medium">Spectrum Health</div>
+                                <div id="suspicious-open-aps" class="text-lg font-bold text-cyan-400 font-code mt-0.5">0 Open APs</div>
+                                <div class="text-[10px] text-gray-400">Unencrypted Spectrum</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Suspicious Diagnostics & Actions Section -->
+                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-6">
+                        <!-- Diagnostics Cards -->
+                        <div class="lg:col-span-2 space-y-4 text-left">
+                            <div class="glass-card p-5 border-l-4 border-amber-500">
+                                <div class="flex justify-between items-start mb-2">
+                                    <div class="flex items-center gap-2">
+                                        <span class="material-symbols-outlined text-amber-400 text-lg">router</span>
+                                        <h3 class="font-bold text-white text-sm font-display">Perimeter Network Anomaly Audit</h3>
+                                    </div>
+                                    <span class="badge badge-medium text-[10px]">ELEVATED ADVISORY</span>
+                                </div>
+                                <p id="suspicious-probe-desc" class="text-xs text-gray-300 mb-3 leading-relaxed">
+                                    Monitoring active subnet gateway <span id="suspicious-gw-sub" class="font-code text-amber-400 font-bold">192.168.1.1</span> for unsolicited port probes and broadcast anomalies.
+                                </p>
+                                <div class="flex items-center gap-2 flex-wrap">
+                                    <button onclick="NetShieldApp.showToast('Subnet firewall rules re-enforced', 'success')" class="px-3 py-1.5 bg-amber-500/20 hover:bg-amber-500/30 text-amber-400 font-bold rounded-lg text-xs border border-amber-500/30 transition-all">
+                                        Enforce Firewall Rules
+                                    </button>
+                                    <button onclick="NetShieldApp.navigateTo('port_scanner_tool')" class="px-3 py-1.5 bg-white/5 hover:bg-white/10 text-white font-bold rounded-lg text-xs border border-white/10 transition-all">
+                                        Run Port Audit
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div class="glass-card p-5 border-l-4 border-yellow-500">
+                                <div class="flex justify-between items-start mb-2">
+                                    <div class="flex items-center gap-2">
+                                        <span class="material-symbols-outlined text-yellow-400 text-lg">wifi_tethering_off</span>
+                                        <h3 class="font-bold text-white text-sm font-display">Unencrypted Spectrum Audit</h3>
+                                    </div>
+                                    <span class="badge badge-low text-[10px]">SPECTRUM HEALTH</span>
+                                </div>
+                                <p id="suspicious-open-desc" class="text-xs text-gray-300 mb-3 leading-relaxed">
+                                    Scanning radio frequency channels for unencrypted Wi-Fi access points.
+                                </p>
+                                <div class="flex items-center gap-2 flex-wrap">
+                                    <button onclick="NetShieldApp.navigateTo('network_scanner_tool')" class="px-3 py-1.5 bg-yellow-500/20 hover:bg-yellow-500/30 text-yellow-300 font-bold rounded-lg text-xs border border-yellow-500/30 transition-all">
+                                        Open Wi-Fi Spectrum Scan
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Sidebar Quick In-Dashboard Action Controls -->
+                        <div class="glass-card p-5 text-left flex flex-col justify-between">
+                            <div>
+                                <h3 class="font-bold text-white text-sm font-display mb-3 flex items-center gap-2">
+                                    <span class="material-symbols-outlined text-amber-400 text-base">tune</span>
+                                    <span>Anomaly Controls</span>
+                                </h3>
+                                <div class="space-y-3 text-xs">
+                                    <div class="p-3 bg-black/40 rounded-xl border border-white/5 space-y-1">
+                                        <div class="font-bold text-gray-200">Force Encrypted DNS (DoT)</div>
+                                        <div class="text-[11px] text-gray-400">Routes DNS requests over Cloudflare 1.1.1.1 TLS tunnel.</div>
+                                        <button onclick="NetShieldApp.showToast('Encrypted DNS Enabled', 'success')" class="mt-2 text-xs text-emerald-400 font-bold hover:underline">Enable DoT →</button>
+                                    </div>
+                                    <div class="p-3 bg-black/40 rounded-xl border border-white/5 space-y-1">
+                                        <div class="font-bold text-gray-200">Perimeter Stealth Mode</div>
+                                        <div class="text-[11px] text-gray-400">Drops incoming ICMP pings & unsolicited port requests.</div>
+                                        <button onclick="NetShieldApp.showToast('Stealth Mode Active', 'success')" class="mt-2 text-xs text-emerald-400 font-bold hover:underline">Activate Stealth →</button>
+                                    </div>
+                                </div>
+                            </div>
+                            <button onclick="NetShieldApp.fetchConnectedNetwork()" class="w-full mt-4 py-2.5 bg-white/5 hover:bg-white/10 text-white font-bold rounded-xl text-xs border border-white/10 transition-all">
+                                Refresh Live Telemetry
+                            </button>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ── VIEW 3: HOME DANGER STATUS DASHBOARD ──────────────────────── -->
+                <section id="view-home_danger_status" class="app-view" style="display:none;">
+                    <!-- Danger Dashboard Hero Header -->
+                    <div class="glass-card p-6 mb-6 border-red-500/50 relative overflow-hidden bg-red-950/20">
+                        <div class="absolute -right-10 -bottom-10 w-48 h-48 bg-red-600/20 rounded-full blur-3xl pointer-events-none"></div>
+                        <div class="flex flex-col md:flex-row items-center justify-between gap-6">
+                            <div class="flex items-center gap-5 text-left">
+                                <div class="status-ring-container status-ring-danger shrink-0">
+                                    <div class="radar-pulse"></div>
+                                    <span class="material-symbols-outlined text-5xl text-red-500 z-10 animate-pulse">gpp_maybe</span>
+                                </div>
+                                <div>
+                                    <div id="danger-level-badge" class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-500/20 text-emerald-400 border border-emerald-500/40 uppercase font-code mb-1">
+                                        Threat Level 0 — Clear
+                                    </div>
+                                    <h2 id="danger-header-title" class="text-2xl font-black text-white font-display">SECURITY MATRIX OPERATIONAL</h2>
+                                    <p id="danger-header-subtitle" class="text-gray-300 text-xs mt-1 max-w-xl">
+                                        No active ARP Cache Poisoning or Man-In-The-Middle gateway interception detected on your active network interface.
+                                    </p>
+                                </div>
+                            </div>
+                            <div class="flex gap-3 shrink-0 flex-wrap">
+                                <button onclick="NetShieldApp.showToast('Severing active Wi-Fi link and resetting interface...', 'warning')" class="btn-danger text-xs shadow-[0_0_20px_rgba(239,68,68,0.4)]">
+                                    <span class="material-symbols-outlined text-sm">link_off</span>
+                                    <span>Sever Wi-Fi Link</span>
+                                </button>
+                                <button onclick="NetShieldApp.showToast('Enforcing hardware static ARP lock on gateway...', 'success')" class="btn-primary text-xs">
+                                    <span class="material-symbols-outlined text-sm">lock_reset</span>
+                                    <span>Lock Gateway MAC</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- 4 Metric Critical KPI Cards -->
+                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-6">
+                            <div class="bg-black/50 p-3.5 rounded-xl border border-white/10 text-left">
+                                <div class="text-[11px] text-gray-400 font-medium">Attack Vector</div>
+                                <div id="danger-attack-vector" class="text-sm font-bold text-emerald-400 font-code mt-0.5">ARP Gateway Audit</div>
+                                <div class="text-[10px] text-gray-400">Gateway Signature Check</div>
+                            </div>
+                            <div class="bg-black/50 p-3.5 rounded-xl border border-white/10 text-left">
+                                <div class="text-[11px] text-gray-400 font-medium">Threat Risk Score</div>
+                                <div id="danger-risk-score" class="text-lg font-bold text-emerald-400 font-code mt-0.5">LOW (0.00)</div>
+                                <div id="danger-risk-sublabel" class="text-[10px] text-emerald-400">Perimeter Clean & Verified</div>
+                            </div>
+                            <div class="bg-black/50 p-3.5 rounded-xl border border-red-500/30 text-left">
+                                <div class="text-[11px] text-red-300 font-medium">Target Gateway IP</div>
+                                <div id="danger-gateway-ip" class="text-sm font-bold text-white font-code mt-0.5">192.168.1.1</div>
+                                <div class="text-[10px] text-gray-400">Default Subnet Router</div>
+                            </div>
+                            <div class="bg-black/50 p-3.5 rounded-xl border border-red-500/30 text-left">
+                                <div class="text-[11px] text-red-300 font-medium">Active Hardware MAC</div>
+                                <div id="danger-rogue-mac" class="text-xs font-bold text-red-400 font-code mt-0.5">--:--:--:--:--:--</div>
+                                <div class="text-[10px] text-gray-400">Gateway BSSID Signature</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Critical Diagnostics & Incident Resolution Panel -->
+                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-6">
+                        <!-- Detailed Diagnostics Breakdown -->
+                        <div class="lg:col-span-2 space-y-4 text-left">
+                            <div class="glass-card p-5 border-l-4 border-red-500 bg-red-950/10">
+                                <div class="flex justify-between items-start mb-2">
+                                    <div class="flex items-center gap-2">
+                                        <span class="material-symbols-outlined text-red-500 text-lg">pest_control</span>
+                                        <h3 class="font-bold text-white text-sm font-display">Primary Threat Incident Telemetry</h3>
+                                    </div>
+                                    <span class="badge badge-high text-[10px]">REAL-TIME AUDIT</span>
+                                </div>
+                                <div id="danger-vector1-desc" class="text-xs text-gray-300 mb-3 leading-relaxed">
+                                    Evaluating live gateway ARP table entry against verified hardware BSSID.
+                                </div>
+                                <div class="flex items-center gap-2 flex-wrap">
+                                    <button onclick="NetShieldApp.showToast('Static ARP entry bound for gateway', 'success')" class="px-3 py-1.5 bg-red-600 hover:bg-red-500 text-white font-bold rounded-lg text-xs font-display uppercase tracking-wider transition-all">
+                                        Enforce Static ARP Lock
+                                    </button>
+                                    <button onclick="NetShieldApp.showToast('Gateway interface reset', 'warning')" class="px-3 py-1.5 bg-white/5 hover:bg-white/10 text-red-400 font-bold rounded-lg text-xs border border-red-500/30 transition-all">
+                                        Reset Gateway Link
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- Live Active Threat Feed Card -->
+                            <div class="glass-card p-5 border-l-4 border-amber-500">
+                                <div class="flex justify-between items-start mb-3">
+                                    <div class="flex items-center gap-2">
+                                        <span class="material-symbols-outlined text-amber-400 text-lg">radar</span>
+                                        <h3 class="font-bold text-white text-sm font-display">Active Network Threat Feed</h3>
+                                    </div>
+                                    <span id="danger-active-alerts-count" class="badge badge-medium text-[10px]">0 OTHER ACTIVE THREATS</span>
+                                </div>
+                                <div id="danger-active-threats-list" class="space-y-2">
+                                    <div class="text-center py-6 px-4 bg-black/30 rounded-xl border border-white/5 text-xs text-gray-400 font-mono">
+                                        No other active threats detected
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Sidebar Emergency Response Controls -->
+                        <div class="glass-card p-5 text-left flex flex-col justify-between border-red-500/30">
+                            <div>
+                                <h3 class="font-bold text-white text-sm font-display mb-3 flex items-center gap-2">
+                                    <span class="material-symbols-outlined text-red-500 text-base">verified</span>
+                                    <span>Emergency Incident Matrix</span>
+                                </h3>
+                                <div class="space-y-3 text-xs">
+                                    <div class="p-3 bg-black/40 rounded-xl border border-red-500/20 space-y-1">
+                                        <div class="font-bold text-red-400">Flush ARP Cache Table</div>
+                                        <div class="text-[11px] text-gray-400">Clears corrupted ARP mappings & forces clean gateway handshake.</div>
+                                        <button onclick="NetShieldApp.showToast('ARP Cache Flushed', 'success')" class="mt-2 text-xs text-emerald-400 font-bold hover:underline">Flush Table Now →</button>
+                                    </div>
+                                    <div class="p-3 bg-black/40 rounded-xl border border-white/5 space-y-1">
+                                        <div class="font-bold text-gray-200">Export Incident Forensic Dump</div>
+                                        <div class="text-[11px] text-gray-400">Downloads complete packet header & MAC log dump.</div>
+                                        <button onclick="NetShieldApp.exportLogs('json')" class="mt-2 text-xs text-cyan-400 font-bold hover:underline">Export Report JSON →</button>
+                                    </div>
+                                </div>
+                            </div>
+                            <button onclick="NetShieldApp.runMitmAudit()" class="w-full mt-4 py-2.5 bg-red-600 hover:bg-red-500 text-white font-bold rounded-xl text-xs font-display uppercase tracking-wider shadow-[0_0_15px_rgba(239,68,68,0.4)] transition-all">
+                                Re-Audit Security Matrix
+                            </button>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ── VIEW 4: CONNECTED NETWORK OVERVIEW ────────────────────────── -->
+                <section id="view-connected_network_overview" class="app-view" style="display:none;">
+                    <div class="glass-card p-6 mb-6">
+                        <div class="flex justify-between items-center mb-4">
+                            <div>
+                                <h2 class="text-xl font-bold text-white">Connected Network Overview</h2>
+                                <p class="text-xs text-gray-400">Live active network interface & gateway parameters</p>
+                            </div>
+                            <button onclick="NetShieldApp.fetchConnectedNetwork()" class="btn-primary text-xs">
+                                <span class="material-symbols-outlined text-sm">sync</span>
+                                <span>Refresh Network</span>
+                            </button>
+                        </div>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+                            <div class="bg-black/40 p-4 rounded-xl border border-white/5 space-y-2 font-code text-sm">
+                                <div><span class="text-gray-400">Active Wi-Fi SSID:</span> <span id="overview-ssid" class="text-emerald-400 font-bold">Airtel_Jo_dhara</span></div>
+                                <div><span class="text-gray-400">Channel / Band:</span> <span id="overview-channel" class="text-cyan-400">Channel 60 (5 GHz)</span></div>
+                                <div><span class="text-gray-400">Hardware Vendor:</span> <span id="overview-vendor" class="text-white">TP-Link Tech</span></div>
+                            </div>
+                            <div class="bg-black/40 p-4 rounded-xl border border-white/5 space-y-2 font-code text-sm">
+                                <div><span class="text-gray-400">Local Interface IP:</span> <span id="overview-local-ip" class="text-white">192.168.1.105</span></div>
+                                <div><span class="text-gray-400">Gateway Address:</span> <span id="overview-gateway" class="text-emerald-400 font-bold">192.168.1.1</span></div>
+                                <div><span class="text-gray-400">Subnet Mask:</span> <span id="overview-subnet" class="text-white">255.255.255.0</span></div>
+                                <div><span class="text-gray-400">Interface Speed:</span> <span id="overview-link-speed" class="text-emerald-400 font-bold">866 Mbps</span></div>
+                            </div>
+                        </div>
+
+                        <h3 class="text-sm font-bold text-white mb-3 flex items-center gap-2">
+                            <span class="material-symbols-outlined text-cyan-400 text-base">sensors</span>
+                            <span>Security Engine Connectivity & Health Check</span>
+                        </h3>
+                        <div id="tool-health-matrix" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3 tool-health-container">
+                            <div class="bg-black/40 p-3 rounded-xl border border-white/5 flex items-center justify-between text-xs text-gray-400">Checking tool endpoints...</div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ── VIEW 5: NETWORK SCANNER TOOL ──────────────────────────────── -->
+                <section id="view-network_scanner_tool" class="app-view" style="display:none;">
+                    <div class="glass-card p-6 mb-6">
+                        <div class="flex justify-between items-center mb-4">
+                            <div>
+                                <h2 class="text-xl font-bold text-white">Real-Time Wi-Fi Spectrum Scanner</h2>
+                                <p class="text-xs text-gray-400">Live access point discovery & signal analytics from backend</p>
+                            </div>
+                            <button onclick="NetShieldApp.fetchWifiScans()" class="btn-primary text-xs">
+                                <span class="material-symbols-outlined text-sm">radar</span>
+                                <span>Rescan Wi-Fi Spectrum</span>
+                            </button>
+                        </div>
+
+                        <!-- ── TOP FILTER NETWORKS BAR ────────────────────────────────────── -->
+                        <div class="bg-black/40 p-3 rounded-xl border border-white/10 mb-4 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3">
+                            <div>
+                                <label class="text-[10px] text-gray-400 font-bold uppercase tracking-wider block mb-1">Search Network / BSSID</label>
+                                <input type="text" id="wifi-filter-search" oninput="NetShieldApp.renderNetworkScannerTable()" placeholder="Search SSID or MAC..." class="form-input text-xs py-1.5 px-2.5">
+                            </div>
+                            <div>
+                                <label class="text-[10px] text-gray-400 font-bold uppercase tracking-wider block mb-1">Spectrum Band</label>
+                                <select id="wifi-filter-band" onchange="NetShieldApp.renderNetworkScannerTable()" class="form-input text-xs py-1.5 px-2.5">
+                                    <option value="ALL">All Bands (2.4 / 5 / 6 GHz)</option>
+                                    <option value="2.4">2.4 GHz Band</option>
+                                    <option value="5">5 GHz Band</option>
+                                    <option value="6">6 GHz Band</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="text-[10px] text-gray-400 font-bold uppercase tracking-wider block mb-1">Security Standard</label>
+                                <select id="wifi-filter-security" onchange="NetShieldApp.renderNetworkScannerTable()" class="form-input text-xs py-1.5 px-2.5">
+                                    <option value="ALL">All Security Standards</option>
+                                    <option value="WPA3">WPA3</option>
+                                    <option value="WPA2">WPA2</option>
+                                    <option value="Open">Open (Unsecured)</option>
+                                </select>
+                            </div>
+                            <div class="flex items-center pt-4">
+                                <label class="flex items-center gap-2 text-xs text-gray-300 cursor-pointer">
+                                    <input type="checkbox" id="wifi-filter-connected" onchange="NetShieldApp.renderNetworkScannerTable()" class="w-4 h-4 accent-emerald-400 rounded">
+                                    <span>Connected Only (YOU)</span>
+                                </label>
+                            </div>
+                        </div>
+                        <div class="table-container">
+                            <table class="custom-table">
+                                <thead>
+                                    <tr>
+                                        <th>Network Name (SSID)</th>
+                                        <th>Network Type</th>
+                                        <th>MAC Address</th>
+                                        <th>Internet Status</th>
+                                        <th>Connection Security</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="network-scanner-tbody">
+                                    <tr><td colspan="5" class="text-center py-6 text-cyan-400">Scanning network interfaces & spectrum...</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ── VIEW 6: PORT SCANNER TOOL ─────────────────────────────────── -->
+                <section id="view-port_scanner_tool" class="app-view" style="display:none;">
+                    <div class="glass-card p-6 mb-6">
+                        <h2 class="text-xl font-bold text-white mb-4">Port Vulnerability Auditor</h2>
+                        <div class="flex gap-4 mb-4">
+                            <input type="text" id="port-ip-input" value="192.168.1.1" class="form-input flex-1" placeholder="Target IP Address">
+                            <button onclick="NetShieldApp.runPortScanner()" class="btn-primary">
+                                <span class="material-symbols-outlined">play_arrow</span>
+                                <span>Audit Ports</span>
+                            </button>
+                        </div>
+                        <div class="table-container">
+                            <table class="custom-table">
+                                <thead>
+                                    <tr>
+                                        <th>Port</th>
+                                        <th>Service</th>
+                                        <th>State</th>
+                                        <th>Risk Score</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="port-results-tbody">
+                                    <tr><td colspan="4" class="text-center py-4 text-gray-400">Enter target IP and click Audit Ports.</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ── VIEW 7: PING TEST TOOL ────────────────────────────────────── -->
+                <section id="view-ping_test_tool" class="app-view" style="display:none;">
+                    <div class="glass-card p-6 mb-6">
+                        <h2 class="text-xl font-bold text-white mb-4">ICMP Ping Diagnostic</h2>
+                        <div class="flex gap-4 mb-4">
+                            <input type="text" id="ping-host-input" value="8.8.8.8" class="form-input flex-1" placeholder="Hostname or IP (e.g., 8.8.8.8)">
+                            <button onclick="NetShieldApp.runPingTest()" class="btn-primary">
+                                <span class="material-symbols-outlined">graphic_eq</span>
+                                <span>Send Ping</span>
+                            </button>
+                        </div>
+                        <div id="ping-results-log" class="bg-black/60 p-4 rounded-xl border border-white/10 font-code text-xs min-h-[140px]">
+                            <div class="text-gray-400">Ready to initiate ping sequence...</div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ── VIEW 8: DNS LOOKUP TOOL ───────────────────────────────────── -->
+                <section id="view-dns_lookup_tool" class="app-view" style="display:none;">
+                    <div class="glass-card p-6 mb-6">
+                        <h2 class="text-xl font-bold text-white mb-4">DNS Record Resolver</h2>
+                        <div class="flex gap-4 mb-4">
+                            <input type="text" id="dns-domain-input" value="google.com" class="form-input flex-1" placeholder="Domain name (e.g. google.com)">
+                            <button onclick="NetShieldApp.runDnsLookup()" class="btn-primary">
+                                <span class="material-symbols-outlined">dns</span>
+                                <span>Resolve Records</span>
+                            </button>
+                        </div>
+                        <div class="table-container">
+                            <table class="custom-table">
+                                <thead>
+                                    <tr>
+                                        <th>Record Type</th>
+                                        <th>Resolved Value</th>
+                                        <th>TTL</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="dns-results-table">
+                                    <tr><td colspan="3" class="text-center py-4 text-gray-400">Enter domain to resolve DNS records.</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ── VIEW 9: INTERNET SPEED TEST ─────────────────────────────── -->
+                <section id="view-network_speed_latency_test" class="app-view" style="display:none;">
+                    <div class="glass-card p-6 mb-6 text-center max-w-xl mx-auto">
+                        <h2 class="text-xl font-bold text-white mb-2">Internet Speed Test</h2>
+                        <div id="speed-status" class="text-xs text-gray-400 mb-4">Ready to initiate speed test</div>
+
+                        <div class="flex justify-center gap-4 mb-6 font-code text-xs">
+                            <div class="bg-black/40 px-3 py-1.5 rounded-lg border border-white/5">
+                                <span class="text-gray-400">Provider:</span>
+                                <span id="speed-provider" class="text-cyan-400 font-bold ml-1">Cisco Systems / Local ISP</span>
+                            </div>
+                            <div class="bg-black/40 px-3 py-1.5 rounded-lg border border-white/5">
+                                <span class="text-gray-400">Location:</span>
+                                <span id="speed-location" class="text-emerald-400 font-bold ml-1">Chicago, IL (Server #104)</span>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-3 gap-4 mb-6">
+                            <div class="bg-black/40 p-4 rounded-xl border border-white/5">
+                                <div class="text-xs text-gray-400">Download</div>
+                                <div class="text-2xl font-bold text-emerald-400 font-code"><span id="speed-download">0.0</span> <span class="text-xs">Mbps</span></div>
+                            </div>
+                            <div class="bg-black/40 p-4 rounded-xl border border-white/5">
+                                <div class="text-xs text-gray-400">Upload</div>
+                                <div class="text-2xl font-bold text-cyan-400 font-code"><span id="speed-upload">0.0</span> <span class="text-xs">Mbps</span></div>
+                            </div>
+                            <div class="bg-black/40 p-4 rounded-xl border border-white/5">
+                                <div class="text-xs text-gray-400">Latency</div>
+                                <div class="text-2xl font-bold text-purple-400 font-code"><span id="speed-ping">0 ms</span></div>
+                            </div>
+                        </div>
+
+                        <button onclick="NetShieldApp.runSpeedTest()" class="btn-primary px-8">
+                            <span class="material-symbols-outlined">speed</span>
+                            <span>Start Internet Speed Test</span>
+                        </button>
+                    </div>
+                </section>
+
+                <!-- ── VIEW 11: MITM ATTACK DETECTION ───────────────────────────── -->
+                <section id="view-mitm_attack_detection_screen" class="app-view" style="display:none;">
+                    <div class="glass-card p-6 mb-6 border-red-500/20">
+                        <div class="flex justify-between items-center mb-4 flex-wrap gap-3">
+                            <div>
+                                <h2 class="text-xl font-bold text-white">Man-In-The-Middle (MITM) Audit</h2>
+                                <p class="text-gray-400 text-sm">Continuous validation of gateway MAC address against system ARP table.</p>
+                            </div>
+                            <button onclick="NetShieldApp.runMitmAudit()" class="btn-primary text-xs flex items-center gap-1.5">
+                                <span class="material-symbols-outlined text-sm">shield</span>
+                                <span>Execute MITM Audit</span>
+                            </button>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 font-code text-sm mb-6">
+                            <div class="bg-black/40 p-4 rounded-xl border border-white/5">
+                                <div class="text-xs text-gray-400">ARP Integrity Status</div>
+                                <div id="mitm-arp-status" class="badge badge-low mt-1">Verified</div>
+                            </div>
+                            <div class="bg-black/40 p-4 rounded-xl border border-white/5">
+                                <div class="text-xs text-gray-400">SSL Certificate Chain</div>
+                                <div class="badge badge-low mt-1">Secured</div>
+                            </div>
+                        </div>
+
+                        <!-- MITM Terminal Results & Log Panel -->
+                        <div class="bg-black/60 rounded-xl border border-white/10 p-4 font-code text-xs">
+                            <div class="flex justify-between items-center mb-3 pb-2 border-b border-white/10">
+                                <span class="text-cyan-400 font-bold flex items-center gap-2">
+                                    <span class="material-symbols-outlined text-sm">terminal</span>
+                                    <span>MITM Inspection Console & Audit Log</span>
+                                </span>
+                                <span id="mitm-last-timestamp" class="text-gray-400 text-[11px]">Ready to Audit</span>
+                            </div>
+                            <div id="mitm-log-output" class="space-y-1.5 text-gray-300 max-h-48 overflow-y-auto pr-2">
+                                <div class="text-emerald-400">[INFO] Security Engine Initialized. Click "Execute MITM Audit" to begin deep packet & ARP validation.</div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ── VIEW 12: ARP SPOOFING DETECTION ──────────────────────────── -->
+                <section id="view-arp_spoofing_detection_screen" class="app-view" style="display:none;">
+                    <div class="glass-card p-6 mb-6">
+                        <div class="flex justify-between items-center mb-4 flex-wrap gap-3">
+                            <div>
+                                <h2 class="text-xl font-bold text-white">ARP Spoofing Protection</h2>
+                                <p class="text-gray-300 text-sm">Monitors duplicate IP-to-MAC mappings in local network ARP cache layer.</p>
+                            </div>
+                            <button onclick="NetShieldApp.runArpSpoofAudit()" class="btn-primary text-xs flex items-center gap-1.5">
+                                <span class="material-symbols-outlined text-sm">find_replace</span>
+                                <span>Audit ARP Cache</span>
+                            </button>
+                        </div>
+                        <div class="bg-emerald-500/10 border border-emerald-500/20 p-4 rounded-xl text-emerald-400 text-sm flex items-center justify-between gap-3 mb-6 flex-wrap">
+                            <div class="flex items-center gap-3">
+                                <span class="material-symbols-outlined">check_circle</span>
+                                <span id="arp-status-msg">ARP cache is consistent. No duplicate MAC addresses detected for gateway.</span>
+                            </div>
+                            <span id="arp-last-timestamp" class="text-xs text-emerald-400/80 font-code">Last Checked: Just now</span>
+                        </div>
+                        <div class="bg-black/60 rounded-xl border border-white/10 p-4 font-code text-xs">
+                            <div class="flex justify-between items-center mb-3 pb-2 border-b border-white/10">
+                                <span class="text-cyan-400 font-bold flex items-center gap-2">
+                                    <span class="material-symbols-outlined text-sm">list_alt</span>
+                                    <span>Active ARP Table & Cache Inspection History</span>
+                                </span>
+                                <span class="text-gray-400 text-[11px]">0 Poisoning Alerts</span>
+                            </div>
+                            <div id="arp-log-output" class="space-y-1.5 text-gray-300 max-h-48 overflow-y-auto pr-2">
+                                <div class="text-emerald-400">[INFO] Gateway ARP mapping verified. Zero duplicate IP-to-MAC conflicts found.</div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ── VIEW 13: EVIL TWIN AUDIT ───────────────────────────────────── -->
+                <section id="view-evil_twin_detection_screen" class="app-view" style="display:none;">
+                    <div class="glass-card p-6 mb-6">
+                        <div class="flex justify-between items-center mb-4 flex-wrap gap-3">
+                            <div>
+                                <h2 class="text-xl font-bold text-white">Evil Twin Rogue Access Point Detection</h2>
+                                <p class="text-gray-300 text-sm">Detects rogue Wi-Fi access points broadcasting identical SSIDs with unverified MAC signatures.</p>
+                            </div>
+                            <button onclick="NetShieldApp.runEvilTwinAudit()" class="btn-primary text-xs flex items-center gap-1.5">
+                                <span class="material-symbols-outlined text-sm">radar</span>
+                                <span>Scan Spectrum Now</span>
+                            </button>
+                        </div>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+                            <div class="bg-black/40 p-4 rounded-xl border border-white/5 font-code text-sm">
+                                <div class="text-xs text-gray-400 mb-1">Active Connected SSID</div>
+                                <div id="evil-twin-ssid" class="text-emerald-400 font-bold text-base flex items-center gap-2">
+                                    <span class="material-symbols-outlined text-emerald-400 text-sm">wifi</span>
+                                    <span>NetShield_Corp_5G</span>
+                                </div>
+                            </div>
+                            <div class="bg-black/40 p-4 rounded-xl border border-white/5 font-code text-sm">
+                                <div class="text-xs text-gray-400 mb-1">Rogue Candidates Status</div>
+                                <div id="evil-twin-rogue-badge" class="mt-1">
+                                    <span class="badge badge-low text-xs font-bold inline-flex items-center gap-1">
+                                        <span class="material-symbols-outlined text-xs">verified_user</span>
+                                        <span>0 (No Rogue APs Detected)</span>
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="bg-black/60 rounded-xl border border-white/10 p-4 font-code text-xs">
+                            <div class="flex justify-between items-center mb-3 pb-2 border-b border-white/10">
+                                <span class="text-cyan-400 font-bold flex items-center gap-2">
+                                    <span class="material-symbols-outlined text-sm">policy</span>
+                                    <span>Rogue Access Point & Spectrum Audit Log</span>
+                                </span>
+                                <span id="evil-twin-last-scanned" class="text-gray-400 text-[11px]">Last Scanned: Just now</span>
+                            </div>
+                            <div id="evil-twin-log-output" class="space-y-1.5 text-gray-300 max-h-48 overflow-y-auto pr-2">
+                                <div class="text-emerald-400">[INFO] Spectrum scanned. 0 duplicate SSIDs detected with mismatched BSSID signatures.</div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+
+
+                <!-- ── VIEW 17: MAIN SETTINGS SCREEN ─────────────────────────────── -->
+                <section id="view-main_settings_screen" class="app-view" style="display:none;">
+                    <div class="glass-card p-6 mb-6 max-w-2xl">
+                        <h2 class="text-xl font-bold text-white mb-6 flex items-center gap-2">
+                            <span class="material-symbols-outlined text-emerald-400">admin_panel_settings</span>
+                            <span>Security Permissions</span>
+                        </h2>
+                        <div class="space-y-4">
+                            <div class="flex justify-between items-center border-b border-white/5 pb-3">
+                                <div>
+                                    <div class="font-bold text-white">Automated MITM Protection</div>
+                                    <div class="text-xs text-gray-400">Block unauthorized packets on ARP signature mismatch</div>
+                                </div>
+                                <input type="checkbox" checked class="w-5 h-5 accent-emerald-400 cursor-pointer">
+                            </div>
+                            <div class="flex justify-between items-center border-b border-white/5 pb-3">
+                                <div>
+                                    <div class="font-bold text-white">Background Security Auditing</div>
+                                    <div class="text-xs text-gray-400">Periodic gateway ping and DNS validation</div>
+                                </div>
+                                <input type="checkbox" checked class="w-5 h-5 accent-emerald-400 cursor-pointer">
+                            </div>
+                            <div class="flex justify-between items-center border-b border-white/5 pb-3">
+                                <div>
+                                    <div class="font-bold text-white">Mask MAC Address</div>
+                                    <div class="text-xs text-gray-400">Mask middle octets of BSSIDs & MAC addresses (e.g. 00:11:22:**:**:55)</div>
+                                </div>
+                                <input type="checkbox" id="setting-mask-mac" onchange="NetShieldApp.toggleMaskMac(this.checked)" class="w-5 h-5 accent-emerald-400 cursor-pointer">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Account & Session Settings -->
+                    <div class="glass-card p-6 mb-6 max-w-2xl">
+                        <h2 class="text-xl font-bold text-white mb-6 flex items-center gap-2">
+                            <span class="material-symbols-outlined text-cyan-400">manage_accounts</span>
+                            <span>Account & Active Session</span>
+                        </h2>
+
+                        <div onclick="NetShieldApp.openProfileOptionsModal()" class="bg-black/30 p-4 rounded-xl border border-white/5 mb-6 flex items-center gap-4 cursor-pointer hover:border-emerald-400/50 transition-colors group">
+                            <div id="settings-user-avatar" class="avatar-circle w-12 h-12 text-base font-bold">AG</div>
+                            <div class="flex-1 overflow-hidden">
+                                <div id="settings-user-name" class="font-bold text-white text-sm truncate">Agent Operative</div>
+                                <div id="settings-user-email" class="text-xs text-gray-400 truncate">operative@netshield.sec</div>
+                                <div class="text-[11px] text-emerald-400 font-code font-semibold mt-0.5">Click for Profile Options</div>
+                            </div>
+                            <span class="material-symbols-outlined text-gray-400 group-hover:text-white">chevron_right</span>
+                        </div>
+
+                        <div class="border-t border-white/5 pt-4">
+                            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                                <div>
+                                    <div class="font-bold text-white flex items-center gap-2">
+                                        <span class="material-symbols-outlined text-red-400 text-lg">logout</span>
+                                        <span>Sign Out of Matrix</span>
+                                    </div>
+                                    <div class="text-xs text-gray-400 mt-1 max-w-md">
+                                        Terminate active security session and clear cached credentials from local storage.
+                                    </div>
+                                </div>
+                                <button onclick="NetShieldApp.confirmLogout()" class="btn-danger text-xs px-4 py-2 flex items-center gap-2 shrink-0">
+                                    <span class="material-symbols-outlined text-sm">logout</span>
+                                    <span>Logout</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ── VIEW 18: HELP CENTER & SUPPORT ────────────────────────────── -->
+                <section id="view-help_center_screen" class="app-view" style="display:none;">
+                    <div class="glass-card p-6 mb-6">
+                        <h2 class="text-xl font-bold text-white mb-2 flex items-center gap-2">
+                            <span class="material-symbols-outlined text-emerald-400">help</span>
+                            <span>Help Center & Security Knowledge Matrix</span>
+                        </h2>
+                        <p class="text-xs text-gray-400 mb-6">Complete reference guide for WiShield security tools, network parameters, and threat prevention engines.</p>
+                        
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 space-y-0">
+                            <!-- Network Overview Guide -->
+                            <div class="bg-black/40 p-4 rounded-xl border border-white/5 space-y-2">
+                                <div class="flex items-center gap-2 font-bold text-emerald-400 text-sm">
+                                    <span class="material-symbols-outlined text-base">wifi</span>
+                                    <span>Network Overview & BSSID Signature</span>
+                                </div>
+                                <p class="text-gray-300 text-xs leading-relaxed">
+                                    <strong>Connected Network Overview</strong> monitors active interface metrics:
+                                </p>
+                                <ul class="text-xs text-gray-400 list-disc list-inside space-y-1">
+                                    <li><strong class="text-white">SSID & BSSID Signature:</strong> Verifies access point MAC address against OUI vendor databases to detect rogue APs.</li>
+                                    <li><strong class="text-white">Gateway & Subnet:</strong> Tracks default gateway IP (e.g., 192.168.1.1) and subnet mask for ARP verification.</li>
+                                    <li><strong class="text-white">Band & Speed:</strong> Displays active radio band (2.4 GHz / 5 GHz / 6 GHz) and interface throughput speed.</li>
+                                </ul>
+                            </div>
+
+                            <!-- Network Scanner Tool Guide -->
+                            <div class="bg-black/40 p-4 rounded-xl border border-white/5 space-y-2">
+                                <div class="flex items-center gap-2 font-bold text-cyan-400 text-sm">
+                                    <span class="material-symbols-outlined text-base">radar</span>
+                                    <span>Network Spectrum Scanner</span>
+                                </div>
+                                <p class="text-gray-300 text-xs leading-relaxed">
+                                    Scans local radio spectrum to discover visible Wi-Fi access points:
+                                </p>
+                                <ul class="text-xs text-gray-400 list-disc list-inside space-y-1">
+                                    <li><strong class="text-white">Rescan Wi-Fi Spectrum:</strong> Executes active hardware WLAN probes to discover all visible Wi-Fi names.</li>
+                                    <li><strong class="text-white">Signal RSSI (dBm):</strong> Evaluates signal strength from strong (-45 dBm) to weak (-80 dBm).</li>
+                                    <li><strong class="text-white">Rogue AP Candidate:</strong> Flagged when duplicate SSIDs or unverified BSSIDs are broadcast.</li>
+                                </ul>
+                            </div>
+
+                            <!-- Port Vulnerability Auditor Guide -->
+                            <div class="bg-black/40 p-4 rounded-xl border border-white/5 space-y-2">
+                                <div class="flex items-center gap-2 font-bold text-purple-400 text-sm">
+                                    <span class="material-symbols-outlined text-base">lan</span>
+                                    <span>Port Vulnerability Auditor</span>
+                                </div>
+                                <p class="text-gray-300 text-xs leading-relaxed">
+                                    Probes target IP addresses for open TCP service ports:
+                                </p>
+                                <ul class="text-xs text-gray-400 list-disc list-inside space-y-1">
+                                    <li><strong class="text-white">Audited Ports:</strong> FTP (21), Telnet (23), HTTP (80), HTTPS (443), SMB (445), RDP (3389).</li>
+                                    <li><strong class="text-white">Risk Classification:</strong> High risk is assigned to unencrypted administrative services (Telnet/SMB).</li>
+                                </ul>
+                            </div>
+
+                            <!-- Internet Speed Test Guide -->
+                            <div class="bg-black/40 p-4 rounded-xl border border-white/5 space-y-2">
+                                <div class="flex items-center gap-2 font-bold text-amber-400 text-sm">
+                                    <span class="material-symbols-outlined text-base">speed</span>
+                                    <span>Internet Speed & Latency Benchmark</span>
+                                </div>
+                                <p class="text-gray-300 text-xs leading-relaxed">
+                                    Measures live Internet connection parameters:
+                                </p>
+                                <ul class="text-xs text-gray-400 list-disc list-inside space-y-1">
+                                    <li><strong class="text-white">ISP Provider & Location:</strong> Automatically detects your real internet service provider and server location.</li>
+                                    <li><strong class="text-white">Download & Upload:</strong> Benchmarks throughput speed in Mbps.</li>
+                                    <li><strong class="text-white">Ping Latency:</strong> Measures packet round-trip time in milliseconds (ms).</li>
+                                </ul>
+                            </div>
+
+                            <!-- ICMP Ping & DNS Guide -->
+                            <div class="bg-black/40 p-4 rounded-xl border border-white/5 space-y-2">
+                                <div class="flex items-center gap-2 font-bold text-emerald-400 text-sm">
+                                    <span class="material-symbols-outlined text-base">graphic_eq</span>
+                                    <span>Ping Diagnostics & DNS Resolver</span>
+                                </div>
+                                <p class="text-gray-300 text-xs leading-relaxed">
+                                    Network layer reachability and domain record verification:
+                                </p>
+                                <ul class="text-xs text-gray-400 list-disc list-inside space-y-1">
+                                    <li><strong class="text-white">ICMP Ping:</strong> Tests packet delivery, latency, and packet loss to target IP addresses.</li>
+                                    <li><strong class="text-white">DNS Lookup:</strong> Resolves A, AAAA, MX, NS, and TXT records for domain verification.</li>
+                                </ul>
+                            </div>
+
+                            <!-- Cyber Threat Protection Guide -->
+                            <div class="bg-black/40 p-4 rounded-xl border border-white/5 space-y-2">
+                                <div class="flex items-center gap-2 font-bold text-red-400 text-sm">
+                                    <span class="material-symbols-outlined text-base">security</span>
+                                    <span>MITM & ARP Poisoning Guard</span>
+                                </div>
+                                <p class="text-gray-300 text-xs leading-relaxed">
+                                    Protects against Man-In-The-Middle and rogue access point attacks:
+                                </p>
+                                <ul class="text-xs text-gray-400 list-disc list-inside space-y-1">
+                                    <li><strong class="text-white">ARP Spoofing:</strong> Detects unauthorized ARP packet broadcasts linking fake MAC addresses.</li>
+                                    <li><strong class="text-white">Evil Twin AP:</strong> Identifies imposter Wi-Fi networks attempting credential interception.</li>
+                                </ul>
+                            </div>
+
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ── VIEW 19: LOGIN SCREEN ────────────────────────────────────── -->
+                <section id="view-login_screen" class="app-view" style="display:none;">
+                    <div class="glass-card p-8 max-w-md mx-auto">
+                        <div class="text-center mb-6">
+                            <span class="material-symbols-outlined text-4xl text-emerald-400">lock</span>
+                            <h2 class="text-2xl font-bold text-white mt-2">Agent Portal Access</h2>
+                            <p class="text-xs text-gray-400">Authenticate with registered WiShield credentials</p>
+                        </div>
+                        <form onsubmit="NetShieldApp.handleLoginSubmit(event)">
+                            <div class="form-group">
+                                <label class="form-label">Email Address</label>
+                                <input type="email" id="login-email" required class="form-input" placeholder="operative@netshield.sec">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Password</label>
+                                <input type="password" id="login-password" required class="form-input" placeholder="••••••••">
+                            </div>
+                            <div class="flex justify-between items-center text-xs text-gray-400 mt-2 mb-4">
+                                <a onclick="NetShieldApp.navigateTo('forgot_password')" class="text-xs text-gray-400 hover:text-emerald-400 cursor-pointer">Forgot password?</a>
+                                <span>Don't have an account? <a onclick="NetShieldApp.navigateTo('signup_screen')" class="text-emerald-400 font-bold hover:underline cursor-pointer">Sign up</a></span>
+                            </div>
+                            <button type="submit" class="btn-primary w-full justify-center">Login to Matrix</button>
+                        </form>
+                    </div>
+                </section>
+
+                <!-- ── VIEW 20: SIGNUP SCREEN ───────────────────────────────────── -->
+                <section id="view-signup_screen" class="app-view" style="display:none;">
+                    <div class="glass-card p-6 sm:p-8 max-w-md mx-auto relative overflow-hidden border border-white/10 shadow-2xl">
+                        <div class="text-center mb-4">
+                            <div class="w-14 h-14 mx-auto mb-2 flex items-center justify-center rounded-2xl bg-[#141B26] border border-white/10 shadow-[0_0_20px_rgba(78,222,163,0.15)]">
+                                <span class="material-symbols-outlined text-3xl text-emerald-400">shield</span>
+                            </div>
+                            <h2 class="text-2xl font-black tracking-wider uppercase font-display text-white">WiShield</h2>
+                            <p class="text-xs text-gray-400 font-mono uppercase tracking-widest mt-0.5">Register Security Identity</p>
+                        </div>
+
+                        <!-- Step indicator with clickable navigation -->
+                        <div class="flex items-center gap-2.5 mb-4 bg-black/30 p-2.5 rounded-xl border border-white/5">
+                            <div id="signup-step-dot-1" onclick="NetShieldApp.goToSignupStep1()" title="Go to Step 1: Basic Identity" class="w-3 h-3 rounded-full bg-emerald-400 shadow-[0_0_8px_#4edea3] transition-all cursor-pointer hover:scale-125"></div>
+                            <div id="signup-step-dot-2" onclick="NetShieldApp.goToSignupStep2()" title="Go to Step 2: Profile Details" class="w-3 h-3 rounded-full bg-white/20 transition-all cursor-pointer hover:scale-125"></div>
+                            <span id="signup-step-label" class="ml-1 text-[11px] text-gray-300 font-mono uppercase tracking-wider font-semibold">Step 1 of 2 — Basic Identity</span>
+                        </div>
+
+                        <!-- Error alert banner -->
+                        <div id="signup-error-banner" class="hidden mb-4 p-3 rounded-xl bg-red-500/10 border border-red-500/30 text-red-400 text-xs flex items-center gap-2">
+                            <span class="material-symbols-outlined text-sm">error</span>
+                            <span id="signup-error-text"></span>
+                        </div>
+
+                        <form id="signup-form" novalidate onsubmit="NetShieldApp.handleSignupSubmit(event)">
+
+                            <!-- ── STEP 1: BASIC IDENTITY ─────────────────────────────────── -->
+                            <div id="signup-step-1" class="space-y-4">
+                                <div class="form-group mb-0">
+                                    <label class="form-label">Full Operative Name</label>
+                                    <div class="flex items-center bg-black/40 border border-white/10 rounded-xl px-3 py-2.5 focus-within:border-emerald-400 transition-all">
+                                        <span class="material-symbols-outlined text-gray-400 text-lg mr-2.5">badge</span>
+                                        <input type="text" id="signup-name" onkeydown="if(event.key==='Enter'){event.preventDefault();NetShieldApp.goToSignupStep2();}" class="bg-transparent border-none focus:outline-none text-white text-xs w-full" placeholder="Agent Smith">
+                                    </div>
+                                </div>
+
+                                <div class="form-group mb-0">
+                                    <label class="form-label">Username / Handle</label>
+                                    <div class="flex items-center bg-black/40 border border-white/10 rounded-xl px-3 py-2.5 focus-within:border-emerald-400 transition-all">
+                                        <span class="material-symbols-outlined text-gray-400 text-lg mr-2">alternate_email</span>
+                                        <span class="text-gray-500 text-xs mr-1">@</span>
+                                        <input type="text" id="signup-username" onkeydown="if(event.key==='Enter'){event.preventDefault();NetShieldApp.goToSignupStep2();}" class="bg-transparent border-none focus:outline-none text-white text-xs w-full" placeholder="agentsmith">
+                                    </div>
+                                </div>
+
+                                <div class="form-group mb-0">
+                                    <label class="form-label">Email Identity</label>
+                                    <div class="flex items-center bg-black/40 border border-white/10 rounded-xl px-3 py-2.5 focus-within:border-emerald-400 transition-all">
+                                        <span class="material-symbols-outlined text-gray-400 text-lg mr-2.5">mail</span>
+                                        <input type="email" id="signup-email" onkeydown="if(event.key==='Enter'){event.preventDefault();NetShieldApp.goToSignupStep2();}" class="bg-transparent border-none focus:outline-none text-white text-xs w-full" placeholder="agent@netshield.sec">
+                                    </div>
+                                </div>
+
+                                <div class="form-group mb-0">
+                                    <label class="form-label">Phone Number</label>
+                                    <div class="flex items-center bg-black/40 border border-white/10 rounded-xl px-3 py-2.5 focus-within:border-emerald-400 transition-all">
+                                        <span class="material-symbols-outlined text-gray-400 text-lg mr-2.5">phone</span>
+                                        <input type="tel" id="signup-phone" onkeydown="if(event.key==='Enter'){event.preventDefault();NetShieldApp.goToSignupStep2();}" class="bg-transparent border-none focus:outline-none text-white text-xs w-full" placeholder="+1 234 567 8900">
+                                    </div>
+                                </div>
+
+                                <button type="button" id="btn-signup-continue" onclick="NetShieldApp.goToSignupStep2()" class="btn-primary w-full justify-center mt-2 flex items-center gap-2 py-3 cursor-pointer active:scale-95 transition-all">
+                                    <span>Continue</span>
+                                    <span class="material-symbols-outlined text-sm">arrow_forward</span>
+                                </button>
+                            </div>
+
+                            <!-- ── STEP 2: PROFILE DETAILS & PASSCODE ─────────────────────── -->
+                            <div id="signup-step-2" class="space-y-4" style="display:none;">
+                                <div class="form-group mb-0">
+                                    <label class="form-label">Date of Birth</label>
+                                    <div class="flex items-center bg-black/40 border border-white/10 rounded-xl px-3 py-2.5 focus-within:border-emerald-400 transition-all">
+                                        <span class="material-symbols-outlined text-gray-400 text-lg mr-2.5">cake</span>
+                                        <input type="date" id="signup-dob" class="bg-transparent border-none focus:outline-none text-white text-xs w-full [color-scheme:dark]">
+                                    </div>
+                                </div>
+
+                                <div class="form-group mb-0">
+                                    <label class="form-label">Gender</label>
+                                    <div class="flex items-center bg-black/40 border border-white/10 rounded-xl px-3 py-2.5 focus-within:border-emerald-400 transition-all">
+                                        <span class="material-symbols-outlined text-gray-400 text-lg mr-2.5">person</span>
+                                        <select id="signup-gender" class="bg-transparent border-none focus:outline-none text-white text-xs w-full cursor-pointer">
+                                            <option value="" class="bg-[#141B26] text-gray-400">Select gender...</option>
+                                            <option value="Male" class="bg-[#141B26]">Male</option>
+                                            <option value="Female" class="bg-[#141B26]">Female</option>
+                                            <option value="Other" class="bg-[#141B26]">Other</option>
+                                            <option value="Prefer not to say" class="bg-[#141B26]">Prefer not to say</option>
+                                        </select>
+                                    </div>
+                                </div>
+
+                                <div class="form-group mb-0">
+                                    <label class="form-label">Country / Region</label>
+                                    <div class="flex items-center bg-black/40 border border-white/10 rounded-xl px-3 py-2.5 focus-within:border-emerald-400 transition-all">
+                                        <span class="material-symbols-outlined text-gray-400 text-lg mr-2.5">public</span>
+                                        <select id="signup-country" class="bg-transparent border-none focus:outline-none text-white text-xs w-full cursor-pointer">
+                                            <option value="" class="bg-[#141B26] text-gray-400">Select country...</option>
+                                            <option value="Afghanistan" class="bg-[#141B26]">Afghanistan</option>
+                                            <option value="Albania" class="bg-[#141B26]">Albania</option>
+                                            <option value="Algeria" class="bg-[#141B26]">Algeria</option>
+                                            <option value="Argentina" class="bg-[#141B26]">Argentina</option>
+                                            <option value="Australia" class="bg-[#141B26]">Australia</option>
+                                            <option value="Austria" class="bg-[#141B26]">Austria</option>
+                                            <option value="Bangladesh" class="bg-[#141B26]">Bangladesh</option>
+                                            <option value="Belgium" class="bg-[#141B26]">Belgium</option>
+                                            <option value="Brazil" class="bg-[#141B26]">Brazil</option>
+                                            <option value="Canada" class="bg-[#141B26]">Canada</option>
+                                            <option value="Chile" class="bg-[#141B26]">Chile</option>
+                                            <option value="China" class="bg-[#141B26]">China</option>
+                                            <option value="Colombia" class="bg-[#141B26]">Colombia</option>
+                                            <option value="Czech Republic" class="bg-[#141B26]">Czech Republic</option>
+                                            <option value="Denmark" class="bg-[#141B26]">Denmark</option>
+                                            <option value="Egypt" class="bg-[#141B26]">Egypt</option>
+                                            <option value="Finland" class="bg-[#141B26]">Finland</option>
+                                            <option value="France" class="bg-[#141B26]">France</option>
+                                            <option value="Germany" class="bg-[#141B26]">Germany</option>
+                                            <option value="Greece" class="bg-[#141B26]">Greece</option>
+                                            <option value="India" class="bg-[#141B26]">India</option>
+                                            <option value="Indonesia" class="bg-[#141B26]">Indonesia</option>
+                                            <option value="Ireland" class="bg-[#141B26]">Ireland</option>
+                                            <option value="Israel" class="bg-[#141B26]">Israel</option>
+                                            <option value="Italy" class="bg-[#141B26]">Italy</option>
+                                            <option value="Japan" class="bg-[#141B26]">Japan</option>
+                                            <option value="Kenya" class="bg-[#141B26]">Kenya</option>
+                                            <option value="Malaysia" class="bg-[#141B26]">Malaysia</option>
+                                            <option value="Mexico" class="bg-[#141B26]">Mexico</option>
+                                            <option value="Netherlands" class="bg-[#141B26]">Netherlands</option>
+                                            <option value="New Zealand" class="bg-[#141B26]">New Zealand</option>
+                                            <option value="Nigeria" class="bg-[#141B26]">Nigeria</option>
+                                            <option value="Norway" class="bg-[#141B26]">Norway</option>
+                                            <option value="Pakistan" class="bg-[#141B26]">Pakistan</option>
+                                            <option value="Philippines" class="bg-[#141B26]">Philippines</option>
+                                            <option value="Poland" class="bg-[#141B26]">Poland</option>
+                                            <option value="Portugal" class="bg-[#141B26]">Portugal</option>
+                                            <option value="Russia" class="bg-[#141B26]">Russia</option>
+                                            <option value="Saudi Arabia" class="bg-[#141B26]">Saudi Arabia</option>
+                                            <option value="Singapore" class="bg-[#141B26]">Singapore</option>
+                                            <option value="South Africa" class="bg-[#141B26]">South Africa</option>
+                                            <option value="South Korea" class="bg-[#141B26]">South Korea</option>
+                                            <option value="Spain" class="bg-[#141B26]">Spain</option>
+                                            <option value="Sweden" class="bg-[#141B26]">Sweden</option>
+                                            <option value="Switzerland" class="bg-[#141B26]">Switzerland</option>
+                                            <option value="Thailand" class="bg-[#141B26]">Thailand</option>
+                                            <option value="Turkey" class="bg-[#141B26]">Turkey</option>
+                                            <option value="United Arab Emirates" class="bg-[#141B26]">United Arab Emirates</option>
+                                            <option value="United Kingdom" class="bg-[#141B26]">United Kingdom</option>
+                                            <option value="United States" class="bg-[#141B26]">United States</option>
+                                            <option value="Vietnam" class="bg-[#141B26]">Vietnam</option>
+                                        </select>
+                                    </div>
+                                </div>
+
+                                <div class="form-group mb-0">
+                                    <label class="form-label">Passcode Encryption</label>
+                                    <div class="flex items-center bg-black/40 border border-white/10 rounded-xl px-3 py-2.5 focus-within:border-emerald-400 transition-all">
+                                        <span class="material-symbols-outlined text-gray-400 text-lg mr-2.5">lock</span>
+                                        <input type="password" id="signup-password" oninput="NetShieldApp.checkSignupPasswordStrength()" class="bg-transparent border-none focus:outline-none text-white text-xs w-full" placeholder="••••••••">
+                                        <button type="button" onclick="NetShieldApp.toggleSignupPasswordVisibility('signup-password', 'signup-eye1')" class="text-gray-400 hover:text-white focus:outline-none ml-1">
+                                            <span id="signup-eye1" class="material-symbols-outlined text-base">visibility</span>
+                                        </button>
+                                    </div>
+                                    <div class="mt-1.5 h-1 rounded-full bg-white/10 overflow-hidden">
+                                        <div id="signup-strength-bar" class="h-full w-0 rounded-full transition-all duration-300"></div>
+                                    </div>
+                                    <p id="signup-strength-text" class="text-[10px] text-gray-400 mt-0.5 font-mono"></p>
+                                </div>
+
+                                <div class="form-group mb-0">
+                                    <label class="form-label">Confirm Passcode</label>
+                                    <div class="flex items-center bg-black/40 border border-white/10 rounded-xl px-3 py-2.5 focus-within:border-emerald-400 transition-all">
+                                        <span class="material-symbols-outlined text-gray-400 text-lg mr-2.5">lock_reset</span>
+                                        <input type="password" id="signup-confirmPassword" class="bg-transparent border-none focus:outline-none text-white text-xs w-full" placeholder="••••••••">
+                                        <button type="button" onclick="NetShieldApp.toggleSignupPasswordVisibility('signup-confirmPassword', 'signup-eye2')" class="text-gray-400 hover:text-white focus:outline-none ml-1">
+                                            <span id="signup-eye2" class="material-symbols-outlined text-base">visibility</span>
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <div class="flex gap-3 mt-3">
+                                    <button type="button" onclick="NetShieldApp.goToSignupStep1()" class="flex-1 btn-secondary text-xs justify-center py-3 flex items-center gap-1">
+                                        <span class="material-symbols-outlined text-sm">arrow_back</span>
+                                        <span>Back</span>
+                                    </button>
+                                    <button type="submit" class="flex-[2] btn-primary text-xs justify-center py-3">
+                                        <span>Create Account</span>
+                                    </button>
+                                </div>
+                            </div>
+
+                        </form>
+
+                        <div class="mt-6 text-center text-xs text-gray-400 border-t border-white/10 pt-4">
+                            <span>Already registered? </span>
+                            <a onclick="NetShieldApp.navigateTo('login_screen')" class="text-emerald-400 font-bold hover:underline cursor-pointer">Login to Matrix</a>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ── VIEW 21: OTP VERIFICATION ───────────────────────────────── -->
+                <section id="view-otp_verification" class="app-view" style="display:none;">
+                    <div class="glass-card p-8 max-w-md mx-auto text-center">
+                        <span class="material-symbols-outlined text-4xl text-emerald-400 mb-2">mark_email_read</span>
+                        <h2 class="text-2xl font-bold text-white">Enter OTP Code</h2>
+                        <p class="text-xs text-gray-400 mt-1 mb-6">A 6-digit verification code was sent to <span id="otp-target-email" class="text-emerald-400 font-bold font-code">your email</span></p>
+
+                        <form onsubmit="NetShieldApp.handleOtpVerifySubmit(event)">
+                            <div class="form-group mb-6">
+                                <input type="text" id="otp-code-input" maxlength="6" required class="form-input text-center font-code text-2xl tracking-[0.4em]" placeholder="000000">
+                            </div>
+                            <button type="submit" class="btn-primary w-full justify-center">Verify Identity</button>
+                        </form>
+
+                        <button onclick="NetShieldApp.resendOtpCode()" class="btn-secondary text-xs w-full justify-center mt-3">Resend Verification Code</button>
+
+                        <div class="flex items-center justify-between mt-4 text-xs text-gray-400 border-t border-white/10 pt-4">
+                            <a onclick="NetShieldApp.navigateTo('signup_screen')" class="text-gray-400 hover:text-emerald-400 cursor-pointer flex items-center gap-1 font-semibold">
+                                <span class="material-symbols-outlined text-sm">arrow_back</span>
+                                <span>Back to Sign Up</span>
+                            </a>
+                            <a onclick="NetShieldApp.navigateTo('login_screen')" class="text-gray-400 hover:text-emerald-400 cursor-pointer font-semibold">Back to Login</a>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ── VIEW 22: FORGOT PASSWORD ───────────────────────────────── -->
+                <section id="view-forgot_password" class="app-view" style="display:none;">
+                    <div class="glass-card p-8 max-w-md mx-auto">
+                        <div class="text-center mb-6">
+                            <span class="material-symbols-outlined text-4xl text-amber-400">lock_reset</span>
+                            <h2 class="text-2xl font-bold text-white mt-2">Recover Access</h2>
+                            <p class="text-xs text-gray-400">Request password reset code via email</p>
+                        </div>
+                        <form onsubmit="NetShieldApp.handleForgotPasswordSubmit(event)">
+                            <div class="form-group mb-4">
+                                <label class="form-label">Registered Email Address</label>
+                                <input type="email" id="forgot-email" required class="form-input" placeholder="operative@netshield.sec">
+                            </div>
+                            <button type="submit" class="btn-primary w-full justify-center">Send Recovery OTP</button>
+                        </form>
+                        <div class="flex justify-between items-center mt-4 text-xs text-gray-400 border-t border-white/10 pt-4">
+                            <a onclick="NetShieldApp.navigateTo('login_screen')" class="text-emerald-400 hover:underline cursor-pointer font-bold flex items-center gap-1">
+                                <span class="material-symbols-outlined text-sm">arrow_back</span>
+                                <span>Back to Login</span>
+                            </a>
+                            <a onclick="NetShieldApp.navigateTo('signup_screen')" class="text-gray-300 hover:text-emerald-400 cursor-pointer font-bold flex items-center gap-1">
+                                <span class="material-symbols-outlined text-sm">person_add</span>
+                                <span>Sign Up for Account</span>
+                            </a>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ── VIEW 23: SECURITY NOTIFICATIONS & ALERT CENTER ──────────────── -->
+                <section id="view-notifications_list" class="app-view" style="display:none;">
+                    <div class="space-y-6">
+                        <!-- Header Banner -->
+                        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-gradient-to-r from-red-500/10 via-amber-500/10 to-emerald-500/10 p-6 rounded-2xl border border-white/10">
+                            <div>
+                                <div class="flex items-center gap-2">
+                                    <span class="material-symbols-outlined text-amber-400 text-2xl">circle_notifications</span>
+                                    <h2 class="text-xl font-black text-white uppercase tracking-wider font-display">Real-Time Threat & Alert Center</h2>
+                                </div>
+                                <p class="text-xs text-gray-400 mt-1">Live threat matrix, background network monitoring alerts, and security event notifications.</p>
+                            </div>
+                            <div class="flex items-center gap-2 flex-wrap">
+                                <button onclick="NetShieldApp.triggerSimulatedAlert('CRITICAL')" class="btn-danger text-xs px-3 py-2 flex items-center gap-1.5 active:scale-95">
+                                    <span class="material-symbols-outlined text-sm">warning</span>
+                                    <span>Simulate Threat Alert</span>
+                                </button>
+                                <button onclick="NetShieldApp.testAlertAudio()" class="btn-secondary text-xs px-3 py-2 flex items-center gap-1.5 active:scale-95">
+                                    <span class="material-symbols-outlined text-sm">volume_up</span>
+                                    <span>Test Siren Audio</span>
+                                </button>
+                                <button onclick="NetShieldApp.clearAllAlerts()" class="btn-secondary text-xs px-3 py-2 text-red-400 hover:text-red-300">
+                                    <span>Clear All</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Stats Overview Cards -->
+                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                            <div class="glass-card p-4 rounded-xl border border-white/5">
+                                <div class="flex justify-between items-center mb-2">
+                                    <span class="text-xs text-gray-400 uppercase font-mono font-bold">Total Security Alerts</span>
+                                    <span class="material-symbols-outlined text-cyan-400">notifications_active</span>
+                                </div>
+                                <div id="alert-stat-total" class="text-2xl font-black text-white font-code">0</div>
+                            </div>
+                            <div class="glass-card p-4 rounded-xl border border-red-500/20 bg-red-500/5">
+                                <div class="flex justify-between items-center mb-2">
+                                    <span class="text-xs text-red-400 uppercase font-mono font-bold">Critical Threats</span>
+                                    <span class="material-symbols-outlined text-red-400">gpp_maybe</span>
+                                </div>
+                                <div id="alert-stat-critical" class="text-2xl font-black text-red-400 font-code">0</div>
+                            </div>
+                            <div class="glass-card p-4 rounded-xl border border-amber-500/20 bg-amber-500/5">
+                                <div class="flex justify-between items-center mb-2">
+                                    <span class="text-xs text-amber-400 uppercase font-mono font-bold">Warning Advisories</span>
+                                    <span class="material-symbols-outlined text-amber-400">warning</span>
+                                </div>
+                                <div id="alert-stat-warning" class="text-2xl font-black text-amber-400 font-code">0</div>
+                            </div>
+                            <div class="glass-card p-4 rounded-xl border border-emerald-500/20 bg-emerald-500/5">
+                                <div class="flex justify-between items-center mb-2">
+                                    <span class="text-xs text-emerald-400 uppercase font-mono font-bold">Auto Shield Protection</span>
+                                    <span class="material-symbols-outlined text-emerald-400 animate-pulse">security</span>
+                                </div>
+                                <div id="alert-stat-status" class="text-sm font-bold text-emerald-400">ACTIVE (10s Poll)</div>
+                            </div>
+                        </div>
+
+                        <!-- Alert Filter Tabs & Feed -->
+                        <div class="glass-card p-6 rounded-2xl">
+                            <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-6 pb-4 border-b border-white/10">
+                                <div class="flex items-center gap-2 flex-wrap">
+                                    <button onclick="NetShieldApp.filterAlertsFeed('ALL')" id="alert-filter-all" class="btn-primary text-xs px-3 py-1.5">All Alerts</button>
+                                    <button onclick="NetShieldApp.filterAlertsFeed('CRITICAL')" id="alert-filter-critical" class="btn-secondary text-xs px-3 py-1.5 text-red-400">Critical</button>
+                                    <button onclick="NetShieldApp.filterAlertsFeed('WARNING')" id="alert-filter-warning" class="btn-secondary text-xs px-3 py-1.5 text-amber-400">Warnings</button>
+                                    <button onclick="NetShieldApp.filterAlertsFeed('INFO')" id="alert-filter-info" class="btn-secondary text-xs px-3 py-1.5 text-cyan-400">Info</button>
+                                </div>
+                                <div class="text-xs text-gray-400 flex items-center gap-2">
+                                    <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+                                    <span>Real-Time Engine Online</span>
+                                </div>
+                            </div>
+
+                            <div id="alerts-feed-container" class="space-y-3">
+                                <!-- Populated dynamically -->
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+            </div>
+        </main>
+    </div>
+
+    <!-- ── MODAL DIALOGS & TOAST CONTAINER ──────────────────────────────────── -->
+    <div id="log-detail-modal" class="modal-overlay">
+        <div class="modal-card">
+            <div id="log-detail-content"></div>
+            <div class="mt-6 text-right">
+                <button onclick="NetShieldApp.closeModal('log-detail-modal')" class="btn-secondary text-xs">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Logout Confirmation Modal -->
+    <div id="logout-confirm-modal" class="modal-overlay">
+        <div class="modal-card max-w-md">
+            <div class="text-center mb-4">
+                <div class="w-14 h-14 rounded-full bg-red-500/10 text-red-400 border border-red-500/20 flex items-center justify-center mx-auto mb-3">
+                    <span class="material-symbols-outlined text-3xl">logout</span>
+                </div>
+                <h3 class="text-xl font-bold text-white">Sign Out of NetShield?</h3>
+                <p class="text-gray-400 text-xs mt-2 leading-relaxed">
+                    Are you sure you want to log out? Your active matrix session will be terminated and you will need to re-authenticate to access security tools.
+                </p>
+            </div>
+            <div class="flex gap-3 mt-6">
+                <button onclick="NetShieldApp.closeModal('logout-confirm-modal')" class="btn-secondary flex-1 justify-center text-xs">
+                    Cancel
+                </button>
+                <button onclick="NetShieldApp.closeModal('logout-confirm-modal'); NetShieldApp.logout();" class="btn-danger flex-1 justify-center text-xs">
+                    <span class="material-symbols-outlined text-sm">logout</span>
+                    <span>Confirm Logout</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ── PROFILE OPTIONS MODAL ──────────────────────────────────────────────── -->
+    <div id="profile-options-modal" class="modal-overlay items-start pt-20 flex justify-center">
+        <div class="glass-card p-6 max-w-md w-full mx-4 space-y-4">
+            <div class="flex justify-between items-center border-b border-white/10 pb-3">
+                <h3 class="text-lg font-bold text-white flex items-center gap-2">
+                    <span class="material-symbols-outlined text-cyan-400">account_circle</span>
+                    <span>Profile Options</span>
+                </h3>
+                <button onclick="NetShieldApp.closeModal('profile-options-modal')" class="text-gray-400 hover:text-white">
+                    <span class="material-symbols-outlined">close</span>
+                </button>
+            </div>
+            <div class="space-y-2">
+                <button onclick="NetShieldApp.openEditProfileModal()" class="w-full text-left bg-black/40 p-3 rounded-xl border border-white/5 hover:border-emerald-400/50 flex items-center justify-between group transition-colors">
+                    <div class="flex items-center gap-3">
+                        <span class="material-symbols-outlined text-emerald-400">edit</span>
+                        <div>
+                            <div class="font-bold text-white text-sm">Edit Profile Details</div>
+                            <div class="text-xs text-gray-400">Update display name, phone, DOB, gender & operative profile</div>
+                        </div>
+                    </div>
+                    <span class="material-symbols-outlined text-gray-400 group-hover:text-white">chevron_right</span>
+                </button>
+
+                <button onclick="NetShieldApp.resetPasswordPrompt()" class="w-full text-left bg-black/40 p-3 rounded-xl border border-white/5 hover:border-cyan-400/50 flex items-center justify-between group transition-colors">
+                    <div class="flex items-center gap-3">
+                        <span class="material-symbols-outlined text-cyan-400">lock_reset</span>
+                        <div>
+                            <div class="font-bold text-white text-sm">Reset / Change Password</div>
+                            <div class="text-xs text-gray-400">Request OTP verification code to reset password</div>
+                        </div>
+                    </div>
+                    <span class="material-symbols-outlined text-gray-400 group-hover:text-white">chevron_right</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ── EDIT PROFILE DETAILS MODAL ────────────────────────────────────────── -->
+    <div id="edit-profile-modal" class="modal-overlay items-center justify-center flex p-4" style="display:none;">
+        <div class="glass-card p-6 max-w-lg w-full space-y-4 max-h-[90vh] overflow-y-auto border border-emerald-500/30 shadow-2xl">
+            <div class="flex justify-between items-center border-b border-white/10 pb-3">
+                <div class="flex items-center gap-3">
+                    <div id="edit-profile-avatar-preview" class="w-10 h-10 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center font-bold text-sm border border-emerald-500/30">
+                        AG
+                    </div>
+                    <div>
+                        <h3 class="text-base font-bold text-white flex items-center gap-1.5 font-display">
+                            <span>Edit Operative Profile</span>
+                        </h3>
+                        <p class="text-xs text-gray-400">Update identity metrics & operative contact parameters</p>
+                    </div>
+                </div>
+                <button onclick="NetShieldApp.closeModal('edit-profile-modal')" class="text-gray-400 hover:text-white p-1">
+                    <span class="material-symbols-outlined">close</span>
+                </button>
+            </div>
+
+            <form id="edit-profile-form" onsubmit="NetShieldApp.handleProfileUpdateSubmit(event)" class="space-y-3 text-left">
+                <div id="edit-profile-error-banner" class="hidden p-3 bg-red-950/80 border border-red-500/40 rounded-xl text-red-300 text-xs font-medium flex items-center gap-2">
+                    <span class="material-symbols-outlined text-base">error</span>
+                    <span id="edit-profile-error-text"></span>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-gray-300 mb-1">Full Operative Name</label>
+                        <input type="text" id="edit-profile-name" required placeholder="Agent Operative" class="form-input text-xs py-2 px-3">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-gray-300 mb-1">Username / Handle</label>
+                        <input type="text" id="edit-profile-username" placeholder="agent_007" class="form-input text-xs py-2 px-3">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-gray-300 mb-1">Email Identity (Read-only)</label>
+                    <input type="email" id="edit-profile-email" readonly class="form-input text-xs py-2 px-3 bg-white/5 text-gray-400 cursor-not-allowed border-white/10">
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-gray-300 mb-1">Phone Number</label>
+                        <input type="tel" id="edit-profile-phone" placeholder="+1 555-0199" class="form-input text-xs py-2 px-3">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-gray-300 mb-1">Date of Birth</label>
+                        <input type="date" id="edit-profile-dob" class="form-input text-xs py-2 px-3">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-gray-300 mb-1">Gender</label>
+                        <select id="edit-profile-gender" class="form-input text-xs py-2 px-3">
+                            <option value="" class="bg-[#141B26] text-gray-400">Select Gender</option>
+                            <option value="Male" class="bg-[#141B26]">Male</option>
+                            <option value="Female" class="bg-[#141B26]">Female</option>
+                            <option value="Other" class="bg-[#141B26]">Other</option>
+                            <option value="Prefer not to say" class="bg-[#141B26]">Prefer not to say</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-gray-300 mb-1">Sector / Country</label>
+                        <input type="text" id="edit-profile-country" placeholder="Global Sector 7" class="form-input text-xs py-2 px-3">
+                    </div>
+                </div>
+
+                <div class="pt-3 border-t border-white/10 flex items-center justify-end gap-2">
+                    <button type="button" onclick="NetShieldApp.closeModal('edit-profile-modal')" class="btn-secondary text-xs px-4 py-2">
+                        Cancel
+                    </button>
+                    <button type="submit" id="btn-save-profile" class="btn-primary text-xs px-4 py-2 flex items-center gap-1.5">
+                        <span class="material-symbols-outlined text-sm">save</span>
+                        <span>Save Profile Changes</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="toast-container"></div>
+
+    <!-- ── MOBILE BOTTOM NAV BAR ────────────────────────────────────────────── -->
+    <div class="mobile-nav-bar">
+        <a onclick="NetShieldApp.navigateTo('home_safe_status')" data-view="home_safe_status" class="mobile-nav-item active">
+            <span class="material-symbols-outlined text-xl">shield</span>
+            <span>Status</span>
+        </a>
+        <a onclick="NetShieldApp.navigateTo('network_scanner_tool')" data-view="network_scanner_tool" class="mobile-nav-item">
+            <span class="material-symbols-outlined text-xl">radar</span>
+            <span>Scan</span>
+        </a>
+        <a onclick="NetShieldApp.navigateTo('main_settings_screen')" data-view="main_settings_screen" class="mobile-nav-item">
+            <span class="material-symbols-outlined text-xl">settings</span>
+            <span>Settings</span>
+        </a>
+    </div>
+
+    <!-- ── APPLICATION CONFIGURATION & ENGINE SCRIPT LOADING ──────────────── -->
+    <script>
+        window.NETSHIELD_API_BASE_URL = 'http://localhost/NetShield/backend';
+    </script>
+    <script src="config.js?v=2.4.2"></script>
+    <script src="app.js?v=2.4.2"></script>
+</body>
+</html>

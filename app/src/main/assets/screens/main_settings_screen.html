@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html class="dark" lang="en">
+<head>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <title>WiShield - System Settings</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="../app.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;600;700;900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+    <style>
+        body { background-color: #0B0E14; color: #e5e2e3; font-family: 'Inter', sans-serif; }
+        .font-display { font-family: 'Space Grotesk', sans-serif; }
+    </style>
+</head>
+<body class="bg-[#0B0E14] text-[#e5e2e3] min-h-screen">
+    <main class="pt-24 pb-32 px-5 max-w-2xl mx-auto space-y-6">
+        <section>
+            <div onclick="openProfileModal()" class="glass-card rounded-2xl p-5 flex items-center gap-4 border border-white/10 shadow-2xl clickable hover:border-[#4edea3]/50 transition-colors">
+                <div class="w-12 h-12 rounded-xl bg-[#4edea3]/10 border border-[#4edea3]/20 flex items-center justify-center text-[#4edea3] font-bold text-xl font-display shrink-0">
+                    <span class="material-symbols-outlined text-2xl">person</span>
+                </div>
+                <div class="flex-1 min-w-0">
+                    <h2 id="profile-name" class="text-lg font-bold text-white font-display truncate">Agent Operative</h2>
+                    <p id="profile-email" class="text-xs text-gray-400 font-mono truncate">operative@wishield.sec</p>
+                    <p class="text-[10px] text-[#4edea3] font-mono mt-0.5 font-bold">Tap for Profile Options</p>
+                </div>
+                <span class="material-symbols-outlined text-gray-400">chevron_right</span>
+            </div>
+        </section>
+
+        <section class="space-y-3">
+            <h3 class="text-xs font-bold text-gray-400 uppercase tracking-widest px-1 font-mono">System Configuration</h3>
+            <div class="glass-card rounded-2xl overflow-hidden divide-y divide-white/5 border border-white/10">
+                <div onclick="NetShield.navigateTo('permissions_screen')" class="flex items-center justify-between p-4 hover:bg-white/5 clickable">
+                    <div class="flex items-center gap-3">
+                        <span class="material-symbols-outlined text-[#4edea3]">admin_panel_settings</span>
+                        <div>
+                            <p class="font-bold text-white text-sm font-display">Security Permissions</p>
+                            <p class="text-xs text-gray-400">Manage security policies, system permissions & MAC masking</p>
+                        </div>
+                    </div>
+                    <span class="material-symbols-outlined text-gray-500 text-lg">chevron_right</span>
+                </div>
+
+                <div onclick="NetShield.navigateTo('help_center_screen')" class="flex items-center justify-between p-4 hover:bg-white/5 clickable">
+                    <div class="flex items-center gap-3">
+                        <span class="material-symbols-outlined text-[#4edea3]">help</span>
+                        <div>
+                            <p class="font-bold text-white text-sm font-display">Help & Technical Docs</p>
+                            <p class="text-xs text-gray-400">User guide & documentation</p>
+                        </div>
+                    </div>
+                    <span class="material-symbols-outlined text-gray-500 text-lg">chevron_right</span>
+                </div>
+
+            </div>
+        </section>
+
+        <button onclick="NetShield.navigateTo('logout_confirmation_screen')" class="w-full py-4 rounded-xl border border-red-500/30 bg-red-500/10 text-red-400 font-bold uppercase tracking-widest active:scale-95 transition-all text-xs font-display shadow-[0_0_20px_rgba(239,68,68,0.15)]">
+            Terminate Active Session
+        </button>
+    </main>
+
+    <!-- Profile Options Modal (Positioned at the TOP of the screen) -->
+    <div id="profile-options-modal" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-md hidden flex items-start justify-center pt-20 px-4">
+        <div class="glass-card w-full max-w-lg rounded-3xl p-6 border border-white/10 space-y-4 bg-[#0B0E14]">
+            <div class="flex justify-between items-center pb-2 border-b border-white/10">
+                <h3 class="text-lg font-bold text-white font-display">Profile Options</h3>
+                <button onclick="closeProfileModal()" class="text-gray-400 hover:text-white">
+                    <span class="material-symbols-outlined">close</span>
+                </button>
+            </div>
+            <div class="space-y-2">
+                <button onclick="openEditNameModal()" class="w-full text-left p-3.5 rounded-2xl bg-white/5 border border-white/5 hover:border-[#4edea3]/50 flex items-center justify-between">
+                    <div class="flex items-center gap-3">
+                        <span class="material-symbols-outlined text-[#4edea3]">edit</span>
+                        <div>
+                            <p class="font-bold text-white text-sm font-display">Edit Profile Name</p>
+                            <p class="text-xs text-gray-400">Update display name and operative identity</p>
+                        </div>
+                    </div>
+                    <span class="material-symbols-outlined text-gray-400 text-lg">chevron_right</span>
+                </button>
+
+                <button onclick="closeProfileModal(); NetShield.navigateTo('forgot_password');" class="w-full text-left p-3.5 rounded-2xl bg-white/5 border border-white/5 hover:border-cyan-400/50 flex items-center justify-between">
+                    <div class="flex items-center gap-3">
+                        <span class="material-symbols-outlined text-cyan-400">lock_reset</span>
+                        <div>
+                            <p class="font-bold text-white text-sm font-display">Reset / Change Password</p>
+                            <p class="text-xs text-gray-400">Request OTP verification code to reset password</p>
+                        </div>
+                    </div>
+                    <span class="material-symbols-outlined text-gray-400 text-lg">chevron_right</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Edit Profile Name Modal (App-Themed Dark Modal) -->
+    <div id="edit-name-modal" class="fixed inset-0 z-50 bg-black/85 backdrop-blur-md hidden flex items-center justify-center px-4">
+        <div class="glass-card w-full max-w-md rounded-3xl p-6 border border-white/10 space-y-5 bg-[#0B0E14] shadow-2xl">
+            <div class="flex justify-between items-center pb-3 border-b border-white/10">
+                <div class="flex items-center gap-2">
+                    <span class="material-symbols-outlined text-[#4edea3]">edit_square</span>
+                    <h3 class="text-lg font-bold text-white font-display">Edit Profile Name</h3>
+                </div>
+                <button onclick="closeEditNameModal()" class="text-gray-400 hover:text-white">
+                    <span class="material-symbols-outlined">close</span>
+                </button>
+            </div>
+            
+            <form onsubmit="saveProfileName(event)" class="space-y-4">
+                <div class="space-y-1">
+                    <label class="text-[10px] font-bold text-gray-400 uppercase tracking-widest font-mono ml-1">Operative Display Name</label>
+                    <div class="bg-black/60 rounded-xl border border-white/10 focus-within:border-[#4edea3] flex items-center px-4 py-3 transition-colors">
+                        <span class="material-symbols-outlined text-gray-500 text-lg mr-3">person</span>
+                        <input id="edit-name-input" type="text" class="bg-transparent border-none focus:ring-0 text-white w-full text-sm outline-none placeholder-gray-600" placeholder="Enter new profile name" required/>
+                    </div>
+                </div>
+
+                <div class="flex gap-3 pt-2">
+                    <button type="button" onclick="closeEditNameModal()" class="w-1/2 py-3 rounded-xl border border-white/10 text-gray-300 font-bold text-xs uppercase tracking-widest font-display hover:bg-white/5">
+                        Cancel
+                    </button>
+                    <button type="submit" class="w-1/2 py-3 rounded-xl bg-[#4edea3] text-[#003824] font-bold text-xs uppercase tracking-widest font-display shadow-[0_0_15px_rgba(78,222,163,0.2)] active:scale-95 transition-all">
+                        Save Changes
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        NetShield.injectTopBar('Settings');
+        NetShield.injectBottomNav('settings');
+
+        function openProfileModal() {
+            document.getElementById('profile-options-modal').classList.remove('hidden');
+        }
+
+        function closeProfileModal() {
+            document.getElementById('profile-options-modal').classList.add('hidden');
+        }
+
+        function openEditNameModal() {
+            closeProfileModal();
+            const user = (window.Android && window.Android.getCurrentUser)
+                ? JSON.parse(window.Android.getCurrentUser())
+                : NetShield.getCurrentUser();
+            const currentName = (user && user.name && user.name !== 'Operative') 
+                ? user.name 
+                : (localStorage.getItem('netshield_user_name') || 'Agent Operative');
+            document.getElementById('edit-name-input').value = currentName;
+            document.getElementById('edit-name-modal').classList.remove('hidden');
+        }
+
+        function closeEditNameModal() {
+            document.getElementById('edit-name-modal').classList.add('hidden');
+        }
+
+        function saveProfileName(e) {
+            e.preventDefault();
+            const val = document.getElementById('edit-name-input').value.trim();
+            if (!val) return;
+            document.getElementById('profile-name').innerText = val;
+            localStorage.setItem('netshield_user_name', val);
+
+            const user = (window.Android && window.Android.getCurrentUser)
+                ? JSON.parse(window.Android.getCurrentUser())
+                : NetShield.getCurrentUser();
+            const email = (user && user.email && user.email !== '—') ? user.email : '';
+
+            if (window.Android && window.Android.updateProfileName) {
+                window.Android.updateProfileName(val, email);
+            } else if (NetShield.updateProfileName) {
+                NetShield.updateProfileName(val, email);
+            }
+            NetShield.showToast("Profile name updated successfully");
+            closeEditNameModal();
+        }
+
+        window.onload = function() {
+            const user = (window.Android && window.Android.getCurrentUser)
+                ? JSON.parse(window.Android.getCurrentUser())
+                : NetShield.getCurrentUser();
+            const savedName = localStorage.getItem('netshield_user_name');
+            if (user && user.name && user.name !== 'Operative') {
+                document.getElementById('profile-name').innerText = user.name;
+            } else if (savedName) {
+                document.getElementById('profile-name').innerText = savedName;
+            }
+            if (user && user.email) document.getElementById('profile-email').innerText = user.email;
+        };
+    </script>
+</body>
+</html>

@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&amp;family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<style>
+        .glass-card { background: rgba(20, 27, 38, 0.7); backdrop-filter: blur(20px); border: 1px solid rgba(255, 255, 255, 0.08); }
+        body { background-color: #0B0E14; color: #e5e2e3; }
+    </style>
+</head>
+<body class="bg-background text-on-background font-body-lg min-h-screen">
+<header class="fixed top-0 w-full z-50 flex justify-between items-center px-5 h-16 bg-[#0B0E14]/80 backdrop-blur-xl border-b border-white/10">
+    <div class="flex items-center gap-3">
+        <span class="text-xl font-black text-white tracking-widest uppercase font-display">NetShield</span>
+    </div>
+</header>
+<main class="pt-24 pb-12 px-5 max-w-2xl mx-auto text-center">
+    <h2 class="text-3xl font-bold text-white mb-4">How It Works</h2>
+    <p class="text-sm text-gray-400 mb-8">A step-by-step explanation of the NetShield protection process.</p>
+    <div class="space-y-6 text-left">
+        <div class="glass-card p-6 rounded-xl">
+            <h3 class="font-bold text-white">1. Scan</h3>
+            <p class="text-sm text-gray-400">Continuous deep-packet inspection and real-time network mapping.</p>
+        </div>
+        <div class="glass-card p-6 rounded-xl">
+            <h3 class="font-bold text-white">2. Detect</h3>
+            <p class="text-sm text-gray-400">AI-driven pattern recognition cross-references suspicious activity.</p>
+        </div>
+        <div class="glass-card p-6 rounded-xl">
+            <h3 class="font-bold text-white">3. Isolate</h3>
+            <p class="text-sm text-gray-400">Instantly sandbox suspicious nodes to prevent lateral movement.</p>
+        </div>
+    </div>
+</main>
+</body></html>

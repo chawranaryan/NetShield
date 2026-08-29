@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script src="../app.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&amp;family=Inter:wght@300;400;500;600&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<style>
+        .glass-panel {
+            background: rgba(20, 27, 38, 0.7);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        body { background-color: #131314; color: #e5e2e3; font-family: 'Inter', sans-serif; }
+        .font-display { font-family: 'Space Grotesk', sans-serif; }
+    </style>
+</head>
+<body class="bg-[#131314] text-[#e5e2e3] min-h-screen flex flex-col items-center justify-center p-5">
+<header class="fixed top-0 w-full z-50 flex justify-center items-center h-20">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-[#4edea3]" style="font-variation-settings: 'FILL' 1;">shield</span>
+<h1 class="font-display text-2xl font-bold tracking-widest uppercase text-white">NetShield</h1>
+</div>
+</header>
+<main class="w-full max-w-md relative mt-10">
+<div class="glass-panel p-6 rounded-xl flex flex-col gap-6 shadow-2xl">
+<div class="flex flex-col gap-1">
+<h2 class="text-3xl font-bold text-white font-display">Create Account</h2>
+<p class="text-sm text-gray-400">Initialize your encrypted security perimeter.</p>
+</div>
+<form id="signupForm" class="flex flex-col gap-4" onsubmit="handleSignup(event)">
+<div class="flex flex-col gap-1">
+<label class="text-xs font-bold uppercase text-gray-400">Full Name</label>
+<input id="name" class="bg-[#1b1b1c] border border-gray-700 rounded-lg px-4 py-2 text-white outline-none focus:border-[#4edea3]" placeholder="John Doe" type="text" required/>
+</div>
+<div class="flex flex-col gap-1">
+<label class="text-xs font-bold uppercase text-gray-400">Email Address</label>
+<input id="email" class="bg-[#1b1b1c] border border-gray-700 rounded-lg px-4 py-2 text-white outline-none focus:border-[#4edea3]" placeholder="j.doe@netshield.com" type="email" required/>
+</div>
+<div class="flex flex-col gap-1">
+<label class="text-xs font-bold uppercase text-gray-400">Password</label>
+<input id="password" class="bg-[#1b1b1c] border border-gray-700 rounded-lg px-4 py-2 text-white outline-none focus:border-[#4edea3]" placeholder="••••••••" type="password" required/>
+</div>
+<button class="mt-4 bg-[#00a572] hover:bg-[#4edea3] text-white font-bold py-3 rounded-lg transition-all active:scale-95" type="submit">
+                Sign Up
+</button>
+</form>
+<div class="text-center pt-4 border-t border-gray-800">
+<p class="text-sm text-gray-400">
+                    Already have an account? <a class="text-white font-semibold hover:text-[#4edea3] cursor-pointer" onclick="NetShield.navigateTo('login_screen')">Login</a>
+</p>
+</div>
+</div>
+</main>
+
+<script>
+    function handleSignup(e) {
+        e.preventDefault();
+        const name  = document.getElementById('name').value.trim();
+        const email = document.getElementById('email').value.trim();
+        const pass  = document.getElementById('password').value;
+
+        if (!name || !email || !pass) {
+            showSignupError('All fields are required.');
+            return;
+        }
+        if (pass.length < 6) {
+            showSignupError('Password must be at least 6 characters.');
+            return;
+        }
+        if (window.Android && window.Android.performSignup) {
+            window.Android.performSignup(name, email, pass);
+        } else {
+            NetShield.showToast("Bridge Offline");
+        }
+    }
+
+    function showSignupError(msg) {
+        let banner = document.getElementById('signup-error');
+        if (!banner) {
+            banner = document.createElement('div');
+            banner.id = 'signup-error';
+            banner.className = 'flex items-center gap-2 bg-red-500/10 border border-red-500/30 rounded-lg px-4 py-3 mt-2';
+            document.getElementById('signupForm').appendChild(banner);
+        }
+        banner.innerHTML = `<span class="material-symbols-outlined text-red-400 text-base">error</span><p class="text-xs text-red-400 font-bold">${msg}</p>`;
+        banner.classList.remove('hidden');
+        setTimeout(() => banner.classList.add('hidden'), 4000);
+    }
+
+    window.onSignupError = function(msg) {
+        showSignupError(msg || 'Signup failed. Please try again.');
+    };
+</script>
+</body></html>

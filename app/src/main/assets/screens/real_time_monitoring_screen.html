@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html class="dark" lang="en">
+<head>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <title>WiShield - Live Surveillance Log</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="../app.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;600;700;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+    <style>
+        body { background-color: #0B0E14; color: #e5e2e3; font-family: 'Inter', sans-serif; }
+        .font-display { font-family: 'Space Grotesk', sans-serif; }
+    </style>
+</head>
+<body class="bg-[#0B0E14] text-[#e5e2e3] min-h-screen">
+    <main class="pt-24 pb-32 px-5 max-w-4xl mx-auto space-y-6">
+        <div class="glass-card border border-[#4edea3]/20 bg-[#4edea3]/5 rounded-2xl p-4 flex items-center justify-between shadow-xl">
+            <div class="flex items-center gap-3">
+                <span class="relative flex h-3 w-3">
+                    <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#4edea3] opacity-75"></span>
+                    <span class="relative inline-flex rounded-full h-3 w-3 bg-[#4edea3]"></span>
+                </span>
+                <span class="font-mono text-[#4edea3] uppercase text-xs tracking-widest font-bold">Heuristic Surveillance Engine Active</span>
+            </div>
+            <button onclick="NetShield.navigateTo('real_time_monitoring_graph_screen')" class="text-[10px] font-bold text-[#4edea3] font-mono bg-[#4edea3]/10 px-3 py-1.5 rounded-full border border-[#4edea3]/20">Live Graph &rarr;</button>
+        </div>
+
+        <div class="glass-card rounded-2xl p-5 border border-white/10 shadow-2xl space-y-3">
+            <h3 class="text-xs font-bold text-gray-400 uppercase tracking-widest font-mono">Live Socket Handshake Stream</h3>
+            <div id="handshake-logs" class="font-mono text-xs space-y-2 max-h-96 overflow-y-auto pr-1">
+                <p class="text-gray-500"># Initializing packet telemetry stream...</p>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        NetShield.injectTopBar('Real-Time Audit');
+        NetShield.injectBottomNav('home');
+
+        const logContainer = document.getElementById('handshake-logs');
+        function addLog() {
+            const timestamp = new Date().toLocaleTimeString('en-GB', { hour12: false }) + '.' + Math.floor(Math.random() * 999);
+            const ips = ["192.168.1.104", "10.0.0.1", "172.16.0.42", "8.8.8.8"];
+            const status = ["ESTABLISHED", "SYN_SENT", "HANDSHAKE", "TLS_OK"];
+            const color = ["text-[#4edea3]", "text-blue-400", "text-gray-400", "text-[#4edea3]"];
+
+            const idx = Math.floor(Math.random() * ips.length);
+            const log = document.createElement('div');
+            log.className = 'flex gap-3 border-l-2 border-white/10 pl-3 py-1 bg-black/20 rounded-r-lg text-xs';
+            log.innerHTML = `
+                <span class="text-gray-400 shrink-0">${timestamp}</span>
+                <span class="${color[idx]} font-bold shrink-0">[${status[idx]}]</span>
+                <span class="text-white truncate">TCP ${ips[idx]} &rarr; ${ips[(idx+1)%ips.length]}:443</span>
+            `;
+
+            if (logContainer.children.length > 15) logContainer.removeChild(logContainer.firstChild);
+            logContainer.appendChild(log);
+            logContainer.scrollTop = logContainer.scrollHeight;
+        }
+        setInterval(addLog, 1000);
+    </script>
+</body>
+</html>

@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html class="dark" lang="en">
+<head>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <title>WiShield - IP & MAC Identity Viewer</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="../app.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;600;700;900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+    <style>
+        body { background-color: #0B0E14; color: #e5e2e3; font-family: 'Inter', sans-serif; }
+        .font-display { font-family: 'Space Grotesk', sans-serif; }
+    </style>
+</head>
+<body class="bg-[#0B0E14] text-[#e5e2e3] min-h-screen">
+    <main class="pt-24 pb-32 px-5 max-w-2xl mx-auto space-y-6">
+        <div class="space-y-1">
+            <h2 class="text-2xl font-black text-white font-display">Identity Telemetry</h2>
+            <p class="text-xs text-gray-400">Device interface addresses & public gateway routes.</p>
+        </div>
+
+        <div class="space-y-3">
+            <div class="glass-card p-5 rounded-2xl border border-white/10 flex items-center justify-between clickable" onclick="copyText('local-ip')">
+                <div>
+                    <p class="text-[10px] text-gray-400 uppercase font-bold tracking-widest mb-1 font-mono">Local IPv4</p>
+                    <p id="local-ip" class="text-lg font-mono text-white font-bold">192.168.1.105</p>
+                </div>
+                <span class="material-symbols-outlined text-gray-500 hover:text-white">content_copy</span>
+            </div>
+
+            <div class="glass-card p-5 rounded-2xl border border-white/10 flex items-center justify-between clickable" onclick="copyText('mac-address')">
+                <div>
+                    <p class="text-[10px] text-gray-400 uppercase font-bold tracking-widest mb-1 font-mono">Physical MAC Address</p>
+                    <p id="mac-address" class="text-lg font-mono text-white font-bold">02:00:00:44:55:66</p>
+                </div>
+                <span class="material-symbols-outlined text-gray-500 hover:text-white">content_copy</span>
+            </div>
+
+            <div class="glass-card p-5 rounded-2xl border border-white/10 flex items-center justify-between clickable" onclick="copyText('public-ip')">
+                <div>
+                    <p class="text-[10px] text-gray-400 uppercase font-bold tracking-widest mb-1 font-mono">Public WAN IP</p>
+                    <p id="public-ip" class="text-lg font-mono text-[#4edea3] font-bold">203.0.113.195</p>
+                </div>
+                <span class="material-symbols-outlined text-gray-500 hover:text-white">content_copy</span>
+            </div>
+
+            <div class="glass-card p-5 rounded-2xl border border-white/10 flex items-center justify-between">
+                <div>
+                    <p class="text-[10px] text-gray-400 uppercase font-bold tracking-widest mb-1 font-mono">DNS Recursive Resolver</p>
+                    <p id="dns-server" class="text-sm font-mono text-white">1.1.1.1</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="p-4 bg-yellow-500/10 border border-yellow-500/20 rounded-2xl">
+            <div class="flex gap-3 items-center">
+                <span class="material-symbols-outlined text-yellow-500 text-xl">info</span>
+                <p class="text-xs text-yellow-500/90 leading-relaxed font-medium">Physical MAC addresses may be randomized by Android's Privacy Shield protocol to prevent cross-network tracking.</p>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        NetShield.injectTopBar('IP & MAC Viewer');
+        NetShield.injectBottomNav('tools');
+
+        function loadIdentity() {
+            if (window.Android && window.Android.getIdentityInfo) {
+                window.Android.getIdentityInfo();
+            } else {
+                NetShield.getIdentityInfo();
+            }
+        }
+
+        function copyText(id) {
+            const text = document.getElementById(id).innerText;
+            NetShield.showToast("Copied: " + text);
+        }
+
+        window.onload = loadIdentity;
+
+        window.onIdentityInfoReady = function(json) {
+            let info;
+            try { info = JSON.parse(json); } catch(_) { return; }
+            document.getElementById('local-ip').innerText  = info.localIp  || '192.168.1.105';
+            document.getElementById('mac-address').innerText = NetShield.formatMacAddress ? NetShield.formatMacAddress(info.mac) : (info.mac || '02:00:00:44:55:66');
+            document.getElementById('public-ip').innerText = info.publicIp || '203.0.113.195';
+            document.getElementById('dns-server').innerText = info.dns     || '1.1.1.1';
+        };
+    </script>
+</body>
+</html>

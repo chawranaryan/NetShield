@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html class="dark" lang="en">
+<head>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <title>WiShield - Protocols & FAQ</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="../app.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;600;700;900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+    <style>
+        body { background-color: #0B0E14; color: #e5e2e3; font-family: 'Inter', sans-serif; }
+        .font-display { font-family: 'Space Grotesk', sans-serif; }
+        details > summary { list-style: none; }
+        details > summary::-webkit-details-marker { display: none; }
+    </style>
+</head>
+<body class="bg-[#0B0E14] text-[#e5e2e3] min-h-screen">
+    <main class="pt-24 pb-32 px-5 max-w-2xl mx-auto space-y-6">
+        <div class="space-y-1">
+            <h2 class="text-2xl font-black text-white font-display">Protocols & FAQ</h2>
+            <p class="text-xs text-gray-400">Technical answers regarding NetShield's heuristic engine.</p>
+        </div>
+
+        <div class="space-y-3">
+            <!-- MITM Detection -->
+            <details class="glass-card rounded-2xl overflow-hidden group border border-white/10">
+                <summary class="p-4 flex justify-between items-center cursor-pointer">
+                    <span class="font-bold text-sm text-white font-display">How does NetShield detect MITM attacks?</span>
+                    <span class="material-symbols-outlined text-gray-400 transition-transform group-open:rotate-180">expand_more</span>
+                </summary>
+                <div class="px-4 pb-4 text-xs text-gray-400 leading-relaxed border-t border-white/5 pt-3">
+                    NetShield continuously inspects ARP tables, gateway MAC mappings, and SSL certificate fingerprints. If an unauthorized proxy or MAC spoofing attempt occurs, the Heuristic Engine immediately triggers an alert.
+                </div>
+            </details>
+
+            <!-- Wi-Fi Scanner & Spectrum -->
+            <details class="glass-card rounded-2xl overflow-hidden group border border-white/10">
+                <summary class="p-4 flex justify-between items-center cursor-pointer">
+                    <span class="font-bold text-sm text-white font-display">How does the Wi-Fi Spectrum Scanner measure channels & MHz bandwidth?</span>
+                    <span class="material-symbols-outlined text-gray-400 transition-transform group-open:rotate-180">expand_more</span>
+                </summary>
+                <div class="px-4 pb-4 text-xs text-gray-400 leading-relaxed border-t border-white/5 pt-3">
+                    The Wi-Fi Scanner communicates directly with native Android radio hardware to extract exact frequencies (2.4 GHz, 5 GHz, 6 GHz), dynamic channel widths (20 MHz, 40 MHz, 80 MHz, 160 MHz), RSSI signal levels, and BSSIDs in real time.
+                </div>
+            </details>
+
+            <!-- Internet Speed Test -->
+            <details class="glass-card rounded-2xl overflow-hidden group border border-white/10">
+                <summary class="p-4 flex justify-between items-center cursor-pointer">
+                    <span class="font-bold text-sm text-white font-display">How are ISP Provider and Location detected during Speed Tests?</span>
+                    <span class="material-symbols-outlined text-gray-400 transition-transform group-open:rotate-180">expand_more</span>
+                </summary>
+                <div class="px-4 pb-4 text-xs text-gray-400 leading-relaxed border-t border-white/5 pt-3">
+                    During an Internet Speed Test, NetShield queries your active Wi-Fi gateway metadata and external latency endpoints to pinpoint your accurate ISP Provider, server location, ping latency (ms), and download/upload throughput.
+                </div>
+            </details>
+
+            <!-- Filter Networks -->
+            <details class="glass-card rounded-2xl overflow-hidden group border border-white/10">
+                <summary class="p-4 flex justify-between items-center cursor-pointer">
+                    <span class="font-bold text-sm text-white font-display">How do the Top Network Filter options work?</span>
+                    <span class="material-symbols-outlined text-gray-400 transition-transform group-open:rotate-180">expand_more</span>
+                </summary>
+                <div class="px-4 pb-4 text-xs text-gray-400 leading-relaxed border-t border-white/5 pt-3">
+                    Top filters allow you to isolate networks by Frequency Band (2.4 GHz vs 5 GHz), Security Protocols (WPA3/WPA2 vs Open), or isolate your currently connected network ("YOU" badge) at the top of the screen instantly.
+                </div>
+            </details>
+
+            <!-- Login & OTP -->
+            <details class="glass-card rounded-2xl overflow-hidden group border border-white/10">
+                <summary class="p-4 flex justify-between items-center cursor-pointer">
+                    <span class="font-bold text-sm text-white font-display">What should I do if I don't receive my single OTP code?</span>
+                    <span class="material-symbols-outlined text-gray-400 transition-transform group-open:rotate-180">expand_more</span>
+                </summary>
+                <div class="px-4 pb-4 text-xs text-gray-400 leading-relaxed border-t border-white/5 pt-3">
+                    NetShield dispatches a single OTP verification email per login or signup attempt. Check your spam folder, or tap "Resend Code" on the verification screen to trigger a fresh 6-digit code.
+                </div>
+            </details>
+
+            <!-- Port Scanner & Ping -->
+            <details class="glass-card rounded-2xl overflow-hidden group border border-white/10">
+                <summary class="p-4 flex justify-between items-center cursor-pointer">
+                    <span class="font-bold text-sm text-white font-display">What do Open vs Closed ports signify in Port Audits?</span>
+                    <span class="material-symbols-outlined text-gray-400 transition-transform group-open:rotate-180">expand_more</span>
+                </summary>
+                <div class="px-4 pb-4 text-xs text-gray-400 leading-relaxed border-t border-white/5 pt-3">
+                    An open port (such as 80 HTTP, 443 HTTPS, or 22 SSH) indicates an active network service on the host IP. NetShield identifies high-risk ports so you can audit exposed services.
+                </div>
+            </details>
+
+            <!-- Privacy & Storage -->
+            <details class="glass-card rounded-2xl overflow-hidden group border border-white/10">
+                <summary class="p-4 flex justify-between items-center cursor-pointer">
+                    <span class="font-bold text-sm text-white font-display">Is my network activity uploaded to external servers?</span>
+                    <span class="material-symbols-outlined text-gray-400 transition-transform group-open:rotate-180">expand_more</span>
+                </summary>
+                <div class="px-4 pb-4 text-xs text-gray-400 leading-relaxed border-t border-white/5 pt-3">
+                    No. All telemetry log analysis occurs locally on your Android device using low-overhead native inspection. No personal packet data is transmitted off-device.
+                </div>
+            </details>
+        </div>
+    </main>
+
+    <script>
+        NetShield.injectTopBar('FAQ');
+        NetShield.injectBottomNav('settings');
+    </script>
+</body>
+</html>

@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html class="dark" lang="en">
+<head>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <script src="../app.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700;900&amp;family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+    <style>
+        .glass-panel { background: rgba(20, 27, 38, 0.7); backdrop-filter: blur(20px); border: 1px solid rgba(255, 255, 255, 0.08); }
+        .gauge-conic { background: conic-gradient(from 180deg at 50% 50%, #00a572 0deg, #00a572 120deg, #ffb95f 120deg, #ffb95f 240deg, #93000a 240deg, #93000a 360deg); }
+        body { background-color: #0B0E14; color: #e5e2e3; font-family: 'Inter', sans-serif; }
+        .font-display { font-family: 'Space Grotesk', sans-serif; }
+    </style>
+</head>
+<body class="bg-background text-on-background min-h-screen pb-32">
+<header class="fixed top-0 w-full z-50 flex justify-between items-center px-5 h-16 bg-[#0B0E14]/80 backdrop-blur-xl border-b border-white/10">
+    <div class="flex items-center gap-3">
+        <button onclick="NetShield.goBack()" class="p-1 hover:bg-white/5 rounded-full transition-colors">
+            <span class="material-symbols-outlined text-gray-400">arrow_back</span>
+        </button>
+        <h1 class="text-xl font-black text-white tracking-widest uppercase font-display">Risk Engine</h1>
+    </div>
+</header>
+<main class="pt-24 px-5 max-w-xl mx-auto space-y-8">
+    <section class="glass-panel rounded-xl p-6 text-center relative overflow-hidden">
+        <h2 class="text-xl font-bold mb-4 text-white font-display">System Risk Profile</h2>
+        <div class="relative w-48 h-48 mx-auto mb-6 flex items-center justify-center">
+            <div class="absolute inset-0 rounded-full gauge-conic opacity-20 animate-pulse"></div>
+            <div class="w-40 h-40 rounded-full border-4 border-red-500 flex flex-col items-center justify-center bg-red-500/10">
+                <span class="text-2xl font-bold text-red-500 uppercase tracking-widest font-display">HIGH</span>
+                <span class="text-[10px] text-gray-400">Threat Level</span>
+            </div>
+        </div>
+        <p class="text-sm text-gray-400 max-w-xs mx-auto">
+            7 critical vulnerabilities detected in active network nodes. Protocol isolation recommended.
+        </p>
+    </section>
+
+    <div class="space-y-4">
+        <div onclick="NetShield.navigateTo('alert_details_screen')" class="glass-panel p-4 rounded-xl flex items-center justify-between border-l-4 border-red-500 cursor-pointer">
+            <div class="flex items-center gap-4">
+                <span class="material-symbols-outlined text-red-500">warning</span>
+                <div>
+                    <p class="font-bold text-white">Credential Exposure</p>
+                    <p class="text-xs text-gray-500">Node A7 reporting plaintext transit</p>
+                </div>
+            </div>
+            <span class="material-symbols-outlined text-gray-600">chevron_right</span>
+        </div>
+    </div>
+
+    <button onclick="NetShield.showToast('Initiating Global Patch...')" class="w-full py-4 bg-[#4edea3] text-[#003824] font-bold rounded-xl active:scale-95 transition-all">
+        Mitigate All Risks
+    </button>
+</main>
+</body></html>

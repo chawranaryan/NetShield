@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html class="dark" lang="en">
+<head>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <title>WiShield - How It Works</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="../app.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;600;700;900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+    <style>
+        body { background-color: #0B0E14; color: #e5e2e3; font-family: 'Inter', sans-serif; }
+        .font-display { font-family: 'Space Grotesk', sans-serif; }
+    </style>
+</head>
+<body class="bg-[#0B0E14] text-[#e5e2e3] min-h-screen">
+    <main class="pt-24 pb-32 px-5 max-w-2xl mx-auto space-y-6">
+        <div class="space-y-1">
+            <h2 class="text-2xl font-black text-white font-display">How NetShield Protects You</h2>
+            <p class="text-xs text-gray-400">Step-by-step telemetry surveillance architecture.</p>
+        </div>
+
+        <div class="space-y-3">
+            <div class="glass-card p-5 rounded-2xl border border-white/10 space-y-2">
+                <div class="flex items-center gap-3">
+                    <div class="w-8 h-8 rounded-xl bg-[#4edea3]/10 border border-[#4edea3]/20 flex items-center justify-center text-[#4edea3] font-bold text-xs font-mono">01</div>
+                    <h3 class="font-bold text-white text-base font-display">Subnet Discovery</h3>
+                </div>
+                <p class="text-xs text-gray-400 leading-relaxed pl-11">Continuous low-overhead packet sampling maps all active hardware nodes on your connected Wi-Fi subnet.</p>
+            </div>
+
+            <div class="glass-card p-5 rounded-2xl border border-white/10 space-y-2">
+                <div class="flex items-center gap-3">
+                    <div class="w-8 h-8 rounded-xl bg-[#4edea3]/10 border border-[#4edea3]/20 flex items-center justify-center text-[#4edea3] font-bold text-xs font-mono">02</div>
+                    <h3 class="font-bold text-white text-base font-display">Heuristic Inspection</h3>
+                </div>
+                <p class="text-xs text-gray-400 leading-relaxed pl-11">Real-time ARP cache comparison and SSL certificate verification identify spoofing and proxying attempts.</p>
+            </div>
+
+            <div class="glass-card p-5 rounded-2xl border border-white/10 space-y-2">
+                <div class="flex items-center gap-3">
+                    <div class="w-8 h-8 rounded-xl bg-[#4edea3]/10 border border-[#4edea3]/20 flex items-center justify-center text-[#4edea3] font-bold text-xs font-mono">03</div>
+                    <h3 class="font-bold text-white text-base font-display">Automated Remediation</h3>
+                </div>
+                <p class="text-xs text-gray-400 leading-relaxed pl-11">High-priority alerts trigger instant socket isolation, protecting your passwords and session tokens.</p>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        NetShield.injectTopBar('How It Works');
+        NetShield.injectBottomNav('settings');
+    </script>
+</body>
+</html>

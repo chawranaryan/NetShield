@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html class="dark" lang="en">
+<head>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <title>WiShield - Connection Failed</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="../app.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;600;700;900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+    <style>
+        body { background-color: #0B0E14; color: #e5e2e3; font-family: 'Inter', sans-serif; }
+        .font-display { font-family: 'Space Grotesk', sans-serif; }
+    </style>
+</head>
+<body class="bg-[#0B0E14] text-[#e5e2e3] min-h-screen flex items-center justify-center p-5">
+    <main class="w-full max-w-sm mx-auto z-10 pt-12 text-center space-y-6">
+        <div class="relative">
+            <div class="w-28 h-28 rounded-full border-2 border-red-500/40 bg-red-500/10 flex items-center justify-center mx-auto shadow-[0_0_50px_rgba(239,68,68,0.35)]">
+                <span class="material-symbols-outlined text-red-500 text-6xl" style="font-variation-settings: 'FILL' 1;">error</span>
+            </div>
+        </div>
+
+        <div class="space-y-2">
+            <div class="inline-flex items-center px-3 py-1 bg-red-500/10 border border-red-500/20 rounded-full">
+                <span class="text-xs font-bold text-red-400 uppercase font-mono">Handshake Timeout</span>
+            </div>
+            <h1 class="text-3xl font-black text-white font-display">Connection Failed</h1>
+            <p class="text-xs text-gray-400 max-w-xs mx-auto leading-relaxed">Security handshake could not be verified. The target access point rejected key exchange.</p>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3 w-full">
+            <button onclick="NetShield.navigateTo('connecting_screen')" class="py-3.5 bg-red-600 hover:bg-red-500 text-white font-bold rounded-xl active:scale-95 transition-all text-xs font-display uppercase tracking-wider shadow-[0_0_20px_rgba(239,68,68,0.3)]">
+                Retry Link
+            </button>
+            <button onclick="NetShield.navigateTo('available_networks_list')" class="py-3.5 glass-card text-gray-300 font-bold rounded-xl active:scale-95 transition-all text-xs font-display uppercase tracking-wider border-white/10">
+                Back to List
+            </button>
+        </div>
+    </main>
+
+    <script>
+        NetShield.injectTopBar('Connection Error');
+    </script>
+</body>
+</html>

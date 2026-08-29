@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html class="dark" lang="en">
+<head>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <script src="../app.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700;900&amp;family=Inter:wght@400;500&amp;display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+    <style>
+        .radar-sweep { background: conic-gradient(from 0deg at 50% 50%, rgba(78, 222, 163, 0.4) 0deg, transparent 90deg); animation: rotate 4s linear infinite; }
+        @keyframes rotate { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+        .glow-emerald { box-shadow: 0 0 20px rgba(78, 222, 163, 0.15); }
+        body { background-color: #0B0E14; color: #e5e2e3; font-family: 'Inter', sans-serif; }
+        .font-display { font-family: 'Space Grotesk', sans-serif; }
+    </style>
+</head>
+<body class="bg-[#0B0E14] text-[#e5e2e3] font-body-lg min-h-screen flex flex-col overflow-hidden">
+<main class="flex-1 mt-16 pb-24 flex flex-col items-center justify-center relative px-5">
+    <div class="relative w-full max-w-[340px] aspect-square flex items-center justify-center">
+        <div class="absolute inset-0 border border-[#4edea3]/10 rounded-full"></div>
+        <div class="absolute inset-[15%] border border-[#4edea3]/10 rounded-full"></div>
+        <div class="absolute inset-[30%] border border-[#4edea3]/10 rounded-full"></div>
+        <div class="absolute inset-0 rounded-full radar-sweep opacity-40"></div>
+        <div class="relative z-10 w-12 h-12 bg-[#4edea3]/20 rounded-full flex items-center justify-center backdrop-blur-md border border-[#4edea3]/40 glow-emerald">
+            <span class="material-symbols-outlined text-[#4edea3] text-2xl">radar</span>
+        </div>
+    </div>
+    <div class="mt-8 text-center space-y-2">
+        <h1 class="text-2xl font-bold text-white font-display">Scanning for networks...</h1>
+        <p class="text-sm text-gray-400">Searching for 2.4GHz & 5GHz bands</p>
+    </div>
+    <button onclick="NetShield.goBack()" class="mt-8 w-full py-4 bg-[#141b26] border border-white/10 rounded-xl text-xs font-bold text-white uppercase tracking-widest active:scale-95 clickable">STOP SCAN</button>
+</main>
+<script>
+    NetShield.injectTopBar('Network Scan');
+    // Simulate scan delay
+    setTimeout(() => {
+        NetShield.navigateTo('available_networks_list');
+    }, 3500);
+</script>
+</body>
+</html>

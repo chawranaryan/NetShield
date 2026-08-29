@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html class="dark" lang="en">
+<head>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <script src="../app.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&amp;family=Inter:wght@300;400;500;600&amp;display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+    <style>
+        .glass-panel {
+            background: rgba(20, 27, 38, 0.7);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+        body { background-color: #0B0E14; color: #e5e2e3; font-family: 'Inter', sans-serif; }
+        .font-display { font-family: 'Space Grotesk', sans-serif; }
+    </style>
+</head>
+<body class="bg-background text-on-background font-body-sm">
+<header class="fixed top-0 w-full z-50 flex justify-between items-center px-5 h-16 bg-[#0B0E14]/80 backdrop-blur-xl border-b border-white/10">
+    <div class="flex items-center gap-3">
+        <button onclick="NetShield.goBack()" class="p-1 hover:bg-white/5 rounded-full transition-colors">
+            <span class="material-symbols-outlined text-gray-400">arrow_back</span>
+        </button>
+        <h1 class="text-lg font-bold text-white font-display">Forensic View</h1>
+    </div>
+    <button onclick="NetShield.showToast('Report Saved')" class="p-2">
+        <span class="material-symbols-outlined text-gray-400">download</span>
+    </button>
+</header>
+<main class="pt-24 pb-32 px-5 max-w-5xl mx-auto">
+    <div id="log-details" class="glass-panel rounded-xl p-6 space-y-6">
+        <div class="flex justify-between items-start">
+            <div>
+                <span id="log-severity" class="bg-red-500/10 text-red-500 px-2 py-1 rounded text-[10px] font-bold border border-red-500/20">--</span>
+                <h2 id="log-event" class="text-2xl font-bold text-white mt-2 font-display">--</h2>
+            </div>
+            <span id="log-time" class="text-[10px] text-gray-500 font-mono">--</span>
+        </div>
+        <div class="grid grid-cols-2 gap-4">
+            <div class="space-y-1">
+                <label class="text-[10px] text-gray-500 uppercase font-bold">Source Address</label>
+                <div id="log-src" class="font-mono text-lg text-[#4edea3]">--</div>
+            </div>
+            <div class="space-y-1">
+                <label class="text-[10px] text-gray-500 uppercase font-bold">Destination Address</label>
+                <div id="log-dst" class="font-mono text-lg text-red-500">--</div>
+            </div>
+        </div>
+        <div class="bg-[#0e0e0f] p-4 rounded-lg border border-white/5">
+            <pre id="log-meta" class="font-mono text-gray-400 text-xs whitespace-pre-wrap">--</pre>
+        </div>
+        <button onclick="NetShield.showToast('Node Blacklisted')" class="w-full py-4 bg-red-600 text-white font-bold rounded-xl active:scale-95">
+            Quarantine Source IP
+        </button>
+    </div>
+</main>
+
+<script>
+    window.onload = function() {
+        if (!window.Android) return;
+        // Get first/latest log from history
+        const history = JSON.parse(window.Android.getAttackHistory());
+        if (!history || history.length === 0) return;
+        const logData = history[0];
+
+        const ts = logData.time ? new Date(logData.time).toLocaleString() : '--';
+        document.getElementById('log-severity').innerText = logData.severity || 'LOW';
+        document.getElementById('log-event').innerText    = logData.event    || '--';
+        document.getElementById('log-time').innerText     = ts;
+        document.getElementById('log-src').innerText      = logData.id       || '--';
+        document.getElementById('log-dst').innerText      = 'Local Network';
+        document.getElementById('log-meta').innerText     = JSON.stringify({
+            id:       logData.id,
+            event:    logData.event,
+            desc:     logData.desc,
+            severity: logData.severity,
+            resolved: logData.resolved,
+            time:     ts
+        }, null, 2);
+    };
+</script>
+</body></html>

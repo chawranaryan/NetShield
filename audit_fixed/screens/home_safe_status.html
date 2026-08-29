@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html class="dark" lang="en">
+<head>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <script src="../app.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700;900&amp;family=Inter:wght@300;400;500;600&amp;display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+    <style>
+        body { background-color: #0B0E14; color: #e5e2e3; -webkit-font-smoothing: antialiased; font-family: 'Inter', sans-serif; }
+        .emerald-glow { filter: drop-shadow(0 0 15px rgba(16, 185, 129, 0.3)); }
+        .font-display { font-family: 'Space Grotesk', sans-serif; }
+        @keyframes pulse-soft {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.6; }
+        }
+        .live-indicator { animation: pulse-soft 2s infinite; }
+    </style>
+</head>
+<body class="bg-[#0B0E14]">
+
+<main class="pt-24 pb-32 px-4 space-y-8 max-w-md mx-auto">
+    <section class="flex flex-col items-center text-center space-y-4">
+        <div class="relative">
+            <div class="absolute inset-0 bg-emerald-500/10 blur-3xl rounded-full scale-150"></div>
+            <div class="relative w-48 h-48 glass-card rounded-full flex items-center justify-center border-emerald-500/30 emerald-glow">
+                <span class="material-symbols-outlined text-[96px] text-[#4edea3]" style="font-variation-settings: 'FILL' 1;">shield</span>
+            </div>
+        </div>
+        <div class="space-y-1">
+            <div class="inline-flex items-center px-3 py-1 bg-emerald-500/10 border border-emerald-500/20 rounded-full">
+                <span class="w-2 h-2 rounded-full bg-[#4edea3] animate-pulse mr-2"></span>
+                <span class="text-xs font-bold text-[#4edea3] uppercase font-display">Active Defense</span>
+            </div>
+            <h2 class="text-3xl font-bold text-white font-display">System Secure</h2>
+
+            <div class="flex flex-col items-center gap-2 mt-2">
+                <p id="ssid-display" class="text-sm font-bold text-gray-300 font-display tracking-wide">--</p>
+
+                <!-- REAL-TIME SIGNAL BADGE -->
+                <div id="signal-badge" class="flex items-center gap-2 bg-white/5 px-4 py-1.5 rounded-full border border-white/10 transition-all">
+                    <span id="signal-icon" class="material-symbols-outlined text-sm text-[#4edea3] live-indicator">signal_wifi_4_bar</span>
+                    <span id="signal-val" class="text-[10px] text-[#4edea3] font-mono font-bold uppercase tracking-widest">Calculating...</span>
+                    <div class="h-2 w-[1px] bg-white/10 mx-1"></div>
+                    <span class="text-[9px] text-gray-500 font-mono uppercase">Live Link</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="grid grid-cols-2 gap-4">
+        <button onclick="NetShield.startScan()" class="col-span-2 glass-card p-4 rounded-xl flex items-center justify-between group">
+            <div class="flex items-center gap-4">
+                <div class="w-12 h-12 rounded-lg bg-[#4edea3] flex items-center justify-center text-[#003824] shadow-[0_0_20px_rgba(78,222,163,0.3)]">
+                    <span class="material-symbols-outlined">radar</span>
+                </div>
+                <div class="text-left">
+                    <p class="font-bold text-white">Quick Scan</p>
+                    <p class="text-xs text-gray-400">Scan for intruders</p>
+                </div>
+            </div>
+            <span class="material-symbols-outlined text-gray-500 group-hover:translate-x-1 transition-transform">chevron_right</span>
+        </button>
+        <div onclick="NetShield.navigateTo('connected_network_overview')" class="glass-card p-4 rounded-xl clickable">
+            <span class="text-[10px] text-gray-500 uppercase font-bold tracking-widest">Network</span>
+            <p class="text-xl font-bold text-white mt-1">Details</p>
+        </div>
+        <div onclick="NetShield.navigateTo('network_speed_latency_test')" class="glass-card p-4 rounded-xl clickable">
+            <span class="text-[10px] text-gray-500 uppercase font-bold tracking-widest">Latency</span>
+            <p id="latency-display" class="text-xl font-bold text-white mt-1">-- ms</p>
+        </div>
+    </section>
+</main>
+
+<script>
+    NetShield.injectBottomNav('home');
+
+    const headerHtml = `
+        <header class="fixed top-0 w-full z-50 flex justify-between items-center px-5 h-16 bg-[#0B0E14]/80 backdrop-blur-xl border-b border-white/10">
+            <div class="flex items-center gap-3">
+                <h1 class="text-xl font-black text-white tracking-widest uppercase font-display">NetShield</h1>
+            </div>
+            <button onclick="NetShield.navigateTo('notifications_list_screen')" class="w-10 h-10 flex items-center justify-center rounded-lg hover:bg-white/5 transition-colors text-emerald-500">
+                <span class="material-symbols-outlined">notifications</span>
+            </button>
+        </header>
+    `;
+    document.body.insertAdjacentHTML('afterbegin', headerHtml);
+
+    function updateRealTimeInfo() {
+        if (!window.Android || !window.Android.getMitmStatus) return;
+
+        const status = JSON.parse(window.Android.getMitmStatus());
+
+        // Update SSID
+        document.getElementById('ssid-display').innerText = status.ssid;
+
+        // Update Signal Strength
+        const signalVal = document.getElementById('signal-val');
+        const signalIcon = document.getElementById('signal-icon');
+
+        if (status.signalStrength && status.ssid !== "N/A") {
+            signalVal.innerText = status.signalStrength;
+
+            // Map level to icon (Android returns 0-4)
+            const levels = ['signal_wifi_0_bar', 'signal_wifi_1_bar', 'signal_wifi_2_bar', 'signal_wifi_3_bar', 'signal_wifi_4_bar'];
+            const levelIdx = Math.min(Math.max(status.signalLevel || 0, 0), 4);
+            signalIcon.innerText = levels[levelIdx];
+        }
+
+        // Latency
+        if (window.Android.getSpeedTestData) {
+            const speedData = JSON.parse(window.Android.getSpeedTestData());
+            document.getElementById('latency-display').innerText = speedData.ping + " ms";
+        }
+
+        // Threat redirection
+        if (status.threatDetected) {
+            NetShield.navigateTo('home_danger_status');
+        }
+    }
+
+    setInterval(updateRealTimeInfo, 1000); // 1-second interval for real-time feel
+    window.onload = updateRealTimeInfo;
+</script>
+</body></html>

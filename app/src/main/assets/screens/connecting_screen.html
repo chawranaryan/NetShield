@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html class="dark" lang="en">
+<head>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <title>WiShield - Establishing Link</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="../app.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;600;700;900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+    <style>
+        body { background-color: #0B0E14; color: #e5e2e3; font-family: 'Inter', sans-serif; }
+        .font-display { font-family: 'Space Grotesk', sans-serif; }
+    </style>
+</head>
+<body class="bg-[#0B0E14] text-[#e5e2e3] min-h-screen flex items-center justify-center p-5">
+    <main class="w-full max-w-sm mx-auto z-10 pt-16">
+        <div class="glass-card rounded-2xl p-6 border border-white/10 shadow-2xl space-y-5 text-center">
+            <div class="inline-flex items-center justify-center w-16 h-16 rounded-full bg-[#4edea3]/10 border border-[#4edea3]/20 emerald-glow">
+                <span class="material-symbols-outlined text-[#4edea3] text-3xl" style="font-variation-settings: 'FILL' 1;">radar</span>
+            </div>
+
+            <div class="space-y-1">
+                <h2 class="text-xl font-black text-white font-display">Establishing Secure Link</h2>
+                <p class="text-xs text-gray-400">Handshaking with <span class="text-white font-mono font-bold">NetShield_Protected_Node</span></p>
+            </div>
+
+            <div class="space-y-3">
+                <div class="h-2 w-full bg-black/40 rounded-full overflow-hidden p-0.5 border border-white/5">
+                    <div id="progress-bar" class="h-full bg-[#4edea3] w-[10%] rounded-full transition-all duration-300 shadow-[0_0_10px_#4edea3]"></div>
+                </div>
+                <div class="flex items-center justify-center gap-2 bg-white/5 p-2 rounded-xl border border-white/5">
+                    <span class="material-symbols-outlined text-[#4edea3] text-sm animate-spin">refresh</span>
+                    <span id="status-text" class="text-xs font-mono text-[#4edea3] font-bold">Verifying encryption handshake...</span>
+                </div>
+            </div>
+
+            <button onclick="NetShield.goBack()" class="w-full py-3 glass-card border border-white/10 rounded-xl text-xs font-bold font-display uppercase tracking-widest text-gray-400 active:scale-95 transition-all">
+                Cancel Handshake
+            </button>
+        </div>
+    </main>
+
+    <script>
+        NetShield.injectTopBar('Connecting');
+
+        let progress = 10;
+        const interval = setInterval(() => {
+            progress += Math.floor(Math.random() * 18) + 8;
+            if (progress >= 100) {
+                progress = 100;
+                clearInterval(interval);
+                setTimeout(() => {
+                    NetShield.navigateTo('connection_success_screen');
+                }, 400);
+            }
+            document.getElementById('progress-bar').style.width = progress + '%';
+            if (progress > 40) document.getElementById('status-text').innerText = "Authenticating TLS socket...";
+            if (progress > 85) document.getElementById('status-text').innerText = "Securing isolation tunnel...";
+        }, 350);
+    </script>
+</body>
+</html>

@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html class="dark" lang="en">
+<head>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <title>WiShield - Suspicious Activity</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="../app.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;600;700;900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+    <style>
+        body { background-color: #0B0E14; color: #e5e2e3; font-family: 'Inter', sans-serif; }
+        .font-display { font-family: 'Space Grotesk', sans-serif; }
+    </style>
+</head>
+<body class="bg-[#0B0E14] text-[#e5e2e3] min-h-screen">
+    <main class="pt-24 pb-32 px-5 space-y-8 max-w-md mx-auto">
+        <section class="flex flex-col items-center text-center space-y-4">
+            <div class="relative">
+                <div class="absolute inset-0 bg-yellow-500/20 blur-3xl rounded-full scale-150"></div>
+                <div class="relative w-44 h-44 glass-card rounded-full flex items-center justify-center border border-yellow-500/40 shadow-[0_0_40px_rgba(234,179,8,0.25)]">
+                    <span class="material-symbols-outlined text-[90px] text-yellow-500" style="font-variation-settings: 'FILL' 1;">radar</span>
+                </div>
+            </div>
+
+            <div class="space-y-1">
+                <div class="inline-flex items-center px-3 py-1 bg-yellow-500/10 border border-yellow-500/30 rounded-full">
+                    <span class="w-2 h-2 rounded-full bg-yellow-500 animate-ping mr-2"></span>
+                    <span class="text-xs font-bold text-yellow-500 uppercase font-display tracking-widest">Suspicious Perimeter</span>
+                </div>
+                <h2 class="text-3xl font-black text-white font-display">Potential Threat</h2>
+                <p class="text-xs text-gray-400 max-w-[280px] mx-auto leading-relaxed">
+                    Unrecognized devices or anomalous packets detected within your local network.
+                </p>
+            </div>
+        </section>
+
+        <section class="flex flex-col items-center text-center space-y-4">
+            <div class="relative">
+                <div class="absolute inset-0 bg-yellow-500/20 blur-3xl rounded-full scale-150"></div>
+                <div class="relative w-44 h-44 glass-card rounded-full flex items-center justify-center border border-yellow-500/40 shadow-[0_0_40px_rgba(234,179,8,0.25)]">
+                    <span class="material-symbols-outlined text-[90px] text-yellow-500" style="font-variation-settings: 'FILL' 1;">radar</span>
+                </div>
+            </div>
+
+            <div class="space-y-1">
+                <div class="inline-flex items-center px-3 py-1 bg-yellow-500/10 border border-yellow-500/30 rounded-full">
+                    <span class="w-2 h-2 rounded-full bg-yellow-500 animate-ping mr-2"></span>
+                    <span class="text-xs font-bold text-yellow-500 uppercase font-display tracking-widest">Suspicious Perimeter</span>
+                </div>
+                <h2 class="text-3xl font-black text-white font-display">Suspicious Network Activity</h2>
+                <p class="text-xs text-gray-300 max-w-[300px] mx-auto leading-relaxed">
+                    Unsolicited port probes and open spectrum APs detected on active local subnet.
+                </p>
+            </div>
+        </section>
+
+        <!-- KPI Telemetry Cards -->
+        <section class="grid grid-cols-2 gap-3">
+            <div class="glass-card p-3.5 rounded-xl border border-yellow-500/30 text-left">
+                <div class="text-[10px] text-yellow-300 font-medium uppercase font-display">Anomaly Count</div>
+                <div class="text-xs font-bold text-yellow-400 font-mono mt-1">2 Unverified</div>
+                <div class="text-[9px] text-gray-400 mt-0.5">Port 445 & Open Wi-Fi</div>
+            </div>
+            <div class="glass-card p-3.5 rounded-xl border border-yellow-500/30 text-left">
+                <div class="text-[10px] text-yellow-300 font-medium uppercase font-display">Risk Score</div>
+                <div class="text-xs font-bold text-yellow-400 font-mono mt-1">MEDIUM (0.58)</div>
+                <div class="text-[9px] text-gray-400 mt-0.5">Elevated Monitoring</div>
+            </div>
+        </section>
+
+        <!-- Diagnostics #1 Breakdown -->
+        <section class="glass-card rounded-2xl p-5 border-l-4 border-yellow-500 space-y-3 border-white/10 shadow-xl text-left">
+            <div class="flex justify-between items-start">
+                <div class="space-y-1">
+                    <h3 class="text-sm font-bold text-white font-display">Unsolicited Probe (Port 445 / SMB)</h3>
+                    <p class="text-xs text-gray-300">Local node <span class="font-mono text-yellow-400">192.168.1.180</span> issued TCP SYN connection attempts.</p>
+                </div>
+                <div class="w-9 h-9 rounded-xl bg-yellow-500/10 border border-yellow-500/20 flex items-center justify-center text-yellow-500 shrink-0">
+                    <span class="material-symbols-outlined text-lg">devices_other</span>
+                </div>
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+                <button onclick="NetShield.showToast('Peer IP 192.168.1.180 blocked')" class="py-2.5 bg-yellow-500/20 border border-yellow-500/40 text-yellow-400 font-bold rounded-xl active:scale-95 transition-all text-xs font-display uppercase tracking-wider">
+                    Block Peer IP
+                </button>
+                <button onclick="NetShield.navigateTo('port_scanner_tool')" class="py-2.5 glass-card text-white font-bold rounded-xl active:scale-95 transition-all text-xs font-display uppercase tracking-wider border-white/10">
+                    Port Audit
+                </button>
+            </div>
+        </section>
+
+        <!-- Diagnostics #2 Breakdown -->
+        <section class="glass-card rounded-2xl p-5 border-l-4 border-amber-500 space-y-3 border-white/10 shadow-xl text-left">
+            <div class="flex justify-between items-start">
+                <div class="space-y-1">
+                    <h3 class="text-sm font-bold text-white font-display">Open Spectrum Advisory</h3>
+                    <p class="text-xs text-gray-300">3 open Wi-Fi APs broadcasting nearby without encryption.</p>
+                </div>
+                <div class="w-9 h-9 rounded-xl bg-amber-500/10 border border-amber-500/20 flex items-center justify-center text-amber-400 shrink-0">
+                    <span class="material-symbols-outlined text-lg">wifi_tethering_off</span>
+                </div>
+            </div>
+            <button onclick="NetShield.showToast('Encrypted DNS (DoT) Enabled')" class="w-full py-2.5 bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/30 font-bold rounded-xl active:scale-95 transition-all text-xs font-display uppercase tracking-wider">
+                Enable Encrypted DNS
+            </button>
+        </section>
+    </main>
+
+    <script>
+        NetShield.injectTopBar('WiShield Control');
+        NetShield.injectBottomNav('home');
+    </script>
+</body>
+</html>

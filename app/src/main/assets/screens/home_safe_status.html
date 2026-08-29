@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html class="dark" lang="en">
+<head>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <title>WiShield - System Secure</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="../app.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;600;700;900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+    <style>
+        body { background-color: #0B0E14; color: #e5e2e3; font-family: 'Inter', sans-serif; }
+        .font-display { font-family: 'Space Grotesk', sans-serif; }
+        @keyframes pulse-soft { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
+        .live-indicator { animation: pulse-soft 2s infinite; }
+    </style>
+</head>
+<body class="bg-[#0B0E14] text-[#e5e2e3] min-h-screen">
+    <main class="pt-24 pb-32 px-5 space-y-8 max-w-md mx-auto">
+        <section class="flex flex-col items-center text-center space-y-4">
+            <div class="relative">
+                <div class="absolute inset-0 bg-[#4edea3]/15 blur-3xl rounded-full scale-150"></div>
+                <div class="relative w-44 h-44 glass-card rounded-full flex items-center justify-center border border-[#4edea3]/30 emerald-glow shadow-[0_0_35px_rgba(78,222,163,0.25)]">
+                    <span class="material-symbols-outlined text-[90px] text-[#4edea3]" style="font-variation-settings: 'FILL' 1;">shield</span>
+                </div>
+            </div>
+            <div class="space-y-1">
+                <div class="inline-flex items-center px-3 py-1 bg-[#4edea3]/10 border border-[#4edea3]/20 rounded-full">
+                    <span class="w-2 h-2 rounded-full bg-[#4edea3] animate-pulse mr-2"></span>
+                    <span class="text-xs font-bold text-[#4edea3] uppercase font-display tracking-widest">Active Defense</span>
+                </div>
+                <h2 class="text-3xl font-black text-white font-display">System Secure</h2>
+
+                <div class="flex flex-col items-center gap-2 mt-2">
+                    <p id="ssid-display" class="text-sm font-bold text-gray-300 font-display tracking-wide">WiShield_Mesh_5G</p>
+
+                    <div id="signal-badge" class="flex items-center gap-2 bg-white/5 px-4 py-1.5 rounded-full border border-white/10 transition-all">
+                        <span id="signal-icon" class="material-symbols-outlined text-sm text-[#4edea3] live-indicator">signal_wifi_4_bar</span>
+                        <span id="signal-val" class="text-[10px] text-[#4edea3] font-mono font-bold uppercase tracking-widest">-42 dBm</span>
+                        <div class="h-2 w-[1px] bg-white/10 mx-1"></div>
+                        <span class="text-[9px] text-gray-400 font-mono uppercase">Live Perimeter</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="grid grid-cols-2 gap-4">
+            <button onclick="NetShield.startScan()" class="col-span-2 glass-card p-4 rounded-2xl flex items-center justify-between group border border-white/10 hover:border-[#4edea3]/40 transition-all">
+                <div class="flex items-center gap-4">
+                    <div class="w-12 h-12 rounded-xl bg-[#4edea3] flex items-center justify-center text-[#003824] shadow-[0_0_20px_rgba(78,222,163,0.3)]">
+                        <span class="material-symbols-outlined text-2xl">radar</span>
+                    </div>
+                    <div class="text-left">
+                        <p class="font-bold text-white text-sm font-display uppercase tracking-wider">Quick Network Scan</p>
+                        <p class="text-xs text-gray-400">Discover active devices & anomalies</p>
+                    </div>
+                </div>
+                <span class="material-symbols-outlined text-gray-500 group-hover:translate-x-1 transition-transform">chevron_right</span>
+            </button>
+
+            <div onclick="NetShield.navigateTo('connected_network_overview')" class="glass-card p-4 rounded-2xl clickable border border-white/10">
+                <span class="text-[10px] text-gray-400 uppercase font-bold tracking-widest font-mono">Network</span>
+                <p class="text-lg font-bold text-white mt-1 font-display">Overview</p>
+            </div>
+
+            <div onclick="NetShield.navigateTo('network_speed_latency_test')" class="glass-card p-4 rounded-2xl clickable border border-white/10">
+                <span class="text-[10px] text-gray-400 uppercase font-bold tracking-widest font-mono">Latency</span>
+                <p id="latency-display" class="text-lg font-bold text-[#4edea3] mt-1 font-mono">12 ms</p>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        NetShield.injectTopBar('WiShield Control');
+        NetShield.injectBottomNav('home');
+
+        function updateRealTimeInfo() {
+            if (!window.Android || !window.Android.getMitmStatus) {
+                const info = NetShield.getMitmStatus();
+                document.getElementById('ssid-display').innerText = info.ssid;
+                document.getElementById('signal-val').innerText = info.signalStrength;
+                return;
+            }
+
+            const status = JSON.parse(window.Android.getMitmStatus());
+            document.getElementById('ssid-display').innerText = status.ssid || "Wi-Fi Network";
+
+            const signalVal = document.getElementById('signal-val');
+            const signalIcon = document.getElementById('signal-icon');
+
+            if (status.signalStrength && status.ssid !== "N/A") {
+                signalVal.innerText = status.signalStrength;
+                const levels = ['signal_wifi_0_bar', 'signal_wifi_1_bar', 'signal_wifi_2_bar', 'signal_wifi_3_bar', 'signal_wifi_4_bar'];
+                const levelIdx = Math.min(Math.max(status.signalLevel || 0, 0), 4);
+                signalIcon.innerText = levels[levelIdx];
+            }
+
+            if (window.Android.getSpeedTestData) {
+                const speedData = JSON.parse(window.Android.getSpeedTestData());
+                document.getElementById('latency-display').innerText = speedData.ping + " ms";
+            }
+
+            if (status.threatDetected) {
+                NetShield.navigateTo('home_danger_status');
+            }
+        }
+
+        setInterval(updateRealTimeInfo, 1000);
+        window.onload = updateRealTimeInfo;
+    </script>
+</body>
+</html>

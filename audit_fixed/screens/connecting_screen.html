@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html class="dark" lang="en">
+<head>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <script src="../app.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700;900&amp;family=Inter:wght@300;400;500;600&amp;display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+    <style>
+        .glass-panel {
+            background: rgba(20, 27, 38, 0.7);
+            backdrop-filter: blur(24px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+        .glow-emerald {
+            box-shadow: 0 0 20px rgba(78, 222, 163, 0.15);
+        }
+        body { background-color: #0B0E14; color: #e5e2e3; font-family: 'Inter', sans-serif; }
+        .font-display { font-family: 'Space Grotesk', sans-serif; }
+    </style>
+</head>
+<body class="bg-[#0B0E14] text-[#e5e2e3] min-h-screen flex flex-col font-body-lg">
+<header class="fixed top-0 w-full z-50 flex justify-between items-center px-5 h-16 bg-[#0B0E14]/80 backdrop-blur-xl border-b border-white/10">
+    <div class="flex items-center gap-3">
+        <button onclick="NetShield.goBack()" class="p-1 hover:bg-white/5 rounded-full transition-colors">
+            <span class="material-symbols-outlined text-gray-400">arrow_back</span>
+        </button>
+        <span class="text-xl font-black text-white tracking-widest uppercase font-display">NetShield</span>
+    </div>
+</header>
+<main class="flex-grow flex flex-col items-center justify-center px-5 pt-20 pb-12">
+    <div class="w-full max-w-sm glass-panel p-8 rounded-2xl glow-emerald space-y-6 text-center">
+        <div class="inline-flex items-center justify-center w-16 h-16 rounded-full bg-secondary/10 border border-secondary/20 mb-4">
+            <span class="material-symbols-outlined text-secondary text-3xl" style="font-variation-settings: 'FILL' 1;">radar</span>
+        </div>
+        <h2 class="text-xl font-bold text-white font-display">Establishing Secure Link</h2>
+        <p class="text-sm text-gray-400">Connecting to <span class="text-white font-semibold">Titan_Enterprise_Node_04</span></p>
+        <div class="space-y-4">
+            <div class="h-2 w-full bg-[#0e0e0f] rounded-full overflow-hidden">
+                <div id="progress-bar" class="h-full bg-[#4edea3] w-[10%] rounded-full transition-all duration-500"></div>
+            </div>
+            <div class="flex items-center justify-center gap-2 bg-white/5 p-2 rounded-lg">
+                <span class="material-symbols-outlined text-[#4edea3] text-sm animate-spin">refresh</span>
+                <span id="status-text" class="text-xs font-mono text-[#4edea3]">Verifying encryption...</span>
+            </div>
+        </div>
+        <button onclick="NetShield.goBack()" class="w-full py-3 bg-white/5 border border-white/10 rounded-xl text-sm font-bold text-gray-400 active:bg-white/10 transition-all">
+            CANCEL ATTEMPT
+        </button>
+    </div>
+</main>
+<script>
+    // Simulate connection progress
+    let progress = 10;
+    const interval = setInterval(() => {
+        progress += Math.floor(Math.random() * 15) + 5;
+        if (progress > 100) {
+            progress = 100;
+            clearInterval(interval);
+            setTimeout(() => {
+                NetShield.navigateTo('connection_success_screen');
+            }, 500);
+        }
+        document.getElementById('progress-bar').style.width = progress + '%';
+        if (progress > 40) document.getElementById('status-text').innerText = "Handshaking...";
+        if (progress > 80) document.getElementById('status-text').innerText = "Securing tunnel...";
+    }, 400);
+</script>
+</body></html>

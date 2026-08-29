@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html class="dark" lang="en">
+<head>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <script src="../app.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700;900&amp;family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+    <style>
+        .glass-panel {
+            background: rgba(20, 27, 38, 0.6);
+            backdrop-filter: blur(24px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .glow-red {
+            box-shadow: 0 0 30px 2px rgba(255, 180, 171, 0.15);
+        }
+        body { background-color: #0B0E14; color: #e5e2e3; font-family: 'Inter', sans-serif; }
+        .font-display { font-family: 'Space Grotesk', sans-serif; }
+    </style>
+</head>
+<body class="bg-[#0B0E14] text-[#e5e2e3] font-body-lg overflow-hidden flex flex-col min-h-screen">
+<main class="flex-1 flex flex-col items-center justify-center px-container-margin relative">
+    <div class="w-full max-w-md aspect-square relative mb-xl flex items-center justify-center">
+        <div class="relative z-10 w-64 h-[500px] bg-surface-container-low rounded-[3rem] border-[6px] border-outline-variant shadow-2xl overflow-hidden">
+            <div class="absolute inset-0 bg-[#0B0E14] p-md flex flex-col">
+                <div class="h-6 w-1/3 bg-surface-container-highest rounded-full mx-auto mt-2 mb-lg"></div>
+                <div class="glass-panel glow-red rounded-xl p-md mt-xl border-error/30 relative">
+                    <div class="flex items-center gap-sm mb-xs">
+                        <span class="material-symbols-outlined text-error text-[20px]" style="font-variation-settings: 'FILL' 1;">warning</span>
+                        <span class="text-xs font-bold text-red-500">CRITICAL ALERT</span>
+                    </div>
+                    <h4 class="text-lg font-bold text-white mb-2">Intrusion Detected</h4>
+                    <p class="text-sm text-gray-400">Unrecognized IP 192.168.1.105 attempting secure shell access.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="text-center max-w-sm mb-xl">
+        <h1 class="font-display text-3xl font-bold text-white mb-4">Stay Alerted</h1>
+        <p class="text-lg text-gray-400 px-md">
+            Instant notifications when a threat is detected. Take immediate action.
+        </p>
+    </div>
+</main>
+<footer class="p-container-margin pb-xl">
+    <button onclick="NetShield.navigateTo('login_screen')" class="w-full py-4 bg-secondary text-on-secondary rounded-xl font-bold flex items-center justify-center gap-sm active:scale-95 transition-all">
+        <span>Get Started</span>
+        <span class="material-symbols-outlined">arrow_forward</span>
+    </button>
+</footer>
+</body></html>

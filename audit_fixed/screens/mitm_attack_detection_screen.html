@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html class="dark" lang="en">
+<head>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <script src="../app.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700;900&amp;family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+    <style>
+        body { background-color: #0B0E14; color: #e5e2e3; font-family: 'Inter', sans-serif; }
+        .font-display { font-family: 'Space Grotesk', sans-serif; }
+        .pulse-red { animation: pulse-red 2s infinite; }
+        @keyframes pulse-red {
+            0% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.4); }
+            70% { box-shadow: 0 0 0 10px rgba(239, 68, 68, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
+        }
+        .scanner-bar {
+            height: 2px;
+            background: linear-gradient(90deg, transparent, #4edea3, transparent);
+            position: absolute;
+            width: 100%;
+            animation: scan-vertical 3s linear infinite;
+        }
+        @keyframes scan-vertical {
+            0% { top: 0; }
+            100% { top: 100%; }
+        }
+    </style>
+</head>
+<body class="bg-[#0B0E14] text-[#e5e2e3] min-h-screen">
+<main class="pt-24 pb-32 px-5 max-w-2xl mx-auto space-y-6">
+    <section class="relative overflow-hidden rounded-2xl glass-card p-6 border border-white/5">
+        <div class="scanner-bar"></div>
+        <div class="flex items-center justify-between mb-6">
+            <div>
+                <h2 class="text-xl font-bold text-white font-display">Intrusion Monitor</h2>
+                <p class="text-[10px] text-gray-500 uppercase tracking-widest font-bold">Live Network Surveillance</p>
+            </div>
+            <div id="status-badge" class="px-3 py-1 bg-emerald-500/10 border border-emerald-500/20 rounded-full flex items-center gap-2">
+                <span class="w-2 h-2 rounded-full bg-[#4edea3] animate-pulse"></span>
+                <span class="text-[10px] font-bold text-[#4edea3] uppercase">Secured</span>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-4">
+            <div class="bg-white/5 p-4 rounded-xl border border-white/5">
+                <p class="text-[10px] text-gray-500 uppercase font-bold mb-2">ARP Integrity</p>
+                <p id="arp-status" class="text-sm font-mono text-white">Verified</p>
+            </div>
+            <div class="bg-white/5 p-4 rounded-xl border border-white/5">
+                <p class="text-[10px] text-gray-500 uppercase font-bold mb-2">Gateway MAC</p>
+                <p id="gateway-mac" class="text-sm font-mono text-white">Matching</p>
+            </div>
+        </div>
+    </section>
+
+    <div class="space-y-4">
+        <h3 class="text-xs font-bold text-gray-500 uppercase tracking-widest px-1">Active Security Checks</h3>
+        <div id="check-list" class="space-y-3">
+            <!-- Checks -->
+            <div class="glass-card p-4 rounded-xl flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                    <span class="material-symbols-outlined text-emerald-400">check_circle</span>
+                    <span class="text-sm">ARP Spoofing Protection</span>
+                </div>
+                <span class="text-[10px] text-emerald-400 font-bold uppercase">Active</span>
+            </div>
+            <div class="glass-card p-4 rounded-xl flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                    <span class="material-symbols-outlined text-emerald-400">check_circle</span>
+                    <span class="text-sm">DNS Consistency Check</span>
+                </div>
+                <span class="text-[10px] text-emerald-400 font-bold uppercase">Active</span>
+            </div>
+            <div class="glass-card p-4 rounded-xl flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                    <span class="material-symbols-outlined text-emerald-400">check_circle</span>
+                    <span class="text-sm">SSL Striping Detection</span>
+                </div>
+                <span class="text-[10px] text-emerald-400 font-bold uppercase">Active</span>
+            </div>
+        </div>
+    </div>
+
+    <div id="alert-container" class="hidden">
+        <div class="p-4 bg-red-500/10 border border-red-500/20 rounded-xl pulse-red">
+            <div class="flex gap-3">
+                <span class="material-symbols-outlined text-red-500">warning</span>
+                <div>
+                    <p class="text-sm font-bold text-red-500">MITM ATTACK DETECTED</p>
+                    <p class="text-xs text-red-400/80 mt-1">ARP cache poisoning detected from 192.168.1.199. Connection is insecure.</p>
+                </div>
+            </div>
+            <button onclick="NetShield.showToast('Severing connection...')" class="w-full mt-4 py-2 bg-red-600 text-white text-xs font-bold rounded-lg uppercase">Terminate Session</button>
+        </div>
+    </div>
+</main>
+
+<script>
+    NetShield.injectTopBar('MITM Detection');
+    NetShield.injectBottomNav('tools');
+
+    function updateMitmStatus() {
+        if (window.Android && window.Android.getMitmStatus) {
+            const status = JSON.parse(window.Android.getMitmStatus());
+
+            document.getElementById('arp-status').innerText = status.arpStatus;
+            document.getElementById('gateway-mac').innerText = status.gatewayStatus;
+
+            if (status.threatDetected) {
+                document.getElementById('status-badge').innerHTML = `
+                    <span class="w-2 h-2 rounded-full bg-red-500 animate-ping"></span>
+                    <span class="text-[10px] font-bold text-red-500 uppercase">Threat Found</span>
+                `;
+                document.getElementById('status-badge').className = "px-3 py-1 bg-red-500/10 border border-red-500/20 rounded-full flex items-center gap-2";
+                document.getElementById('alert-container').classList.remove('hidden');
+            }
+        }
+    }
+
+    setInterval(updateMitmStatus, 3000);
+    window.onload = updateMitmStatus;
+</script>
+</body>
+</html>

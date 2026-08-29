@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html class="dark" lang="en">
+<head>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <script src="../app.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&amp;family=Inter:wght@300;400;500;600&amp;display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+    <style>
+        .glass-panel { background: rgba(20, 27, 38, 0.7); backdrop-filter: blur(20px); border: 1px solid rgba(255, 255, 255, 0.08); }
+        body { background-color: #0B0E14; color: #e5e2e3; font-family: 'Inter', sans-serif; }
+        .font-display { font-family: 'Space Grotesk', sans-serif; }
+    </style>
+</head>
+<body class="bg-background text-on-background font-body-lg min-h-screen pb-24">
+<header class="fixed top-0 w-full z-50 flex justify-between items-center px-5 h-16 bg-[#0B0E14]/80 backdrop-blur-xl border-b border-white/10">
+    <div class="flex items-center gap-3">
+        <button onclick="NetShield.goBack()" class="p-1 hover:bg-white/5 rounded-full transition-colors">
+            <span class="material-symbols-outlined text-gray-400">arrow_back</span>
+        </button>
+        <h1 class="text-xl font-black text-white tracking-widest uppercase font-display">Export Logs</h1>
+    </div>
+</header>
+<main class="pt-24 px-5 max-w-2xl mx-auto space-y-8">
+    <h2 class="text-3xl font-bold text-white font-display">Archival Protocols</h2>
+    <p class="text-sm text-gray-400">Generate a secure encrypted archive of your network activity logs.</p>
+
+    <div class="glass-panel rounded-xl p-6 flex items-center justify-between">
+        <div class="flex items-center gap-4">
+            <span class="material-symbols-outlined text-[#4edea3] text-3xl">description</span>
+            <div>
+                <p class="text-xs font-bold text-[#4edea3] uppercase">Ready to Archive</p>
+                <p class="text-sm font-mono text-white">1,248 total events identified</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="space-y-4">
+        <h3 class="text-xs font-bold text-gray-500 uppercase tracking-widest px-1">Select Format</h3>
+        <div class="grid grid-cols-3 gap-2">
+            <button onclick="selectFormat('PDF', this)" class="format-btn glass-panel p-4 rounded-xl text-center border-white/5">PDF</button>
+            <button onclick="selectFormat('CSV', this)" class="format-btn glass-panel p-4 rounded-xl text-center border-[#4edea3] bg-[#4edea3]/10">CSV</button>
+            <button onclick="selectFormat('JSON', this)" class="format-btn glass-panel p-4 rounded-xl text-center border-white/5">JSON</button>
+        </div>
+    </div>
+
+    <button onclick="handleExport()" class="w-full h-14 bg-[#00a572] text-[#003824] font-bold rounded-xl flex items-center justify-center gap-2 active:scale-95 transition-all">
+        <span class="material-symbols-outlined">file_export</span>
+        Generate & Share Export
+    </button>
+</main>
+
+<script>
+    let selectedFormat = 'CSV';
+    function selectFormat(fmt, el) {
+        selectedFormat = fmt;
+        document.querySelectorAll('.format-btn').forEach(btn => {
+            btn.classList.remove('border-[#4edea3]', 'bg-[#4edea3]/10');
+            btn.classList.add('border-white/5');
+        });
+        el.classList.add('border-[#4edea3]', 'bg-[#4edea3]/10');
+        el.classList.remove('border-white/5');
+    }
+
+    function handleExport() {
+        if (window.Android && window.Android.exportLogs) {
+            window.Android.exportLogs(selectedFormat);
+        } else {
+            NetShield.showToast("Exporting " + selectedFormat + "...");
+        }
+    }
+</script>
+</body></html>

@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html class="dark" lang="en">
+<head>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <title>WiShield - Register Security Identity</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="../app.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;600;700;900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+    <style>
+        body { background-color: #0B0E14; color: #e5e2e3; font-family: 'Inter', sans-serif; min-height: 100dvh; }
+        .font-display { font-family: 'Space Grotesk', sans-serif; }
+        .tech-border { background: rgba(11, 14, 20, 0.6); border: 1px solid rgba(255,255,255,0.1); transition: all 0.3s ease; }
+        .tech-border:focus-within { border-color: #4edea3; box-shadow: 0 0 15px rgba(78,222,163,0.15); }
+        .field-label { font-size: 10px; font-weight: 700; color: #9ca3af; text-transform: uppercase; letter-spacing: 0.08em; margin-left: 4px; }
+        select option { background: #141B26; color: #e5e2e3; }
+        select:focus { outline: none; }
+        /* Password strength bar */
+        #strength-bar { transition: width 0.3s, background 0.3s; }
+    </style>
+</head>
+<body class="bg-[#0B0E14] text-[#e5e2e3] flex flex-col items-center p-5 pb-10 relative overflow-x-hidden" style="padding-top: max(20px, env(safe-area-inset-top))">
+    <main class="w-full max-w-[420px] relative z-10 flex flex-col gap-6">
+
+        <!-- Header -->
+        <header class="flex flex-col items-center text-center gap-2 pt-4">
+            <div class="w-16 h-16 mb-1 flex items-center justify-center rounded-2xl bg-[#141B26] border border-white/10 overflow-hidden shadow-[0_0_20px_rgba(78,222,163,0.15)] p-2">
+                <img src="../netshield_logo.png" alt="WiShield Logo" class="w-full h-full object-contain" onerror="this.style.display='none'; document.getElementById('logo-icon').classList.remove('hidden');" />
+                <span id="logo-icon" class="hidden material-symbols-outlined text-4xl text-[#4edea3]" style="font-variation-settings: 'FILL' 1;">shield</span>
+            </div>
+            <h1 class="text-3xl font-black tracking-widest uppercase font-display text-white">WiShield</h1>
+            <p class="text-xs text-gray-400 font-mono uppercase tracking-widest">Register Security Identity</p>
+        </header>
+
+        <!-- Form Card -->
+        <section class="glass-card rounded-2xl p-6 flex flex-col gap-5 border border-white/10 shadow-2xl">
+
+            <!-- Step indicator -->
+            <div class="flex items-center gap-2 mb-1">
+                <div id="step-dot-1" class="w-2 h-2 rounded-full bg-[#4edea3] shadow-[0_0_8px_#4edea3] transition-all"></div>
+                <div id="step-dot-2" class="w-2 h-2 rounded-full bg-white/20 transition-all"></div>
+                <span id="step-label" class="ml-1 text-[10px] text-gray-400 font-mono uppercase tracking-wider">Step 1 of 2 — Basic Identity</span>
+            </div>
+
+            <form id="signupForm" novalidate class="flex flex-col gap-4" onsubmit="handleSignup(event)">
+
+                <!-- ── STEP 1 ─────────────────────────────────────────── -->
+                <div id="step1" class="flex flex-col gap-4">
+
+                    <!-- Full Name -->
+                    <div class="flex flex-col gap-1.5">
+                        <label class="field-label">Full Operative Name</label>
+                        <div class="tech-border rounded-xl flex items-center px-4 py-2.5">
+                            <span class="material-symbols-outlined text-gray-400 text-lg mr-3">badge</span>
+                            <input id="name" class="bg-transparent border-none focus:ring-0 text-white w-full text-sm outline-none placeholder-gray-600" placeholder="Agent Smith" type="text" required/>
+                        </div>
+                    </div>
+
+                    <!-- Username -->
+                    <div class="flex flex-col gap-1.5">
+                        <label class="field-label">Username / Handle</label>
+                        <div class="tech-border rounded-xl flex items-center px-4 py-2.5">
+                            <span class="material-symbols-outlined text-gray-400 text-lg mr-3">alternate_email</span>
+                            <span class="text-gray-500 text-sm mr-1">@</span>
+                            <input id="username" class="bg-transparent border-none focus:ring-0 text-white w-full text-sm outline-none placeholder-gray-600" placeholder="agentsmith" type="text" required/>
+                        </div>
+                    </div>
+
+                    <!-- Email -->
+                    <div class="flex flex-col gap-1.5">
+                        <label class="field-label">Email Identity</label>
+                        <div class="tech-border rounded-xl flex items-center px-4 py-2.5">
+                            <span class="material-symbols-outlined text-gray-400 text-lg mr-3">mail</span>
+                            <input id="email" class="bg-transparent border-none focus:ring-0 text-white w-full text-sm outline-none placeholder-gray-600" placeholder="agent@wishield.sec" type="email" required/>
+                        </div>
+                    </div>
+
+                    <!-- Phone -->
+                    <div class="flex flex-col gap-1.5">
+                        <label class="field-label">Phone Number</label>
+                        <div class="tech-border rounded-xl flex items-center px-4 py-2.5">
+                            <span class="material-symbols-outlined text-gray-400 text-lg mr-3">phone</span>
+                            <input id="phone" class="bg-transparent border-none focus:ring-0 text-white w-full text-sm outline-none placeholder-gray-600" placeholder="+1 234 567 8900" type="tel"/>
+                        </div>
+                    </div>
+
+                    <!-- Next button -->
+                    <button type="button" onclick="goToStep2()" class="mt-2 bg-[#4edea3] text-[#003824] font-bold py-3.5 rounded-xl uppercase tracking-widest text-xs active:scale-95 transition-all shadow-[0_0_20px_rgba(78,222,163,0.25)] font-display flex items-center justify-center gap-2">
+                        Continue
+                        <span class="material-symbols-outlined text-sm">arrow_forward</span>
+                    </button>
+                </div>
+
+                <!-- ── STEP 2 ─────────────────────────────────────────── -->
+                <div id="step2" class="hidden flex flex-col gap-4">
+
+                    <!-- Date of Birth -->
+                    <div class="flex flex-col gap-1.5">
+                        <label class="field-label">Date of Birth</label>
+                        <div class="tech-border rounded-xl flex items-center px-4 py-2.5">
+                            <span class="material-symbols-outlined text-gray-400 text-lg mr-3">cake</span>
+                            <input id="dob" class="bg-transparent border-none focus:ring-0 text-white w-full text-sm outline-none placeholder-gray-600 [color-scheme:dark]" type="date"/>
+                        </div>
+                    </div>
+
+                    <!-- Gender -->
+                    <div class="flex flex-col gap-1.5">
+                        <label class="field-label">Gender</label>
+                        <div class="tech-border rounded-xl flex items-center px-4 py-2.5">
+                            <span class="material-symbols-outlined text-gray-400 text-lg mr-3">person</span>
+                            <select id="gender" class="bg-transparent border-none focus:ring-0 text-white w-full text-sm outline-none appearance-none cursor-pointer">
+                                <option value="" class="text-gray-600">Select gender...</option>
+                                <option value="Male">Male</option>
+                                <option value="Female">Female</option>
+                                <option value="Other">Other</option>
+                                <option value="Prefer not to say">Prefer not to say</option>
+                            </select>
+                            <span class="material-symbols-outlined text-gray-500 text-sm ml-1">expand_more</span>
+                        </div>
+                    </div>
+
+                    <!-- Country -->
+                    <div class="flex flex-col gap-1.5">
+                        <label class="field-label">Country / Region</label>
+                        <div class="tech-border rounded-xl flex items-center px-4 py-2.5">
+                            <span class="material-symbols-outlined text-gray-400 text-lg mr-3">public</span>
+                            <select id="country" class="bg-transparent border-none focus:ring-0 text-white w-full text-sm outline-none appearance-none cursor-pointer">
+                                <option value="">Select country...</option>
+                                <option>Afghanistan</option><option>Albania</option><option>Algeria</option>
+                                <option>Argentina</option><option>Australia</option><option>Austria</option>
+                                <option>Bangladesh</option><option>Belgium</option><option>Brazil</option>
+                                <option>Canada</option><option>Chile</option><option>China</option>
+                                <option>Colombia</option><option>Croatia</option><option>Czech Republic</option>
+                                <option>Denmark</option><option>Egypt</option><option>Ethiopia</option>
+                                <option>Finland</option><option>France</option><option>Germany</option>
+                                <option>Ghana</option><option>Greece</option><option>Hungary</option>
+                                <option>India</option><option>Indonesia</option><option>Iran</option>
+                                <option>Iraq</option><option>Ireland</option><option>Israel</option>
+                                <option>Italy</option><option>Japan</option><option>Kenya</option>
+                                <option>Malaysia</option><option>Mexico</option><option>Morocco</option>
+                                <option>Myanmar</option><option>Nepal</option><option>Netherlands</option>
+                                <option>New Zealand</option><option>Nigeria</option><option>Norway</option>
+                                <option>Pakistan</option><option>Peru</option><option>Philippines</option>
+                                <option>Poland</option><option>Portugal</option><option>Romania</option>
+                                <option>Russia</option><option>Saudi Arabia</option><option>Singapore</option>
+                                <option>South Africa</option><option>South Korea</option><option>Spain</option>
+                                <option>Sri Lanka</option><option>Sweden</option><option>Switzerland</option>
+                                <option>Tanzania</option><option>Thailand</option><option>Turkey</option>
+                                <option>Ukraine</option><option>United Arab Emirates</option>
+                                <option>United Kingdom</option><option>United States</option>
+                                <option>Vietnam</option>
+                            </select>
+                            <span class="material-symbols-outlined text-gray-500 text-sm ml-1">expand_more</span>
+                        </div>
+                    </div>
+
+                    <!-- Password -->
+                    <div class="flex flex-col gap-1.5">
+                        <label class="field-label">Passcode Encryption</label>
+                        <div class="tech-border rounded-xl flex items-center px-4 py-2.5">
+                            <span class="material-symbols-outlined text-gray-400 text-lg mr-3">lock</span>
+                            <input id="password" oninput="checkStrength()" class="bg-transparent border-none focus:ring-0 text-white w-full text-sm outline-none placeholder-gray-600" placeholder="••••••••" type="password"/>
+                            <button type="button" onclick="togglePass('password','eye1')" class="ml-2 text-gray-500 focus:outline-none">
+                                <span id="eye1" class="material-symbols-outlined text-base">visibility</span>
+                            </button>
+                        </div>
+                        <!-- strength bar -->
+                        <div class="mt-1 h-1 rounded-full bg-white/10 overflow-hidden">
+                            <div id="strength-bar" class="h-full w-0 rounded-full"></div>
+                        </div>
+                        <p id="strength-text" class="text-[9px] text-gray-500 ml-1 font-mono"></p>
+                    </div>
+
+                    <!-- Confirm Password -->
+                    <div class="flex flex-col gap-1.5">
+                        <label class="field-label">Confirm Passcode</label>
+                        <div class="tech-border rounded-xl flex items-center px-4 py-2.5">
+                            <span class="material-symbols-outlined text-gray-400 text-lg mr-3">lock_reset</span>
+                            <input id="confirmPassword" class="bg-transparent border-none focus:ring-0 text-white w-full text-sm outline-none placeholder-gray-600" placeholder="••••••••" type="password"/>
+                            <button type="button" onclick="togglePass('confirmPassword','eye2')" class="ml-2 text-gray-500 focus:outline-none">
+                                <span id="eye2" class="material-symbols-outlined text-base">visibility</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Buttons row -->
+                    <div class="flex gap-3 mt-2">
+                        <button type="button" onclick="goToStep1()" class="flex-1 tech-border py-3.5 rounded-xl text-xs font-bold text-gray-300 uppercase tracking-widest active:scale-95 transition-all flex items-center justify-center gap-1">
+                            <span class="material-symbols-outlined text-sm">arrow_back</span> Back
+                        </button>
+                        <button type="submit" class="flex-[2] bg-[#4edea3] text-[#003824] font-bold py-3.5 rounded-xl uppercase tracking-widest text-xs active:scale-95 transition-all shadow-[0_0_20px_rgba(78,222,163,0.25)] font-display">
+                            Create Account
+                        </button>
+                    </div>
+                </div>
+
+            </form>
+        </section>
+
+        <!-- Footer -->
+        <footer class="flex flex-col items-center gap-3">
+            <p class="text-xs text-gray-400">Already registered?</p>
+            <button onclick="NetShield.navigateTo('login_screen')" class="w-full tech-border bg-white/5 py-3 rounded-xl text-xs font-bold text-white uppercase tracking-widest active:scale-95 transition-all">
+                Login to Matrix
+            </button>
+        </footer>
+    </main>
+
+    <script>
+        /* ── Step Navigation ─────────────────── */
+        function goToStep2() {
+            const name  = document.getElementById('name').value.trim();
+            let user  = document.getElementById('username').value.trim();
+            const email = document.getElementById('email').value.trim();
+            if (!name)  { showSignupError('Full Operative Name is required.'); return; }
+            if (!email) { showSignupError('Email address is required.'); return; }
+            if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { showSignupError('Enter a valid email address.'); return; }
+            
+            if (!user) {
+                user = email ? email.split('@')[0] : name.toLowerCase().replace(/\s+/g, '');
+                document.getElementById('username').value = user;
+            }
+
+            const step1 = document.getElementById('step1');
+            const step2 = document.getElementById('step2');
+            if (step1) {
+                step1.classList.add('hidden');
+                step1.style.display = 'none';
+            }
+            if (step2) {
+                step2.classList.remove('hidden');
+                step2.style.display = 'flex';
+            }
+
+            document.getElementById('step-dot-1').classList.remove('bg-[#4edea3]','shadow-[0_0_8px_#4edea3]');
+            document.getElementById('step-dot-1').classList.add('bg-[#4edea3]/50');
+            document.getElementById('step-dot-2').classList.add('bg-[#4edea3]','shadow-[0_0_8px_#4edea3]');
+            document.getElementById('step-dot-2').classList.remove('bg-white/20');
+            document.getElementById('step-label').innerText = 'Step 2 of 2 — Profile Details';
+        }
+
+        function goToStep1() {
+            const step1 = document.getElementById('step1');
+            const step2 = document.getElementById('step2');
+            if (step2) {
+                step2.classList.add('hidden');
+                step2.style.display = 'none';
+            }
+            if (step1) {
+                step1.classList.remove('hidden');
+                step1.style.display = 'flex';
+            }
+
+            document.getElementById('step-dot-2').classList.remove('bg-[#4edea3]','shadow-[0_0_8px_#4edea3]');
+            document.getElementById('step-dot-2').classList.add('bg-white/20');
+            document.getElementById('step-dot-1').classList.add('bg-[#4edea3]','shadow-[0_0_8px_#4edea3]');
+            document.getElementById('step-dot-1').classList.remove('bg-[#4edea3]/50');
+            document.getElementById('step-label').innerText = 'Step 1 of 2 — Basic Identity';
+        }
+
+        /* ── Toggle password visibility ─────── */
+        function togglePass(fieldId, eyeId) {
+            const f = document.getElementById(fieldId);
+            const e = document.getElementById(eyeId);
+            if (f.type === 'password') { f.type = 'text'; e.innerText = 'visibility_off'; }
+            else { f.type = 'password'; e.innerText = 'visibility'; }
+        }
+
+        /* ── Password strength ───────────────── */
+        function checkStrength() {
+            const val = document.getElementById('password').value;
+            const bar = document.getElementById('strength-bar');
+            const txt = document.getElementById('strength-text');
+            let score = 0;
+            if (val.length >= 8) score++;
+            if (/[A-Z]/.test(val)) score++;
+            if (/[0-9]/.test(val)) score++;
+            if (/[^A-Za-z0-9]/.test(val)) score++;
+            const levels = [
+                { w: '0%',   c: 'transparent', t: '' },
+                { w: '25%',  c: '#ef4444', t: 'Weak' },
+                { w: '50%',  c: '#f97316', t: 'Fair' },
+                { w: '75%',  c: '#facc15', t: 'Good' },
+                { w: '100%', c: '#4edea3', t: 'Strong' },
+            ];
+            bar.style.width = levels[score].w;
+            bar.style.background = levels[score].c;
+            txt.innerText = levels[score].t ? `Strength: ${levels[score].t}` : '';
+            txt.style.color = levels[score].c;
+        }
+
+        /* ── Form submit ─────────────────────── */
+        function handleSignup(e) {
+            e.preventDefault();
+            const name     = document.getElementById('name').value.trim();
+            const username = document.getElementById('username').value.trim();
+            const email    = document.getElementById('email').value.trim();
+            const phone    = document.getElementById('phone').value.trim();
+            const dob      = document.getElementById('dob').value;
+            const gender   = document.getElementById('gender').value;
+            const country  = document.getElementById('country').value;
+            const pass     = document.getElementById('password').value;
+            const confirm  = document.getElementById('confirmPassword').value;
+
+            if (!name || !username || !email || !pass || !confirm) {
+                showSignupError('All required fields must be filled.'); return;
+            }
+            if (pass.length < 6) {
+                showSignupError('Password must be at least 6 characters.'); return;
+            }
+            if (pass !== confirm) {
+                showSignupError('Passwords do not match.'); return;
+            }
+            if (window.Android && window.Android.performSignup) {
+                window.Android.performSignup(name, email, pass, phone, dob, gender, country, username);
+            } else {
+                NetShield.performSignup(name, email, pass);
+            }
+        }
+
+        /* ── Error banner ────────────────────── */
+        function showSignupError(msg) {
+            let banner = document.getElementById('signup-error');
+            if (!banner) {
+                banner = document.createElement('div');
+                banner.id = 'signup-error';
+                banner.className = 'flex items-center gap-2 bg-red-500/10 border border-red-500/30 rounded-xl px-4 py-3 text-xs text-red-400 font-bold';
+                document.getElementById('signupForm').prepend(banner);
+            }
+            banner.innerHTML = `<span class="material-symbols-outlined text-red-400 text-sm">error</span><p>${msg}</p>`;
+            banner.classList.remove('hidden');
+            setTimeout(() => banner.classList.add('hidden'), 4000);
+        }
+
+        window.onSignupError = function(msg) {
+            showSignupError(msg || 'Signup failed. Please try again.');
+        };
+    </script>
+</body>
+</html>

@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html class="dark" lang="en">
+<head>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <script src="../app.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&amp;family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+    <style>
+        body { background-color: #0B0E14; color: #e5e2e3; font-family: 'Inter', sans-serif; }
+        .font-display { font-family: 'Space Grotesk', sans-serif; }
+    </style>
+</head>
+<body class="flex flex-col min-h-screen">
+<main class="flex-1 mt-16 pb-32 px-5">
+<section class="py-8">
+    <div class="flex justify-between items-center mb-6">
+        <h2 class="text-2xl font-bold text-white font-display">WiFi Scan</h2>
+        <div class="flex items-center gap-2">
+            <span class="w-2 h-2 bg-[#4edea3] rounded-full animate-ping"></span>
+            <span class="text-[10px] font-bold text-gray-500 uppercase tracking-widest">Live</span>
+        </div>
+    </div>
+
+    <div id="networks-list" class="space-y-4">
+        <!-- Results will be injected here -->
+        <div class="p-12 text-center opacity-50">
+            <span class="material-symbols-outlined animate-spin text-3xl mb-2">refresh</span>
+            <p class="text-xs font-mono">INITIALIZING_SCAN...</p>
+        </div>
+    </div>
+</section>
+</main>
+
+<script>
+    NetShield.injectTopBar('Networks');
+    NetShield.injectBottomNav('scan');
+
+    function startWifiScanning() {
+        if (window.Android && window.Android.startWifiScan) {
+            window.Android.startWifiScan();
+        }
+    }
+
+    window.onWifiScanResults = function(json) {
+        const container = document.getElementById('networks-list');
+        let results;
+        try { results = JSON.parse(json); } catch(e) { return; }
+
+        if (results.length === 0) return;
+
+        container.innerHTML = '';
+        results.forEach(wifi => {
+            const card = document.createElement('div');
+            card.className = 'glass-card p-4 rounded-xl flex items-center justify-between border-l-4 border-l-[#4edea3] clickable';
+            card.onclick = () => NetShield.navigateTo('network_details_screen');
+
+            const levelIcons = ['signal_wifi_0_bar', 'signal_wifi_1_bar', 'signal_wifi_2_bar', 'signal_wifi_3_bar', 'signal_wifi_4_bar'];
+            const icon = levelIcons[wifi.level] || 'wifi';
+
+            card.innerHTML = `
+                <div class="flex items-center gap-4">
+                    <span class="material-symbols-outlined text-gray-500">${icon}</span>
+                    <div>
+                        <h4 class="font-bold text-white text-sm">${wifi.ssid}</h4>
+                        <p class="text-[10px] text-gray-500 font-mono">${wifi.bssid}</p>
+                    </div>
+                </div>
+                <div class="text-right">
+                    <span class="text-[#4edea3] font-bold text-xs font-mono">${wifi.rssi} dBm</span>
+                </div>
+            `;
+            container.appendChild(card);
+        });
+    };
+
+    window.onload = startWifiScanning;
+</script>
+</body></html>

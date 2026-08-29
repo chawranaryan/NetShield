@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html class="dark" lang="en">
+<head>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <script src="../app.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&amp;family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+    <style>
+        body { background-color: #0B0E14; color: #e5e2e3; font-family: 'Inter', sans-serif; }
+        .font-display { font-family: 'Space Grotesk', sans-serif; }
+    </style>
+</head>
+<body class="bg-[#0B0E14] text-[#e5e2e3] min-h-screen">
+<main class="pt-24 pb-32 px-5 max-w-2xl mx-auto space-y-6">
+    <section class="mb-8">
+        <div class="glass-card rounded-xl p-6 flex items-center gap-4 clickable">
+            <div class="flex-1">
+                <h2 id="profile-name" class="text-xl font-bold text-white font-display">Operative</h2>
+                <p id="profile-email" class="text-sm text-gray-400">agent@netshield.io</p>
+            </div>
+            <button onclick="NetShield.showToast('Profile Edit Restricted')" class="p-2 glass-card rounded-lg text-[#4edea3]">
+                <span class="material-symbols-outlined">edit</span>
+            </button>
+        </div>
+    </section>
+
+    <section class="space-y-4">
+        <h3 class="text-xs font-bold text-gray-500 uppercase tracking-widest px-1">SYSTEM CONFIGURATION</h3>
+        <div class="glass-card rounded-xl overflow-hidden divide-y divide-white/5">
+            <div onclick="NetShield.navigateTo('security_level_settings')" class="flex items-center justify-between p-4 hover:bg-white/5 clickable">
+                <div class="flex items-center gap-4">
+                    <span class="material-symbols-outlined text-[#c0c7d6]">encrypted</span>
+                    <div>
+                        <p class="font-bold text-white">Security Levels</p>
+                        <p class="text-xs text-gray-400">Configure firewall sensitivity</p>
+                    </div>
+                </div>
+                <span class="material-symbols-outlined text-gray-600">chevron_right</span>
+            </div>
+            <div onclick="NetShield.navigateTo('permissions_screen')" class="flex items-center justify-between p-4 hover:bg-white/5 clickable">
+                <div class="flex items-center gap-4">
+                    <span class="material-symbols-outlined text-[#c0c7d6]">key</span>
+                    <div>
+                        <p class="font-bold text-white">Permissions</p>
+                        <p class="text-xs text-gray-400">Manage device access</p>
+                    </div>
+                </div>
+                <span class="material-symbols-outlined text-gray-600">chevron_right</span>
+            </div>
+            <div onclick="NetShield.navigateTo('help_center_screen')" class="flex items-center justify-between p-4 hover:bg-white/5 clickable">
+                <div class="flex items-center gap-4">
+                    <span class="material-symbols-outlined text-[#c0c7d6]">help</span>
+                    <div>
+                        <p class="font-bold text-white">Help & FAQ</p>
+                        <p class="text-xs text-gray-400">Technical documentation</p>
+                    </div>
+                </div>
+                <span class="material-symbols-outlined text-gray-600">chevron_right</span>
+            </div>
+        </div>
+    </section>
+
+    <button onclick="NetShield.navigateTo('logout_confirmation_screen')" class="w-full mt-10 p-4 rounded-xl border border-red-500/30 text-red-500 font-bold uppercase tracking-widest active:bg-red-500/10 clickable">
+        Terminate Session
+    </button>
+</main>
+<script>
+    NetShield.injectTopBar('Settings');
+    NetShield.injectBottomNav('settings');
+
+    window.onload = function() {
+        if (window.Android && window.Android.getCurrentUser) {
+            const user = JSON.parse(window.Android.getCurrentUser());
+            document.getElementById('profile-name').innerText = user.name;
+            document.getElementById('profile-email').innerText = user.email;
+        }
+    }
+</script>
+</body></html>

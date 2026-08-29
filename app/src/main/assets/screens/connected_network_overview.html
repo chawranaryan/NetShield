@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html class="dark" lang="en">
+<head>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <title>WiShield - Network Overview</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="../app.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;600;700;900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+    <style>
+        body { background-color: #0B0E14; color: #e5e2e3; font-family: 'Inter', sans-serif; }
+        .font-display { font-family: 'Space Grotesk', sans-serif; }
+    </style>
+</head>
+<body class="bg-[#0B0E14] text-[#e5e2e3] min-h-screen">
+    <main class="pt-24 pb-32 px-5 max-w-lg mx-auto">
+        <div class="glass-card rounded-2xl p-6 relative overflow-hidden mb-6 border border-white/10 shadow-2xl">
+            <p class="text-[10px] text-gray-400 mb-1 uppercase tracking-widest font-bold font-mono">Current Active Connection</p>
+            <h2 id="ssid-title" class="text-2xl font-bold text-white mb-4 font-display">NetShield_Mesh_5G</h2>
+
+            <div class="space-y-1 mb-6">
+                <div class="flex justify-between items-center text-xs text-gray-400 font-mono">
+                    <span>Signal Strength</span>
+                    <span id="signal-pct" class="text-[#4edea3] font-bold">100%</span>
+                </div>
+                <div class="h-2 w-full bg-black/40 rounded-full overflow-hidden p-0.5 border border-white/5">
+                    <div id="signal-bar" class="h-full bg-[#4edea3] w-[100%] rounded-full shadow-[0_0_10px_#4edea3] transition-all duration-700"></div>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+                <div onclick="NetShield.navigateTo('ip_mac_address_viewer')" class="glass-card p-4 rounded-xl border border-white/5 clickable">
+                    <p class="text-[10px] text-gray-400 mb-1 uppercase font-bold font-mono">Local IP</p>
+                    <p class="font-mono text-white text-xs font-bold" id="local-ip">192.168.1.105</p>
+                </div>
+                <div onclick="NetShield.navigateTo('gateway_router_details_viewer')" class="glass-card p-4 rounded-xl border border-white/5 clickable">
+                    <p class="text-[10px] text-gray-400 mb-1 uppercase font-bold font-mono">Gateway</p>
+                    <p class="font-mono text-[#4edea3] text-xs font-bold" id="gateway-ip">192.168.1.1</p>
+                </div>
+            </div>
+        </div>
+
+        <section class="space-y-3">
+            <h3 class="text-xs font-bold text-gray-400 uppercase tracking-widest px-1 font-mono">Network Tools & Diagnostics</h3>
+            <div onclick="NetShield.navigateTo('available_networks_list')" class="glass-card p-4 rounded-2xl flex items-center justify-between clickable border border-white/10">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-[#4edea3]/10 border border-[#4edea3]/20 flex items-center justify-center text-[#4edea3]">
+                        <span class="material-symbols-outlined">wifi_find</span>
+                    </div>
+                    <div>
+                        <p class="text-sm font-bold text-white font-display">Available Networks</p>
+                        <p class="text-xs text-gray-400">Scan nearby Wi-Fi access points</p>
+                    </div>
+                </div>
+                <span class="material-symbols-outlined text-gray-500">chevron_right</span>
+            </div>
+
+            <div onclick="NetShield.navigateTo('real_time_monitoring_screen')" class="glass-card p-4 rounded-2xl flex items-center justify-between clickable border border-white/10">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-[#4edea3]/10 border border-[#4edea3]/20 flex items-center justify-center text-[#4edea3]">
+                        <span class="material-symbols-outlined">monitoring</span>
+                    </div>
+                    <div>
+                        <p class="text-sm font-bold text-white font-display">Traffic Monitor</p>
+                        <p class="text-xs text-gray-400">Inspect real-time network throughput</p>
+                    </div>
+                </div>
+                <span class="material-symbols-outlined text-gray-500">chevron_right</span>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        NetShield.injectTopBar('Network Overview');
+        NetShield.injectBottomNav('home');
+
+        function updateDisplay() {
+            if (window.Android && window.Android.getGatewayInfo) {
+                const info = JSON.parse(window.Android.getGatewayInfo());
+                document.getElementById('ssid-title').innerText = info.ssid || "Wi-Fi Network";
+                document.getElementById('local-ip').innerText = info.localIp || "192.168.1.105";
+                document.getElementById('gateway-ip').innerText = info.gatewayIp || "192.168.1.1";
+
+                const pct = Math.round((info.signalLevel / 4) * 100);
+                document.getElementById('signal-bar').style.width = pct + '%';
+                document.getElementById('signal-pct').innerText = pct + '%';
+            } else {
+                const info = NetShield.getGatewayInfo();
+                document.getElementById('ssid-title').innerText = info.ssid || "NetShield_Home_Mesh";
+                document.getElementById('local-ip').innerText = info.localIp || "192.168.1.105";
+                document.getElementById('gateway-ip').innerText = info.gatewayIp || "192.168.1.1";
+            }
+        }
+
+        window.onload = updateDisplay;
+    </script>
+</body>
+</html>

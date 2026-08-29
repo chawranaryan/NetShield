@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html class="dark" lang="en">
+<head>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <title>WiShield - Help Center & Documentation</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="../app.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;600;700;900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+    <style>
+        body { background-color: #0B0E14; color: #e5e2e3; font-family: 'Inter', sans-serif; }
+        .font-display { font-family: 'Space Grotesk', sans-serif; }
+    </style>
+</head>
+<body class="bg-[#0B0E14] text-[#e5e2e3] min-h-screen">
+    <main class="pt-24 pb-32 px-5 max-w-2xl mx-auto space-y-6">
+        <section class="space-y-1">
+            <h2 class="text-2xl font-black text-white font-display">Technical Support</h2>
+            <p class="text-xs text-gray-400">Search technical documentation & view FAQs.</p>
+        </section>
+
+        <div onclick="NetShield.navigateTo('global_search')" class="glass-card p-4 rounded-2xl flex items-center gap-3 clickable border border-white/10">
+            <span class="material-symbols-outlined text-gray-400">search</span>
+            <span class="text-xs text-gray-400 font-mono">Search technical documentation & FAQs...</span>
+        </div>
+
+        <section class="grid grid-cols-1 gap-3">
+            <div onclick="NetShield.navigateTo('faq_screen')" class="glass-card p-5 rounded-2xl space-y-3 clickable border border-white/10">
+                <div class="w-10 h-10 rounded-xl bg-[#4edea3]/10 border border-[#4edea3]/20 flex items-center justify-center text-[#4edea3]">
+                    <span class="material-symbols-outlined">quiz</span>
+                </div>
+                <div>
+                    <h3 class="text-sm font-bold text-white font-display">View Protocols & FAQ</h3>
+                    <p class="text-xs text-gray-400 mt-1">Common definitions & attack vectors explained.</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="glass-card rounded-2xl p-5 flex flex-col items-center text-center space-y-3 border border-white/10">
+            <div class="w-10 h-10 bg-[#4edea3]/10 rounded-xl flex items-center justify-center border border-[#4edea3]/20 text-[#4edea3]">
+                <span class="material-symbols-outlined">security</span>
+            </div>
+            <div class="space-y-1">
+                <h3 class="text-sm font-bold text-white font-display">Zero-Knowledge Standards</h3>
+                <p class="text-xs text-gray-400 max-w-sm">Activity logs and encryption keys remain strictly localized to your hardware.</p>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        NetShield.injectTopBar('Help Center');
+        NetShield.injectBottomNav('settings');
+    </script>
+</body>
+</html>

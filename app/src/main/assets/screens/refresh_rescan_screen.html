@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html class="dark" lang="en">
+<head>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <title>WiShield - Refreshing Telemetry</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="../app.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;600;700;900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+    <style>
+        body { background-color: #0B0E14; color: #e5e2e3; font-family: 'Inter', sans-serif; }
+        .font-display { font-family: 'Space Grotesk', sans-serif; }
+        .rotate-slow { animation: rotate 8s linear infinite; }
+        @keyframes rotate { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+    </style>
+</head>
+<body class="bg-[#0B0E14] text-[#e5e2e3] min-h-screen">
+    <main class="pt-24 pb-32 px-5 max-w-sm mx-auto flex flex-col items-center justify-center text-center space-y-6">
+        <div class="relative w-44 h-44 flex items-center justify-center">
+            <div class="absolute inset-0 rounded-full border-2 border-dashed border-[#4edea3]/30 rotate-slow"></div>
+            <div class="relative z-10 w-20 h-20 rounded-full glass-card flex items-center justify-center border border-white/10 text-[#4edea3] shadow-[0_0_25px_rgba(78,222,163,0.2)]">
+                <span class="material-symbols-outlined text-4xl animate-pulse">radar</span>
+            </div>
+        </div>
+
+        <div class="space-y-1">
+            <h2 class="text-2xl font-black text-white font-display">Refreshing Environment</h2>
+            <p class="text-xs text-gray-400 font-mono">Updating network telemetry state...</p>
+        </div>
+    </main>
+
+    <script>
+        NetShield.injectTopBar('Refreshing');
+        NetShield.injectBottomNav('scan');
+
+        setTimeout(() => {
+            NetShield.goBack();
+        }, 1800);
+    </script>
+</body>
+</html>

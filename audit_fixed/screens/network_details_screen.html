@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html class="dark" lang="en">
+<head>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <script src="../app.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700;900&amp;family=Inter:wght@300;400;500;600&amp;display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+    <style>
+        body { background-color: #0B0E14; color: #e5e2e3; font-family: 'Inter', sans-serif; }
+        .font-display { font-family: 'Space Grotesk', sans-serif; }
+    </style>
+</head>
+<body class="bg-[#0B0E14] text-[#e5e2e3] min-h-screen">
+<main class="pt-24 pb-32 px-5 max-w-2xl mx-auto space-y-6">
+    <section class="relative overflow-hidden rounded-2xl glass-card p-8 flex flex-col items-center justify-center text-center">
+        <div class="w-16 h-16 bg-[#4edea3]/10 rounded-full flex items-center justify-center mb-4 border border-[#4edea3]/20">
+            <span class="material-symbols-outlined text-[#4edea3] text-3xl">wifi</span>
+        </div>
+        <h2 class="text-3xl font-bold text-white mb-2 font-display">Quantum_Mesh_5G</h2>
+        <p class="text-sm text-gray-400 mb-6">Connected • WPA3 Security</p>
+
+        <div class="grid grid-cols-2 gap-3 w-full">
+            <div class="bg-white/5 p-3 rounded-xl border border-white/10 text-left">
+                <p class="text-[10px] text-gray-500 uppercase font-bold mb-1">IP Address</p>
+                <p class="font-mono text-xs text-white">192.168.1.104</p>
+            </div>
+            <div class="bg-white/5 p-3 rounded-xl border border-white/10 text-left">
+                <p class="text-[10px] text-gray-500 uppercase font-bold mb-1">MAC Address</p>
+                <p class="font-mono text-xs text-white">3A:4F:92:BC:11:02</p>
+            </div>
+        </div>
+    </section>
+
+    <section class="space-y-4">
+        <div class="glass-card p-4 rounded-xl flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <span class="material-symbols-outlined text-gray-400">signal_cellular_alt</span>
+                <p class="text-sm">Signal Strength</p>
+            </div>
+            <p class="text-sm font-bold text-[#4edea3]">-42 dBm</p>
+        </div>
+        <div class="glass-card p-4 rounded-xl flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <span class="material-symbols-outlined text-gray-400">speed</span>
+                <p class="text-sm">Link Speed</p>
+            </div>
+            <p class="text-sm font-bold text-white">866 Mbps</p>
+        </div>
+    </section>
+
+    <button onclick="NetShield.navigateTo('deep_analysis_screen')" class="w-full py-4 bg-[#4edea3] text-[#003824] rounded-xl font-bold uppercase tracking-widest active:scale-95 transition-all shadow-[0_0_20px_rgba(78,222,163,0.3)] clickable">
+        Analyze Network Security
+    </button>
+</main>
+<script>
+    NetShield.injectTopBar('Network Details');
+    NetShield.injectBottomNav('scan');
+</script>
+</body></html>

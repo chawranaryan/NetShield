@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html class="dark" lang="en">
+<head>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <title>WiShield - Forensic Log View</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="../app.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;600;700;900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+    <style>
+        body { background-color: #0B0E14; color: #e5e2e3; font-family: 'Inter', sans-serif; }
+        .font-display { font-family: 'Space Grotesk', sans-serif; }
+    </style>
+</head>
+<body class="bg-[#0B0E14] text-[#e5e2e3] min-h-screen">
+    <main class="pt-24 pb-32 px-5 max-w-2xl mx-auto space-y-6">
+        <div id="log-details" class="glass-card rounded-2xl p-6 space-y-5 border border-white/10 shadow-2xl">
+            <div class="flex justify-between items-start">
+                <div>
+                    <span id="log-severity" class="bg-emerald-500/20 text-[#4edea3] px-3 py-1 rounded-full text-[10px] font-bold border border-[#4edea3]/30 uppercase font-mono">INFO</span>
+                    <h2 id="log-event" class="text-2xl font-black text-white mt-2 font-display">ARP Table Inspection</h2>
+                </div>
+                <span id="log-time" class="text-[10px] text-gray-400 font-mono">Just now</span>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3 border-t border-white/5 pt-4">
+                <div class="glass-card p-3.5 rounded-xl border border-white/5">
+                    <p class="text-[10px] text-gray-400 uppercase font-bold font-mono">Source Node</p>
+                    <p id="log-src" class="font-mono text-[#4edea3] text-xs font-bold mt-0.5">192.168.1.1</p>
+                </div>
+                <div class="glass-card p-3.5 rounded-xl border border-white/5">
+                    <p class="text-[10px] text-gray-400 uppercase font-bold font-mono">Destination</p>
+                    <p id="log-dst" class="font-mono text-white text-xs font-bold mt-0.5">192.168.1.105</p>
+                </div>
+            </div>
+
+            <div class="bg-black/40 p-4 rounded-xl border border-white/5 font-mono text-xs space-y-1">
+                <p class="text-[10px] text-gray-400 uppercase font-bold mb-1">Log Metadata Payload</p>
+                <pre id="log-meta" class="text-gray-300 text-[11px] whitespace-pre-wrap">--</pre>
+            </div>
+
+            <button onclick="NetShield.showToast('Node isolated'); NetShield.goBack();" class="w-full py-3.5 bg-red-600 hover:bg-red-500 text-white font-bold rounded-xl active:scale-95 transition-all text-xs font-display uppercase tracking-widest shadow-[0_0_20px_rgba(239,68,68,0.3)]">
+                Quarantine Source Node
+            </button>
+        </div>
+    </main>
+
+    <script>
+        NetShield.injectTopBar('Forensic View');
+        NetShield.injectBottomNav('history');
+
+        window.onload = function() {
+            const logData = (window.Android && window.Android.getActivityLogs)
+                ? (JSON.parse(window.Android.getActivityLogs())[0] || {})
+                : NetShield.getDetailedLog('log-1');
+
+            const ts = logData.timestamp ? new Date(logData.timestamp).toLocaleString() : new Date().toLocaleString();
+            document.getElementById('log-severity').innerText = logData.severity || 'INFO';
+            document.getElementById('log-event').innerText    = logData.event    || 'ARP Table Inspection';
+            document.getElementById('log-time').innerText     = ts;
+            document.getElementById('log-src').innerText      = logData.id       || '192.168.1.1';
+            document.getElementById('log-dst').innerText      = '192.168.1.105';
+            document.getElementById('log-meta').innerText     = JSON.stringify({
+                id:       logData.id || 'log-1',
+                event:    logData.event || 'ARP Table Inspection',
+                desc:     logData.desc || 'Gateway IP-MAC pairing verified',
+                severity: logData.severity || 'INFO',
+                time:     ts
+            }, null, 2);
+        };
+    </script>
+</body>
+</html>

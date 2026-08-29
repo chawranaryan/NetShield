@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html class="dark" lang="en">
+<head>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <script src="../app.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700;900&amp;family=Inter:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+    <style>
+        .glass-card { background: rgba(20, 27, 38, 0.7); backdrop-filter: blur(20px); border: 1px solid rgba(255, 255, 255, 0.08); transition: all 0.3s ease; }
+        body { background-color: #0B0E14; color: #e5e2e3; font-family: 'Inter', sans-serif; }
+        .font-display { font-family: 'Space Grotesk', sans-serif; }
+        .scan-line { background: linear-gradient(to bottom, transparent 50%, rgba(78, 222, 163, 0.05) 50%); background-size: 100% 4px; }
+    </style>
+</head>
+<body class="bg-background text-on-background font-body-lg min-h-screen">
+<header class="fixed top-0 w-full z-50 flex justify-between items-center px-5 h-16 bg-[#0B0E14]/80 backdrop-blur-xl border-b border-white/10">
+    <div class="flex items-center gap-3">
+        <button onclick="NetShield.goBack()" class="p-1 hover:bg-white/5 rounded-full transition-colors">
+            <span class="material-symbols-outlined text-gray-400">arrow_back</span>
+        </button>
+        <span class="text-xl font-black text-white tracking-widest uppercase font-display">Monitoring</span>
+    </div>
+</header>
+<main class="pt-24 pb-32 px-5 max-w-7xl mx-auto scan-line min-h-screen">
+    <div class="mb-8 bg-[#4edea3]/10 border border-[#4edea3]/20 rounded-xl px-4 py-2 flex items-center justify-between">
+        <div class="flex items-center gap-3">
+            <span class="relative flex h-3 w-3">
+                <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#4edea3] opacity-75"></span>
+                <span class="relative inline-flex rounded-full h-3 w-3 bg-[#4edea3]"></span>
+            </span>
+            <span class="font-mono text-[#4edea3] uppercase text-xs tracking-widest font-bold">Heuristic Engine v4.2 Active</span>
+        </div>
+        <button onclick="NetShield.navigateTo('real_time_monitoring_graph_screen')" class="text-[10px] font-bold text-[#4edea3] underline uppercase">View Graph</button>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-12 gap-6">
+        <div class="md:col-span-12 glass-card rounded-xl p-6">
+            <h3 class="text-xs font-bold text-gray-500 uppercase tracking-widest mb-4">Live Handshake Journal</h3>
+            <div id="handshake-logs" class="font-mono text-xs space-y-2 max-h-96 overflow-y-auto">
+                <p class="text-gray-600"># Initializing stream...</p>
+            </div>
+        </div>
+    </div>
+</main>
+
+<script>
+    const logContainer = document.getElementById('handshake-logs');
+    function addLog() {
+        const timestamp = new Date().toLocaleTimeString('en-GB', { hour12: false }) + '.' + Math.floor(Math.random() * 999);
+        const ips = ["192.168.1.104", "10.0.0.1", "172.16.0.42", "8.8.8.8"];
+        const status = ["ESTABLISHED", "SYN_SENT", "HANDSHAKE", "ENCRYPTED"];
+        const color = ["text-[#4edea3]", "text-blue-400", "text-gray-400", "text-[#4edea3]"];
+
+        const idx = Math.floor(Math.random() * ips.length);
+        const log = document.createElement('div');
+        log.className = 'flex gap-4 border-l-2 border-white/10 pl-3 py-1';
+        log.innerHTML = `
+            <span class="text-gray-500 shrink-0">${timestamp}</span>
+            <span class="${color[idx]} shrink-0">[${status[idx]}]</span>
+            <span class="text-white truncate">TCP ${ips[idx]} -> ${ips[(idx+1)%ips.length]}:443</span>
+        `;
+
+        if (logContainer.children.length > 15) logContainer.removeChild(logContainer.firstChild);
+        logContainer.appendChild(log);
+        logContainer.scrollTop = logContainer.scrollHeight;
+    }
+    setInterval(addLog, 1200);
+</script>
+</body></html>

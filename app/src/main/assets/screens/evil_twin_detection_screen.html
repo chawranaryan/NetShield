@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html class="dark" lang="en">
+<head>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <title>WiShield - Evil Twin Detection</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="../app.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;600;700;900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+    <style>
+        body { background-color: #0B0E14; color: #e5e2e3; font-family: 'Inter', sans-serif; }
+        .font-display { font-family: 'Space Grotesk', sans-serif; }
+        @keyframes pulse-red { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.7; transform: scale(1.05); } }
+        .threat-glow { animation: pulse-red 2s infinite; }
+    </style>
+</head>
+<body class="bg-[#0B0E14] text-[#e5e2e3] min-h-screen">
+    <main class="pt-24 pb-32 px-5 max-w-lg mx-auto space-y-6">
+        <section class="text-center py-4">
+            <div class="inline-flex items-center justify-center w-20 h-20 rounded-full bg-red-500/20 border-2 border-red-500 mb-4 threat-glow shadow-[0_0_35px_rgba(239,68,68,0.3)]">
+                <span class="material-symbols-outlined text-red-500 text-4xl" style="font-variation-settings: 'FILL' 1;">warning</span>
+            </div>
+            <h1 class="text-3xl font-black text-white mb-1 font-display">Evil Twin Detected</h1>
+            <p class="text-xs text-gray-400 font-mono uppercase tracking-widest">Duplicate Access Point Conflict</p>
+        </section>
+
+        <section class="glass-card rounded-2xl p-5 border border-red-500/30 bg-red-500/5 relative overflow-hidden shadow-2xl space-y-3">
+            <span class="absolute top-3 right-3 bg-red-600 text-white text-[9px] px-2.5 py-1 rounded-full font-bold uppercase font-mono">Rogue AP</span>
+            <div>
+                <p class="text-[10px] text-gray-400 uppercase font-mono">Target SSID</p>
+                <h3 id="ssid-val" class="font-bold text-white text-base font-display">NetShield_Mesh_5G</h3>
+            </div>
+            <div>
+                <p class="text-[10px] text-gray-400 uppercase font-mono">Rogue BSSID</p>
+                <p id="bssid-val" class="text-xs text-red-400 font-mono font-bold">DE:AD:BE:EF:10:01</p>
+            </div>
+            <p class="text-xs text-gray-300 pt-2 border-t border-white/5">
+                A rogue access point broadcasting identical SSID with mismatched security signatures was detected nearby.
+            </p>
+        </section>
+
+        <div class="grid grid-cols-2 gap-3">
+            <button onclick="NetShield.showToast('Rogue SSID blocked'); NetShield.navigateTo('home_safe_status');" class="py-3.5 bg-red-600 hover:bg-red-500 text-white font-bold rounded-xl active:scale-95 transition-all text-xs font-display uppercase tracking-wider shadow-[0_0_20px_rgba(239,68,68,0.3)]">
+                Block Rogue Signal
+            </button>
+            <button onclick="NetShield.goBack()" class="py-3.5 glass-card text-gray-300 font-bold rounded-xl active:scale-95 transition-all text-xs font-display uppercase tracking-wider border-white/10">
+                Dismiss Warning
+            </button>
+        </div>
+    </main>
+
+    <script>
+        NetShield.injectTopBar('Evil Twin Guard');
+        NetShield.injectBottomNav('tools');
+
+        window.onload = function() {
+            if (window.Android && window.Android.getMitmStatus) {
+                const status = JSON.parse(window.Android.getMitmStatus());
+                if (status.ssid) document.getElementById('ssid-val').innerText = status.ssid;
+            }
+        };
+    </script>
+</body>
+</html>

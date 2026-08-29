@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html class="dark" lang="en">
+<head>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <script src="../app.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&amp;family=Inter:wght@300;400;500;600&amp;display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+    <style>
+        .glass-panel { background: rgba(20, 27, 38, 0.7); backdrop-filter: blur(24px); border: 1px solid rgba(255, 255, 255, 0.08); }
+        .glow-red { box-shadow: 0 0 20px rgba(255, 180, 171, 0.1); }
+        .pulsate { animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite; }
+        @keyframes pulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: .7; transform: scale(1.05); } }
+        body { background-color: #0B0E14; color: #e5e2e3; font-family: 'Inter', sans-serif; }
+        .font-display { font-family: 'Space Grotesk', sans-serif; }
+    </style>
+</head>
+<body class="bg-[#0B0E14] text-[#e5e2e3] font-body-lg min-h-screen overflow-hidden">
+<header class="fixed top-0 w-full z-50 flex justify-between items-center px-5 h-16 bg-[#0B0E14]/80 backdrop-blur-xl border-b border-white/10">
+    <div class="flex items-center gap-3">
+        <button onclick="NetShield.goBack()" class="p-1 hover:bg-white/5 rounded-full transition-colors">
+            <span class="material-symbols-outlined text-gray-400">arrow_back</span>
+        </button>
+        <span class="text-xl font-black text-white tracking-widest uppercase font-display">NetShield</span>
+    </div>
+</header>
+<main class="pt-20 pb-32 px-5 flex items-center justify-center min-h-screen">
+    <div class="glass-panel w-full max-w-sm rounded-xl overflow-hidden glow-red border-red-500/20 flex flex-col">
+        <div class="p-8 flex flex-col items-center text-center space-y-6">
+            <div class="relative">
+                <div class="w-20 h-20 rounded-full bg-red-500/20 flex items-center justify-center border border-red-500/50 relative z-10 pulsate">
+                    <span class="material-symbols-outlined text-red-500 text-5xl" style="font-variation-settings: 'FILL' 1;">security_update_warning</span>
+                </div>
+            </div>
+            <div class="space-y-2">
+                <h1 class="text-2xl font-bold text-red-500 font-display">Critical Threat</h1>
+                <p class="text-lg text-white">Unauthorized Access Detected</p>
+            </div>
+            <div class="w-full py-3 px-4 bg-red-500/5 border border-red-500/10 rounded-lg">
+                <span class="font-mono text-sm text-red-400">IP: 192.168.1.104 [External]</span>
+            </div>
+        </div>
+        <div class="p-4 bg-white/5 border-t border-white/5 flex flex-col gap-2">
+            <button onclick="NetShield.navigateTo('alert_details_screen')" class="w-full py-3 rounded-lg bg-red-600 text-white font-bold active:scale-95 transition-all">View Details</button>
+            <button onclick="NetShield.goBack()" class="w-full py-3 rounded-lg border border-white/10 text-gray-400 font-bold active:bg-white/5">Dismiss Alert</button>
+        </div>
+    </div>
+</main>
+</body></html>

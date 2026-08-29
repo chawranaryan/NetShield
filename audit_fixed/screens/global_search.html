@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html class="dark" lang="en">
+<head>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <title>NetShield - Global Search</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <script src="../app.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Space+Grotesk:wght@300;400;500;600;700;900&amp;display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+    <style>
+        .glass-card { background: rgba(20, 27, 38, 0.7); backdrop-filter: blur(20px); border: 1px solid rgba(255, 255, 255, 0.08); transition: all 0.3s ease; }
+        .glass-card:active { transform: scale(0.98); }
+        body { background-color: #131314; color: #e5e2e3; font-family: 'Inter', sans-serif; }
+        .font-display { font-family: 'Space Grotesk', sans-serif; }
+    </style>
+</head>
+<body class="bg-[#131314] text-[#e5e2e3] font-body-sm min-h-screen">
+<header class="fixed top-0 w-full z-50 flex justify-between items-center px-5 h-16 bg-[#0B0E14]/80 backdrop-blur-xl border-b border-white/10">
+    <div class="flex items-center gap-3">
+        <button onclick="NetShield.goBack()" class="p-1 hover:bg-white/5 rounded-full transition-colors">
+            <span class="material-symbols-outlined text-gray-400">arrow_back</span>
+        </button>
+        <span class="text-xl font-black text-white tracking-widest uppercase font-display">Search</span>
+    </div>
+</header>
+<main class="pt-24 pb-32 px-5 max-w-2xl mx-auto space-y-8">
+    <div class="relative group">
+        <input id="searchInput" oninput="handleSearch()" class="w-full h-14 bg-[#1b1b1c] border border-gray-700 rounded-xl pl-12 pr-4 text-white focus:ring-2 focus:ring-[#4edea3] outline-none font-display" placeholder="Search nodes, logs, or tools..." type="text"/>
+        <span class="material-symbols-outlined absolute left-4 top-4 text-gray-400">search</span>
+    </div>
+
+    <div id="resultsContainer" class="space-y-4">
+        <section class="space-y-4">
+            <h2 class="text-xs font-bold text-gray-500 uppercase tracking-widest">Suggested Categories</h2>
+            <div class="flex flex-wrap gap-2">
+                <button onclick="setQuery('node')" class="px-4 py-1 bg-[#141b26] border border-white/10 rounded-full text-xs text-white">Nodes</button>
+                <button onclick="setQuery('threat')" class="px-4 py-1 bg-[#141b26] border border-white/10 rounded-full text-xs text-white">Threats</button>
+                <button onclick="setQuery('scan')" class="px-4 py-1 bg-[#141b26] border border-white/10 rounded-full text-xs text-white">Scanning</button>
+            </div>
+        </section>
+    </div>
+</main>
+
+<script>
+    const screens = [
+        { name: 'Network Scanner', keywords: ['scan', 'node', 'device', 'network'], path: 'network_scanner_tool' },
+        { name: 'Port Scanner', keywords: ['port', 'scan', 'service', 'socket'], path: 'port_scanner_tool' },
+        { name: 'Speed Test', keywords: ['speed', 'latency', 'ping', 'mbps'], path: 'network_speed_latency_test' },
+        { name: 'Security Logs', keywords: ['log', 'activity', 'history', 'event'], path: 'activity_logs_list' },
+        { name: 'Settings', keywords: ['settings', 'config', 'profile'], path: 'main_settings_screen' },
+        { name: 'Help Center', keywords: ['help', 'faq', 'support', 'docs'], path: 'help_center_screen' }
+    ];
+
+    function setQuery(q) {
+        document.getElementById('searchInput').value = q;
+        handleSearch();
+    }
+
+    function handleSearch() {
+        const query = document.getElementById('searchInput').value.toLowerCase();
+        const container = document.getElementById('resultsContainer');
+
+        if (!query) {
+            container.innerHTML = `
+                <section class="space-y-4">
+                    <h2 class="text-xs font-bold text-gray-500 uppercase tracking-widest">Suggested Categories</h2>
+                    <div class="flex flex-wrap gap-2">
+                        <button onclick="setQuery('node')" class="px-4 py-1 bg-[#141b26] border border-white/10 rounded-full text-xs text-white">Nodes</button>
+                        <button onclick="setQuery('threat')" class="px-4 py-1 bg-[#141b26] border border-white/10 rounded-full text-xs text-white">Threats</button>
+                        <button onclick="setQuery('scan')" class="px-4 py-1 bg-[#141b26] border border-white/10 rounded-full text-xs text-white">Scanning</button>
+                    </div>
+                </section>
+            `;
+            return;
+        }
+
+        const filtered = screens.filter(s =>
+            s.name.toLowerCase().includes(query) ||
+            s.keywords.some(k => k.includes(query))
+        );
+
+        container.innerHTML = '<h2 class="text-xs font-bold text-gray-500 uppercase tracking-widest">Results</h2>';
+
+        if (filtered.length === 0) {
+            container.innerHTML += '<p class="text-center py-10 text-gray-600">No protocol matches found.</p>';
+        } else {
+            filtered.forEach(s => {
+                const item = document.createElement('div');
+                item.className = 'glass-card p-4 rounded-xl flex justify-between items-center cursor-pointer';
+                item.onclick = () => NetShield.navigateTo(s.path);
+                item.innerHTML = `
+                    <span class="font-bold text-white">${s.name}</span>
+                    <span class="material-symbols-outlined text-[#4edea3] text-sm">open_in_new</span>
+                `;
+                container.appendChild(item);
+            });
+        }
+    }
+</script>
+</body></html>

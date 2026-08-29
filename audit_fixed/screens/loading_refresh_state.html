@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&amp;family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<style>
+        .glass-panel { background: rgba(20, 27, 38, 0.7); backdrop-filter: blur(24px); border: 1px solid rgba(255, 255, 255, 0.08); }
+        .rotate-slow { animation: rotate-loader 10s linear infinite; }
+        @keyframes rotate-loader { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+        body { background-color: #0B0E14; color: #e5e2e3; }
+    </style>
+</head>
+<body class="bg-background text-on-background min-h-screen flex flex-col items-center justify-center p-5">
+    <div class="relative w-64 h-64 flex items-center justify-center">
+        <div class="absolute inset-0 border-2 border-dashed border-[#4edea3]/20 rounded-full rotate-slow"></div>
+        <div class="relative z-10 w-24 h-24 rounded-full bg-[#141b26] border border-white/10 flex items-center justify-center">
+            <span class="material-symbols-outlined text-[#4edea3] text-5xl">radar</span>
+        </div>
+    </div>
+    <div class="mt-8 text-center">
+        <h1 class="text-2xl font-bold text-white mb-2">Analyzing security perimeter...</h1>
+        <p class="text-xs text-gray-400 tracking-widest uppercase">Scanning Node Cluster 07-X</p>
+    </div>
+</body></html>

@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html class="dark" lang="en">
+<head>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <title>WiShield - DNS Resolver Engine</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="../app.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;600;700;900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+    <style>
+        body { background-color: #0B0E14; color: #e5e2e3; font-family: 'Inter', sans-serif; }
+        .font-display { font-family: 'Space Grotesk', sans-serif; }
+    </style>
+</head>
+<body class="bg-[#0B0E14] text-[#e5e2e3] min-h-screen">
+    <main class="pt-24 pb-32 px-5 max-w-2xl mx-auto space-y-6">
+        <section class="glass-card rounded-2xl p-5 border border-white/10 shadow-xl space-y-4">
+            <div class="space-y-1">
+                <h2 class="text-xl font-black text-white font-display">DNS Record Resolver</h2>
+                <p class="text-xs text-gray-400">Query nameservers for A/AAAA address records and verify DNS spoofing.</p>
+            </div>
+            <form onsubmit="handleDnsSubmit(event)" class="flex gap-2">
+                <div class="tech-border rounded-xl flex items-center px-4 py-2 flex-1">
+                    <span class="material-symbols-outlined text-gray-400 text-lg mr-2">language</span>
+                    <input id="domain-input" class="bg-transparent border-none focus:ring-0 w-full font-mono text-white text-sm outline-none placeholder-gray-600" placeholder="google.com" type="text" value="google.com" required/>
+                </div>
+                <button id="lookup-btn" type="submit" class="bg-[#4edea3] text-[#003824] px-6 py-3 rounded-xl font-bold active:scale-95 transition-all text-xs font-display uppercase tracking-wider shrink-0 shadow-[0_0_20px_rgba(78,222,163,0.25)]">
+                    Query
+                </button>
+            </form>
+        </section>
+
+        <div id="results" class="space-y-3">
+            <div class="p-8 text-center glass-card rounded-2xl border border-white/10 text-gray-400 font-mono text-xs">
+                Enter domain name above to query DNS resolution records.
+            </div>
+        </div>
+    </main>
+
+    <script>
+        NetShield.injectTopBar('DNS Engine');
+        NetShield.injectBottomNav('tools');
+
+        function handleDnsSubmit(e) {
+            if (e) e.preventDefault();
+            runDNSLookup();
+        }
+
+        function runDNSLookup() {
+            const rawDomain = document.getElementById('domain-input').value.trim();
+            const domain = rawDomain.replace(/^https?:\/\//i, '').replace(/\/.*$/, '').trim();
+            const results = document.getElementById('results');
+            const btn     = document.getElementById('lookup-btn');
+
+            if (!domain) {
+                NetShield.showToast("Please enter a valid domain name.");
+                return;
+            }
+
+            btn.disabled = true;
+            btn.classList.add('opacity-50');
+            NetShield.showToast("Querying DNS records for " + domain);
+            results.innerHTML = `
+                <div class="p-8 text-center glass-card rounded-2xl border border-white/10">
+                    <span class="material-symbols-outlined animate-spin text-3xl mb-2 text-[#4edea3]">sync</span>
+                    <p class="text-xs font-mono text-[#4edea3] tracking-widest uppercase">RESOLVING_NAMESERVER_RECORDS...</p>
+                </div>`;
+
+            if (window.Android && window.Android.runDnsLookup) {
+                window.Android.runDnsLookup(domain);
+            } else {
+                setTimeout(() => {
+                    btn.disabled = false;
+                    btn.classList.remove('opacity-50');
+                    renderDnsResults([
+                        { type: "A", value: "142.250.190.46" },
+                        { type: "AAAA", value: "2607:f8b0:4004:837::200e" }
+                    ]);
+                }, 600);
+            }
+        }
+
+        function renderDnsResults(data) {
+            const results = document.getElementById('results');
+            results.innerHTML = '';
+
+            if (!data || data.length === 0) {
+                results.innerHTML = `
+                    <div class="p-8 text-center glass-card rounded-2xl border border-white/10">
+                        <span class="material-symbols-outlined text-gray-500 text-3xl mb-2">dns</span>
+                        <p class="text-xs font-mono text-gray-400">NO_RECORDS_FOUND</p>
+                    </div>`;
+                return;
+            }
+            data.forEach(res => {
+                const div = document.createElement('div');
+                div.className = 'glass-card rounded-2xl p-4 border-l-4 border-[#4edea3] border-t border-r border-b border-white/5 clickable';
+                div.innerHTML = `
+                    <p class="text-[10px] font-bold text-[#4edea3] uppercase tracking-widest mb-1 font-mono">${res.type} Record</p>
+                    <p class="font-mono text-white text-sm break-all font-semibold">${res.value}</p>
+                `;
+                results.appendChild(div);
+            });
+        }
+
+        window.onDnsResults = function(json) {
+            const btn = document.getElementById('lookup-btn');
+            btn.disabled = false;
+            btn.classList.remove('opacity-50');
+            let data;
+            try { data = JSON.parse(json); } catch(_) { data = []; }
+            renderDnsResults(data);
+        };
+    </script>
+</body>
+</html>

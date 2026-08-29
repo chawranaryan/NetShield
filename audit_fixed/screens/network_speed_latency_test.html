@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html class="dark" lang="en">
+<head>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <script src="../app.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&amp;family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+    <style>
+        body { background-color: #0B0E14; color: #e5e2e3; font-family: 'Inter', sans-serif; }
+        .font-display { font-family: 'Space Grotesk', sans-serif; }
+        .scanning-glow { box-shadow: 0 0 30px rgba(78, 222, 163, 0.2); }
+    </style>
+</head>
+<body class="bg-[#0B0E14] text-[#e5e2e3] min-h-screen">
+<main class="pt-24 pb-32 px-5 max-w-lg mx-auto">
+    <section class="flex flex-col items-center mb-12">
+        <div class="relative w-64 h-64 flex items-center justify-center">
+            <div class="absolute inset-0 rounded-full border-[8px] border-white/5"></div>
+            <div id="speed-ring" class="absolute inset-0 rounded-full border-[8px] border-[#4edea3]/20 transition-all duration-300"></div>
+            <div class="z-10 text-center">
+                <span class="text-[10px] text-gray-500 block mb-1 uppercase font-bold tracking-widest">Download</span>
+                <h1 id="download-speed" class="text-6xl font-black text-white leading-none font-display tracking-tighter">0.0</h1>
+                <span class="font-mono text-[#4edea3] text-xs tracking-widest font-bold uppercase">MBPS</span>
+            </div>
+        </div>
+        <button id="test-btn" onclick="runSpeedTest()" class="mt-10 w-full py-4 bg-[#4edea3] text-[#003824] font-bold rounded-xl uppercase tracking-widest active:scale-95 transition-all clickable">
+            Start Throughput Test
+        </button>
+    </section>
+    <div class="grid grid-cols-2 gap-4">
+        <div class="glass-card p-4 rounded-xl border border-white/5">
+            <span class="text-[10px] text-gray-500 uppercase font-bold tracking-widest">Ping</span>
+            <div id="ping-val" class="text-2xl font-bold text-white font-display">-- ms</div>
+        </div>
+        <div class="glass-card p-4 rounded-xl border border-white/5">
+            <span class="text-[10px] text-gray-500 uppercase font-bold tracking-widest">Upload</span>
+            <div id="upload-speed" class="text-2xl font-bold text-white font-display">-- mbps</div>
+        </div>
+    </div>
+</main>
+
+<script>
+    NetShield.injectTopBar('Speed Test');
+    NetShield.injectBottomNav('tools');
+
+    function runSpeedTest() {
+        const btn = document.getElementById('test-btn');
+        const ring = document.getElementById('speed-ring');
+        btn.disabled = true;
+        btn.innerText = "MEASURING...";
+        btn.classList.add('opacity-50');
+        ring.classList.add('scanning-glow', 'border-[#4edea3]');
+
+        let startTime = Date.now();
+        let interval = setInterval(() => {
+            if (!window.Android) return;
+            const data = JSON.parse(window.Android.getSpeedTestData());
+            // Update the UI with random variations for a "live" effect
+            const dl = parseFloat(data.download) || 0;
+            document.getElementById('download-speed').innerText = (dl * (0.9 + Math.random() * 0.2)).toFixed(1);
+            document.getElementById('ping-val').innerText = data.ping + " ms";
+            document.getElementById('upload-speed').innerText = (parseFloat(data.upload) || 0).toFixed(1) + " mbps";
+        }, 150);
+
+        setTimeout(() => {
+            clearInterval(interval);
+            if (!window.Android) return;
+            const finalData = JSON.parse(window.Android.getSpeedTestData());
+            document.getElementById('download-speed').innerText = parseFloat(finalData.download).toFixed(1);
+            document.getElementById('upload-speed').innerText = parseFloat(finalData.upload).toFixed(1) + " mbps";
+            btn.disabled = false;
+            btn.innerText = "RETEST";
+            btn.classList.remove('opacity-50');
+            ring.classList.remove('scanning-glow');
+            NetShield.showToast("Throughput analysis complete");
+        }, 4000);
+    }
+</script>
+</body></html>

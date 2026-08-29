@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html class="dark" lang="en">
+<head>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <title>WiShield - Operative Login</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="../app.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;600;700;900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+    <style>
+        body { background-color: #0B0E14; color: #e5e2e3; font-family: 'Inter', sans-serif; }
+        .font-display { font-family: 'Space Grotesk', sans-serif; }
+        .tech-border { background: rgba(11, 14, 20, 0.6); border: 1px solid rgba(255, 255, 255, 0.1); transition: all 0.3s ease; }
+        .tech-border:focus-within { border-color: #4edea3; box-shadow: 0 0 15px rgba(78, 222, 163, 0.15); }
+    </style>
+</head>
+<body class="bg-[#0B0E14] min-h-screen flex flex-col items-center justify-center p-5">
+    <main class="w-full max-w-[420px] mx-auto space-y-6">
+        <header class="flex flex-col items-center text-center space-y-2">
+            <div class="w-16 h-16 flex items-center justify-center rounded-2xl bg-[#4edea3]/10 border border-[#4edea3]/30 overflow-hidden shadow-[0_0_30px_rgba(78,222,163,0.25)] p-2">
+                <img src="../netshield_logo.png" alt="WiShield Logo" class="w-full h-full object-contain" />
+            </div>
+            <h1 class="text-3xl font-black tracking-widest uppercase font-display text-white">WiShield</h1>
+            <p class="text-xs text-gray-400 font-mono">Zero-Trust Network Perimeter</p>
+        </header>
+
+        <section class="glass-card rounded-2xl p-6 border border-white/10 shadow-2xl space-y-5">
+            <h2 class="text-xl font-bold text-white font-display">System Access</h2>
+            <form id="loginForm" onsubmit="handleLogin(event)" class="space-y-4">
+                <div class="space-y-1">
+                    <label class="text-[10px] font-bold text-gray-400 uppercase tracking-widest font-mono ml-1">Operative Identity</label>
+                    <div class="tech-border rounded-xl flex items-center px-4 py-2.5">
+                        <span class="material-symbols-outlined text-gray-500 text-lg mr-3">alternate_email</span>
+                        <input id="email" class="bg-transparent border-none focus:ring-0 text-white w-full text-sm outline-none placeholder-gray-600" placeholder="operative@wishield.sec" type="email" required/>
+                    </div>
+                </div>
+                <div class="space-y-1">
+                    <label class="text-[10px] font-bold text-gray-400 uppercase tracking-widest font-mono ml-1">Password</label>
+                    <div class="tech-border rounded-xl flex items-center px-4 py-2.5">
+                        <span class="material-symbols-outlined text-gray-500 text-lg mr-3">key</span>
+                        <input id="password" class="bg-transparent border-none focus:ring-0 text-white w-full text-sm outline-none placeholder-gray-600" placeholder="••••••••" type="password" required/>
+                    </div>
+                </div>
+                <button class="w-full bg-[#4edea3] text-[#003824] font-bold py-3.5 rounded-xl uppercase tracking-widest active:scale-95 transition-all text-xs font-display shadow-[0_0_20px_rgba(78,222,163,0.25)] mt-2" type="submit">
+                    Initialize Session
+                </button>
+            </form>
+        </section>
+
+        <footer class="flex flex-col items-center space-y-3">
+            <p><a onclick="NetShield.navigateTo('forgot_password')" class="text-xs text-[#4edea3] cursor-pointer hover:underline font-mono">Forgot Security Key?</a></p>
+            <button onclick="NetShield.navigateTo('signup_screen')" class="w-full glass-card py-3.5 rounded-xl text-xs font-bold text-white uppercase tracking-widest active:scale-95 transition-all font-display border-white/10">
+                Register New Agent
+            </button>
+        </footer>
+    </main>
+
+    <script>
+        function handleLogin(e) {
+            e.preventDefault();
+            const email = document.getElementById('email').value.trim();
+            const pass  = document.getElementById('password').value;
+            if (!email || !pass) { showError('Please enter email and password.'); return; }
+            
+            const btn = e.target.querySelector('button[type="submit"]');
+            if (btn) {
+                btn.disabled = true;
+                btn.innerText = "AUTHENTICATING...";
+                btn.classList.add('opacity-50');
+            }
+
+            if (window.Android && window.Android.performLogin) {
+                window.Android.performLogin(email, pass);
+            } else {
+                NetShield.showToast("Operative Session Authenticated");
+                NetShield.navigateTo('home_safe_status');
+            }
+        }
+
+        function showError(msg) {
+            let b = document.getElementById('login-err');
+            if (!b) {
+                b = document.createElement('div');
+                b.id = 'login-err';
+                b.className = 'flex items-center gap-2 bg-red-500/10 border border-red-500/30 rounded-xl px-4 py-3 text-xs text-red-400 font-bold mb-3';
+                document.getElementById('loginForm').prepend(b);
+            }
+            b.innerHTML = '<span class="material-symbols-outlined text-red-400 text-sm">error</span>' + msg;
+            b.classList.remove('hidden');
+            setTimeout(() => b.classList.add('hidden'), 4000);
+        }
+
+        window.onLoginError = function(msg) {
+            showError(msg || 'Login failed. Check your credentials.');
+            document.getElementById('password').value = '';
+            const btn = document.querySelector('#loginForm button[type="submit"]');
+            if (btn) {
+                btn.disabled = false;
+                btn.innerText = "INITIALIZE SESSION";
+                btn.classList.remove('opacity-50');
+            }
+        };
+    </script>
+</body>
+</html>

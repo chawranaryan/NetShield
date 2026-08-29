@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html class="dark" lang="en">
+<head>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <title>WiShield - Public Wi-Fi Safety</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="../app.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;600;700;900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+    <style>
+        body { background-color: #0B0E14; color: #e5e2e3; font-family: 'Inter', sans-serif; }
+        .font-display { font-family: 'Space Grotesk', sans-serif; }
+    </style>
+</head>
+<body class="bg-[#0B0E14] text-[#e5e2e3] min-h-screen flex flex-col justify-between p-6">
+    <main class="flex-grow flex flex-col justify-center items-center max-w-md mx-auto w-full py-8 text-center">
+        <div class="glass-card w-60 h-60 rounded-full flex items-center justify-center border border-[#4edea3]/30 emerald-glow shadow-[0_0_40px_rgba(78,222,163,0.2)] mb-8 relative">
+            <div class="absolute inset-0 bg-[#4edea3]/10 rounded-full blur-2xl animate-pulse"></div>
+            <span class="material-symbols-outlined text-[90px] text-[#4edea3]" style="font-variation-settings: 'FILL' 1;">vpn_lock</span>
+        </div>
+
+        <div class="space-y-3">
+            <div class="inline-flex items-center px-3 py-1 bg-[#4edea3]/10 border border-[#4edea3]/20 rounded-full">
+                <span class="text-[10px] font-bold text-[#4edea3] uppercase tracking-widest font-mono">02 / 03 • Wi-Fi Perimeter</span>
+            </div>
+            <h1 class="font-display text-3xl font-black text-white leading-tight">Public Wi-Fi Shield</h1>
+            <p class="text-xs text-gray-400 max-w-xs mx-auto leading-relaxed">
+                Connect to coffee shop, airport, or hotel Wi-Fi networks with complete confidence. Every packet is analyzed for payload tamper attempts.
+            </p>
+        </div>
+    </main>
+
+    <footer class="w-full max-w-md mx-auto space-y-3">
+        <button onclick="NetShield.navigateTo('onboarding_stay_alerted')" class="w-full h-14 bg-[#4edea3] text-[#003824] font-bold text-xs uppercase tracking-widest rounded-xl flex items-center justify-center gap-2 active:scale-95 transition-all shadow-[0_0_20px_rgba(78,222,163,0.25)] font-display">
+            <span>Continue</span>
+            <span class="material-symbols-outlined text-lg">arrow_forward</span>
+        </button>
+        <button onclick="NetShield.navigateTo('login_screen')" class="w-full py-3 glass-card text-gray-400 hover:text-white text-[10px] font-bold uppercase tracking-widest rounded-xl border border-white/5">
+            Skip Intro
+        </button>
+    </footer>
+</body>
+</html>

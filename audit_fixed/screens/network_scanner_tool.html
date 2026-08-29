@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html class="dark" lang="en">
+<head>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <script src="../app.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&amp;family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+    <style>
+        body { background-color: #0B0E14; color: #e5e2e3; font-family: 'Inter', sans-serif; }
+        .font-display { font-family: 'Space Grotesk', sans-serif; }
+    </style>
+</head>
+<body class="bg-[#0B0E14] text-[#e5e2e3] min-h-screen">
+<main class="pt-24 pb-32 px-5 max-w-2xl mx-auto">
+    <section class="mb-8">
+        <h2 class="text-2xl font-bold text-white mb-2 font-display">Active Nodes</h2>
+        <p class="text-sm text-gray-400">Mapping devices on current network segment.</p>
+    </section>
+
+    <div id="device-list" class="space-y-4">
+        <!-- Devices will be injected here -->
+        <div class="p-8 text-center opacity-50">
+            <span class="material-symbols-outlined animate-spin text-3xl mb-2 text-[#4edea3]">refresh</span>
+            <p class="text-xs font-mono">MAP_SEQUENCE_INITIALIZED...</p>
+        </div>
+    </div>
+
+    <div class="mt-8">
+        <button id="rescan-btn" onclick="startScan()" class="w-full py-4 bg-[#4edea3] text-[#003824] font-bold rounded-xl uppercase tracking-widest active:scale-95 transition-all clickable">
+            Rescan Network
+        </button>
+    </div>
+</main>
+
+<script>
+    NetShield.injectTopBar('Device Scanner');
+    NetShield.injectBottomNav('tools');
+
+    function renderDevice(device) {
+        const isUntrusted = device.status === 'Untrusted';
+        const card = document.createElement('div');
+        card.className = `glass-card p-4 rounded-xl flex items-center justify-between border-l-4 ${isUntrusted ? 'border-red-500 bg-red-500/5' : 'border-[#4edea3] bg-[#4edea3]/5'} clickable`;
+        card.innerHTML = `
+            <div class="flex items-center gap-4">
+                <div class="w-10 h-10 rounded-lg bg-white/5 flex items-center justify-center">
+                    <span class="material-symbols-outlined text-gray-400">${isUntrusted ? 'question_mark' : 'router'}</span>
+                </div>
+                <div>
+                    <h3 class="font-bold text-white text-sm">${device.hostname || device.ip}</h3>
+                    <p class="text-[10px] font-mono text-gray-500">${device.ip}${device.mac && device.mac !== 'Unknown' ? ' • ' + device.mac : ''}</p>
+                </div>
+            </div>
+            <span class="text-[9px] font-bold px-2 py-1 rounded ${isUntrusted ? 'bg-red-500 text-white' : 'bg-[#4edea3] text-[#003824]'} uppercase">${device.status}</span>
+        `;
+        return card;
+    }
+
+    function startScan() {
+        const container = document.getElementById('device-list');
+        const btn = document.getElementById('rescan-btn');
+        btn.disabled = true;
+        btn.classList.add('opacity-50');
+
+        container.innerHTML = `
+            <div class="p-8 text-center opacity-50">
+                <span class="material-symbols-outlined animate-spin text-3xl mb-2 text-[#4edea3]">refresh</span>
+                <p class="text-xs font-mono">MAP_SEQUENCE_INITIALIZED...</p>
+            </div>`;
+
+        if (window.Android && window.Android.getConnectedDevices) {
+            window.Android.getConnectedDevices();
+        } else {
+            container.innerHTML = '<div class="text-center p-10 text-gray-500 font-mono text-xs">BRIDGE_OFFLINE</div>';
+            btn.disabled = false;
+            btn.classList.remove('opacity-50');
+        }
+    }
+
+    // Progressive updates as devices are found
+    window.onDeviceDiscovery = function(json) {
+        const container = document.getElementById('device-list');
+        let devices;
+        try { devices = JSON.parse(json); } catch(_) { return; }
+        container.innerHTML = '';
+        devices.forEach(d => container.appendChild(renderDevice(d)));
+    };
+
+    // Final complete list
+    window.onDeviceDiscoveryComplete = function(json) {
+        const container = document.getElementById('device-list');
+        const btn = document.getElementById('rescan-btn');
+        btn.disabled = false;
+        btn.classList.remove('opacity-50');
+
+        let devices;
+        try { devices = JSON.parse(json); } catch(_) { return; }
+        container.innerHTML = '';
+        if (!devices || devices.length === 0) {
+            container.innerHTML = '<div class="text-center p-10 text-gray-500 font-mono text-xs">NO_DEVICES_FOUND</div>';
+            return;
+        }
+        devices.forEach(d => container.appendChild(renderDevice(d)));
+        NetShield.showToast("Network Map Complete");
+    };
+
+    window.onload = startScan;
+</script>
+</body>
+</html>

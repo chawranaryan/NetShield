@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html class="dark" lang="en">
+<head>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <script src="../app.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&amp;family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+    <style>
+        body { background-color: #0B0E14; color: #e5e2e3; font-family: 'Inter', sans-serif; }
+        .font-display { font-family: 'Space Grotesk', sans-serif; }
+    </style>
+</head>
+<body class="bg-[#0B0E14] text-[#e5e2e3] min-h-screen">
+<main class="pt-24 pb-32 px-5 max-w-2xl mx-auto space-y-6">
+    <section class="mb-8">
+        <h2 class="text-2xl font-bold text-white mb-2 font-display">Identity Discovery</h2>
+        <p class="text-sm text-gray-400">Current device network identifiers.</p>
+    </section>
+
+    <div class="space-y-4">
+        <div class="glass-card p-5 rounded-2xl border border-white/5 flex items-center justify-between clickable" onclick="copyText('local-ip')">
+            <div>
+                <p class="text-[10px] text-gray-500 uppercase font-bold tracking-widest mb-1">Local IPv4</p>
+                <p id="local-ip" class="text-xl font-mono text-white">Detecting...</p>
+            </div>
+            <span class="material-symbols-outlined text-gray-600">content_copy</span>
+        </div>
+
+        <div class="glass-card p-5 rounded-2xl border border-white/5 flex items-center justify-between clickable" onclick="copyText('mac-address')">
+            <div>
+                <p class="text-[10px] text-gray-500 uppercase font-bold tracking-widest mb-1">Physical MAC</p>
+                <p id="mac-address" class="text-xl font-mono text-white">Detecting...</p>
+            </div>
+            <span class="material-symbols-outlined text-gray-600">content_copy</span>
+        </div>
+
+        <div class="glass-card p-5 rounded-2xl border border-white/5 flex items-center justify-between clickable" onclick="copyText('public-ip')">
+            <div>
+                <p class="text-[10px] text-gray-500 uppercase font-bold tracking-widest mb-1">Public Gateway IP</p>
+                <p id="public-ip" class="text-xl font-mono text-[#4edea3]">Detecting...</p>
+            </div>
+            <span class="material-symbols-outlined text-gray-600">content_copy</span>
+        </div>
+
+        <div class="glass-card p-5 rounded-2xl border border-white/5">
+            <div>
+                <p class="text-[10px] text-gray-500 uppercase font-bold tracking-widest mb-1">DNS Recursive Server</p>
+                <p id="dns-server" class="text-sm font-mono text-white">Detecting...</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="p-4 bg-yellow-500/10 border border-yellow-500/20 rounded-xl">
+        <div class="flex gap-3">
+            <span class="material-symbols-outlined text-yellow-500">info</span>
+            <p class="text-[10px] text-yellow-500/80 leading-relaxed font-medium">Your MAC address is currently randomized by Android's Privacy Shield to prevent tracking across different Wi-Fi networks.</p>
+        </div>
+    </div>
+</main>
+
+<script>
+    NetShield.injectTopBar('IP & MAC Viewer');
+    NetShield.injectBottomNav('tools');
+
+    function loadIdentity() {
+        if (window.Android && window.Android.getIdentityInfo) {
+            const info = JSON.parse(window.Android.getIdentityInfo());
+            document.getElementById('local-ip').innerText = info.localIp;
+            document.getElementById('mac-address').innerText = info.mac;
+            document.getElementById('public-ip').innerText = info.publicIp;
+            document.getElementById('dns-server').innerText = info.dns;
+        }
+    }
+
+    function copyText(id) {
+        const text = document.getElementById(id).innerText;
+        NetShield.showToast("Copied: " + text);
+    }
+
+    window.onload = loadIdentity;
+
+    // Callback when async public IP resolves
+    window.onIdentityInfoReady = function(json) {
+        const info = JSON.parse(json);
+        document.getElementById('local-ip').innerText  = info.localIp  || '--';
+        document.getElementById('mac-address').innerText = info.mac    || '--';
+        document.getElementById('public-ip').innerText = info.publicIp || '--';
+        document.getElementById('dns-server').innerText = info.dns     || '--';
+    };
+</script>
+</body>
+</html>

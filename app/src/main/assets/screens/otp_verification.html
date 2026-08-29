@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html class="dark" lang="en">
+<head>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <title>WiShield - Security OTP Verification</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="../app.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;600;700;900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+    <style>
+        body { background-color: #0B0E14; color: #e5e2e3; font-family: 'Inter', sans-serif; }
+        .font-display { font-family: 'Space Grotesk', sans-serif; }
+        .otp-input { transition: all 0.25s ease; border: 1px solid rgba(255, 255, 255, 0.12); }
+        .otp-input:focus { border-color: #4edea3; box-shadow: 0 0 15px rgba(78, 222, 163, 0.25); background: rgba(78, 222, 163, 0.05); }
+    </style>
+</head>
+<body class="bg-[#0B0E14] text-[#e5e2e3] min-h-screen flex flex-col">
+    <main class="flex-grow flex flex-col items-center justify-center px-6 pt-20 pb-12">
+        <div class="w-full max-w-md z-10 text-center">
+            <div class="w-20 h-20 mx-auto mb-6 bg-[#4edea3]/10 border border-[#4edea3]/20 rounded-3xl flex items-center justify-center emerald-glow shadow-[0_0_30px_rgba(78,222,163,0.15)]">
+                <span class="material-symbols-outlined text-[#4edea3] text-4xl">mark_email_unread</span>
+            </div>
+            <h1 class="text-3xl font-black text-white mb-2 font-display">Check Your Email</h1>
+            <p id="otp-subtitle" class="text-sm text-gray-400 mb-8 max-w-xs mx-auto">We've dispatched a 6-digit security sequence code to your email.</p>
+
+            <div id="otp-container" class="flex justify-center gap-2 mb-8">
+                <input class="otp-input w-12 h-14 text-center font-bold text-2xl glass-card text-[#4edea3] rounded-xl outline-none" maxlength="1" type="tel" pattern="[0-9]*" autocomplete="one-time-code" />
+                <input class="otp-input w-12 h-14 text-center font-bold text-2xl glass-card text-[#4edea3] rounded-xl outline-none" maxlength="1" type="tel" pattern="[0-9]*" />
+                <input class="otp-input w-12 h-14 text-center font-bold text-2xl glass-card text-[#4edea3] rounded-xl outline-none" maxlength="1" type="tel" pattern="[0-9]*" />
+                <input class="otp-input w-12 h-14 text-center font-bold text-2xl glass-card text-[#4edea3] rounded-xl outline-none" maxlength="1" type="tel" pattern="[0-9]*" />
+                <input class="otp-input w-12 h-14 text-center font-bold text-2xl glass-card text-[#4edea3] rounded-xl outline-none" maxlength="1" type="tel" pattern="[0-9]*" />
+                <input class="otp-input w-12 h-14 text-center font-bold text-2xl glass-card text-[#4edea3] rounded-xl outline-none" maxlength="1" type="tel" pattern="[0-9]*" />
+            </div>
+
+            <button id="verify-btn" onclick="handleVerify()" class="w-full h-14 bg-[#4edea3] text-[#003824] font-bold rounded-xl flex items-center justify-center gap-2 active:scale-95 transition-all shadow-[0_0_20px_rgba(78,222,163,0.25)] font-display text-sm uppercase tracking-wider">
+                Verify Identity
+                <span class="material-symbols-outlined text-xl">verified</span>
+            </button>
+
+            <p class="mt-8 text-xs text-gray-500 uppercase tracking-widest font-bold">
+                Didn't receive the code?
+                <span onclick="NetShield.resendOtp()" class="text-[#4edea3] cursor-pointer hover:underline ml-1">Resend Code</span>
+            </p>
+        </div>
+    </main>
+
+    <script>
+        NetShield.injectTopBar('Identity Verification');
+
+        const inputs = document.querySelectorAll('.otp-input');
+        const verifyBtn = document.getElementById('verify-btn');
+
+        // Paste support
+        document.addEventListener('paste', (e) => {
+            const pasteData = (e.clipboardData || window.clipboardData).getData('text').trim();
+            if (/^\d{6}$/.test(pasteData)) {
+                e.preventDefault();
+                pasteData.split('').forEach((char, idx) => {
+                    if (inputs[idx]) inputs[idx].value = char;
+                });
+                checkComplete();
+            }
+        });
+
+        // Auto-focus and numeric navigation
+        inputs.forEach((input, index) => {
+            input.addEventListener('input', (e) => {
+                const val = e.target.value;
+                if (val.length === 1 && index < inputs.length - 1) {
+                    inputs[index + 1].focus();
+                }
+                checkComplete();
+            });
+
+            input.addEventListener('keydown', (e) => {
+                if (e.key === 'Backspace' && !e.target.value && index > 0) {
+                    inputs[index - 1].focus();
+                }
+            });
+        });
+
+        function checkComplete() {
+            let code = "";
+            inputs.forEach(i => code += i.value);
+            if (code.length === 6) {
+                handleVerify();
+            }
+        }
+
+        function handleVerify() {
+            let code = "";
+            inputs.forEach(i => code += i.value);
+            if (code.length < 6) {
+                NetShield.showToast("Please enter all 6 digits.");
+                return;
+            }
+
+            verifyBtn.disabled = true;
+            verifyBtn.innerHTML = '<span class="material-symbols-outlined animate-spin text-xl">sync</span> Verifying...';
+
+            if (window.Android && window.Android.verifyOtp) {
+                const res = JSON.parse(window.Android.verifyOtp(code));
+                if (!res.success) {
+                    verifyBtn.disabled = false;
+                    verifyBtn.innerHTML = 'Verify Identity <span class="material-symbols-outlined text-xl">verified</span>';
+                    clearOtp();
+                }
+            } else {
+                const res = NetShield.verifyOtp(code);
+                if (res.success) {
+                    NetShield.showToast("Identity Verified");
+                    NetShield.navigateTo('home_safe_status');
+                } else {
+                    verifyBtn.disabled = false;
+                    verifyBtn.innerHTML = 'Verify Identity <span class="material-symbols-outlined text-xl">verified</span>';
+                    clearOtp();
+                }
+            }
+        }
+
+        function clearOtp() {
+            inputs.forEach(i => i.value = '');
+            inputs[0].focus();
+        }
+
+        window.onOtpError = function(msg) {
+            NetShield.showToast(msg || "Invalid Sequence Code");
+            clearOtp();
+        };
+
+        window.onload = () => {
+            const email = NetShield.getPendingEmail();
+            const sub = document.getElementById('otp-subtitle');
+            if (sub && email) {
+                sub.innerHTML = `We've dispatched a 6-digit security sequence code to <span class="text-white font-bold font-mono">${email}</span>.`;
+            }
+            setTimeout(() => inputs[0].focus(), 300);
+        };
+    </script>
+</body>
+</html>

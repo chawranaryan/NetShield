@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&amp;family=Inter:wght@300;400;500;600&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<style>
+        .glass-card { background: rgba(20, 27, 38, 0.7); backdrop-filter: blur(20px); border: 1px solid rgba(255, 255, 255, 0.1); }
+        body { background-color: #0B0E14; color: #e5e2e3; }
+    </style>
+</head>
+<body class="bg-background text-on-background min-h-screen font-body-lg">
+<header class="fixed top-0 w-full z-50 flex justify-between items-center px-5 h-16 bg-[#0B0E14]/80 backdrop-blur-xl border-b border-white/10">
+    <div class="flex items-center gap-3">
+        <h1 class="text-xl font-black text-white tracking-widest uppercase font-display">NetShield</h1>
+    </div>
+</header>
+<main class="pt-24 pb-32 px-5 max-w-4xl mx-auto">
+    <div class="mb-8">
+        <h1 class="text-3xl font-bold text-white mb-2">How can we help?</h1>
+        <p class="text-sm text-gray-400">Our support engineers are available 24/7.</p>
+    </div>
+    <div class="glass-card p-6 rounded-xl">
+        <h2 class="text-xl font-bold text-white mb-6">Submit a Ticket</h2>
+        <form class="space-y-4">
+            <input class="w-full bg-[#1b1b1c] border border-gray-700 rounded-lg px-4 py-2 text-white" placeholder="Subject" type="text"/>
+            <textarea class="w-full bg-[#1b1b1c] border border-gray-700 rounded-lg px-4 py-2 text-white resize-none" placeholder="Description" rows="5"></textarea>
+            <button class="w-full bg-[#00a572] text-white font-bold py-3 rounded-lg">OPEN TICKET</button>
+        </form>
+    </div>
+</main>
+</body></html>

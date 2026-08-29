@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&amp;family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<style>
+        .glass-card {
+            background: rgba(20, 27, 38, 0.7);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+        .amber-glow {
+            box-shadow: 0 0 40px -10px rgba(255, 185, 95, 0.15);
+        }
+    </style>
+</head>
+<body class="bg-background text-on-background font-body-lg overflow-hidden">
+<header class="fixed top-0 w-full z-50 flex justify-between items-center px-5 h-16 bg-[#0B0E14]/80 backdrop-blur-xl border-b border-white/10">
+<div class="flex items-center gap-sm">
+<span class="text-xl font-black text-white tracking-widest uppercase font-headline-md">NetShield</span>
+</div>
+</header>
+<main class="relative min-h-screen pt-24 pb-32 px-5 flex flex-col items-center justify-center">
+<div class="w-full max-w-md relative z-10 flex flex-col items-center text-center">
+<div class="mb-8 relative">
+<div class="w-24 h-24 rounded-full bg-yellow-900/20 border-2 border-yellow-500 flex items-center justify-center relative">
+<span class="material-symbols-outlined text-[48px] text-yellow-500" style="font-variation-settings: 'FILL' 1;">warning</span>
+</div>
+</div>
+<div class="mb-6 bg-yellow-500/10 border border-yellow-500/30 px-6 py-1 rounded-full">
+<span class="text-xs font-bold text-yellow-500 tracking-widest uppercase">MEDIUM RISK</span>
+</div>
+<h1 class="text-2xl font-bold text-white mb-4">Anomaly Detected</h1>
+<p class="text-sm text-gray-400 mb-8 max-w-sm">
+                A non-profiled hardware signature was identified attempting to communicate with the central gateway.
+            </p>
+<div class="glass-card w-full rounded-xl p-4 mb-8 amber-glow text-left">
+<div class="grid grid-cols-2 gap-4">
+<div>
+<p class="text-[10px] text-gray-500 uppercase mb-1">IP Address</p>
+<p class="font-mono text-sm text-white">192.168.1.142</p>
+</div>
+<div>
+<p class="text-[10px] text-gray-500 uppercase mb-1">MAC ID</p>
+<p class="font-mono text-sm text-white">4F:22:98:AA:BC:01</p>
+</div>
+</div>
+</div>
+<div class="w-full flex flex-col gap-4">
+<button class="w-full h-14 bg-yellow-600 text-white font-bold rounded-xl active:scale-95 transition-all">Scan Device</button>
+<button class="w-full h-14 bg-white/5 border border-white/10 text-white font-bold rounded-xl">Ignore</button>
+</div>
+</div>
+</main>
+</body></html>

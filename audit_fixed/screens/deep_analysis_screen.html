@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html class="dark" lang="en">
+<head>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <title>NetShield | Deep Analysis</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <script src="../app.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700;900&amp;family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+    <style>
+        body { background-color: #0B0E14; color: #e5e2e3; font-family: 'Inter', sans-serif; }
+        .font-display { font-family: 'Space Grotesk', sans-serif; }
+        .scanning-line {
+            height: 2px;
+            background: linear-gradient(90deg, transparent, #4edea3, transparent);
+            position: absolute;
+            width: 100%;
+            top: 0;
+            animation: scan 2s linear infinite;
+        }
+        @keyframes scan {
+            0% { top: 0; }
+            100% { top: 100%; }
+        }
+    </style>
+</head>
+<body class="bg-[#0B0E14] text-[#e5e2e3] min-h-screen">
+<main class="pt-24 pb-32 px-5 max-w-2xl mx-auto space-y-6">
+    <section class="relative overflow-hidden rounded-2xl glass-card p-8 border border-[#4edea3]/20">
+        <div class="scanning-line"></div>
+        <div class="flex items-center gap-4 mb-6">
+            <div class="w-12 h-12 bg-[#4edea3]/10 rounded-lg flex items-center justify-center">
+                <span class="material-symbols-outlined text-[#4edea3] animate-pulse">search_check</span>
+            </div>
+            <div>
+                <h2 class="text-xl font-bold text-white font-display">Heuristic Analysis</h2>
+                <p class="text-xs text-gray-400">Inspecting data packets for anomalies...</p>
+            </div>
+        </div>
+
+        <div class="space-y-4">
+            <div class="flex justify-between items-center text-xs font-mono uppercase">
+                <span id="analysis-status">Initializing...</span>
+                <span id="analysis-progress">0%</span>
+            </div>
+            <div class="w-full bg-white/5 h-1.5 rounded-full overflow-hidden">
+                <div id="progress-bar" class="bg-[#4edea3] h-full transition-all duration-300" style="width: 0%"></div>
+            </div>
+        </div>
+    </section>
+
+    <div class="grid grid-cols-2 gap-4">
+        <div class="glass-card p-4 rounded-xl">
+            <span class="text-[10px] text-gray-400 uppercase font-bold">Encrypted Stream</span>
+            <div class="flex items-center gap-2 mt-1">
+                <span class="w-2 h-2 rounded-full bg-[#4edea3]"></span>
+                <span class="text-sm font-mono">TLS 1.3</span>
+            </div>
+        </div>
+        <div class="glass-card p-4 rounded-xl">
+            <span class="text-[10px] text-gray-400 uppercase font-bold">Threat Level</span>
+            <div class="flex items-center gap-2 mt-1">
+                <span class="text-sm font-mono text-[#4edea3]">LOW</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="glass-card rounded-xl p-4 space-y-3 opacity-60">
+        <p class="text-[10px] text-gray-500 font-mono uppercase">Console Output</p>
+        <div id="console" class="font-mono text-[10px] space-y-1">
+            <p>> Starting deep packet inspection</p>
+            <p>> Checking for ARP poisoning</p>
+        </div>
+    </div>
+</main>
+
+<script>
+    NetShield.injectTopBar('Deep Analysis');
+    NetShield.injectBottomNav('scan');
+
+    const statusText = document.getElementById('analysis-status');
+    const progressText = document.getElementById('analysis-progress');
+    const progressBar = document.getElementById('progress-bar');
+    const consoleDiv = document.getElementById('console');
+
+    const steps = [
+        { progress: 20, status: "Checking DNS Hijacking...", log: "> DNS resolution verified" },
+        { progress: 45, status: "Analyzing Certificates...", log: "> SSL chain validation: OK" },
+        { progress: 70, status: "Scanning Port Vulnerabilities...", log: "> 0 exposed critical ports" },
+        { progress: 90, status: "Heuristic Check Completion...", log: "> Heuristic patterns: Clean" },
+        { progress: 100, status: "Finalizing Report...", log: "> Analysis complete." }
+    ];
+
+    let currentStep = 0;
+
+    function runAnalysis() {
+        if (currentStep >= steps.length) {
+            setTimeout(() => {
+                NetShield.navigateTo('no_threat_detected_screen');
+            }, 1000);
+            return;
+        }
+
+        const step = steps[currentStep];
+        statusText.innerText = step.status;
+        progressText.innerText = step.progress + "%";
+        progressBar.style.width = step.progress + "%";
+
+        const p = document.createElement('p');
+        p.innerText = step.log;
+        consoleDiv.appendChild(p);
+
+        currentStep++;
+        setTimeout(runAnalysis, 1200);
+    }
+
+    setTimeout(runAnalysis, 1000);
+</script>
+</body></html>

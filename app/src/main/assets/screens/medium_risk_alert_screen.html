@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html class="dark" lang="en">
+<head>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <title>WiShield - Medium Risk Warning</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="../app.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;600;700;900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+    <style>
+        body { background-color: #0B0E14; color: #e5e2e3; font-family: 'Inter', sans-serif; }
+        .font-display { font-family: 'Space Grotesk', sans-serif; }
+    </style>
+</head>
+<body class="bg-[#0B0E14] text-[#e5e2e3] min-h-screen">
+    <main class="pt-24 pb-32 px-5 max-w-md mx-auto flex flex-col items-center justify-center text-center space-y-6">
+        <div class="relative">
+            <div class="w-24 h-24 rounded-full bg-yellow-500/20 border-2 border-yellow-500 flex items-center justify-center relative shadow-[0_0_40px_rgba(234,179,8,0.3)]">
+                <span class="material-symbols-outlined text-[48px] text-yellow-500" style="font-variation-settings: 'FILL' 1;">warning</span>
+            </div>
+        </div>
+
+        <div class="inline-flex items-center px-4 py-1 rounded-full bg-yellow-500/10 border border-yellow-500/30 text-yellow-400">
+            <span class="text-xs font-bold tracking-widest uppercase font-mono">Medium Risk Advisory</span>
+        </div>
+
+        <div class="space-y-2">
+            <h1 class="text-3xl font-black text-white font-display">Perimeter Anomaly</h1>
+            <p class="text-xs text-gray-400 max-w-sm mx-auto leading-relaxed">
+                A non-profiled hardware signature was identified communicating on the local subnet.
+            </p>
+        </div>
+
+        <div class="glass-card w-full rounded-2xl p-4 border border-white/10 text-left space-y-2">
+            <div class="grid grid-cols-2 gap-3">
+                <div>
+                    <p class="text-[10px] text-gray-400 uppercase font-bold font-mono">IP Address</p>
+                    <p class="font-mono text-xs text-white font-bold">192.168.1.142</p>
+                </div>
+                <div>
+                    <p class="text-[10px] text-gray-400 uppercase font-bold font-mono">MAC Identifier</p>
+                    <p class="font-mono text-xs text-white font-bold">4F:22:98:AA:BC:01</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3 w-full">
+            <button onclick="NetShield.navigateTo('port_scanner_tool')" class="py-3.5 bg-yellow-500/20 border border-yellow-500/40 text-yellow-400 font-bold rounded-xl active:scale-95 transition-all text-xs font-display uppercase tracking-wider">
+                Scan Device
+            </button>
+            <button onclick="NetShield.goBack()" class="py-3.5 glass-card text-gray-300 font-bold rounded-xl active:scale-95 transition-all text-xs font-display uppercase tracking-wider border-white/10">
+                Dismiss
+            </button>
+        </div>
+    </main>
+
+    <script>
+        NetShield.injectTopBar('Risk Advisory');
+    </script>
+</body>
+</html>

@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html class="dark" lang="en">
+<head>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <title>WiShield - Integrity Verified</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="../app.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;600;700;900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+    <style>
+        body { background-color: #0B0E14; color: #e5e2e3; font-family: 'Inter', sans-serif; }
+        .font-display { font-family: 'Space Grotesk', sans-serif; }
+        .success-glow { filter: drop-shadow(0 0 25px rgba(78, 222, 163, 0.35)); }
+    </style>
+</head>
+<body class="bg-[#0B0E14] text-[#e5e2e3] min-h-screen">
+    <main class="pt-24 pb-32 px-5 max-w-xl mx-auto flex flex-col items-center justify-center text-center space-y-6">
+        <div class="relative">
+            <div class="absolute inset-0 bg-[#4edea3]/15 blur-3xl rounded-full scale-150"></div>
+            <div class="relative w-44 h-44 glass-card rounded-full flex items-center justify-center border border-[#4edea3]/30 success-glow">
+                <span class="material-symbols-outlined text-[90px] text-[#4edea3]" style="font-variation-settings: 'FILL' 1;">verified_user</span>
+            </div>
+        </div>
+
+        <div class="space-y-2">
+            <div class="inline-flex items-center px-3 py-1 bg-[#4edea3]/10 border border-[#4edea3]/20 rounded-full">
+                <span class="w-2 h-2 rounded-full bg-[#4edea3] mr-2"></span>
+                <span class="text-xs font-bold text-[#4edea3] uppercase font-mono">Clean State</span>
+            </div>
+            <h2 class="text-3xl font-black text-white font-display">Integrity Verified</h2>
+            <p class="text-xs text-gray-400 max-w-xs mx-auto leading-relaxed">No malicious patterns or intrusion signatures detected in the current environment.</p>
+        </div>
+
+        <div class="w-full space-y-3">
+            <div class="glass-card p-4 rounded-2xl flex items-center gap-3 text-left border border-white/5">
+                <div class="w-10 h-10 rounded-xl bg-[#4edea3]/10 border border-[#4edea3]/20 flex items-center justify-center text-[#4edea3] shrink-0">
+                    <span class="material-symbols-outlined">security</span>
+                </div>
+                <div>
+                    <p class="text-sm font-bold text-white font-display">Encryption Valid</p>
+                    <p class="text-xs text-gray-400">Quantum-safe TLS tunnel established</p>
+                </div>
+            </div>
+            <div class="glass-card p-4 rounded-2xl flex items-center gap-3 text-left border border-white/5">
+                <div class="w-10 h-10 rounded-xl bg-[#4edea3]/10 border border-[#4edea3]/20 flex items-center justify-center text-[#4edea3] shrink-0">
+                    <span class="material-symbols-outlined">dns</span>
+                </div>
+                <div>
+                    <p class="text-sm font-bold text-white font-display">DNS Integrity Pass</p>
+                    <p class="text-xs text-gray-400">No resolver hijacking or spoofing</p>
+                </div>
+            </div>
+        </div>
+
+        <button onclick="NetShield.navigateTo('home_safe_status')" class="w-full py-4 bg-[#4edea3] text-[#003824] font-bold rounded-xl active:scale-95 transition-all text-xs font-display uppercase tracking-widest shadow-[0_0_20px_rgba(78,222,163,0.25)]">
+            Return to Command Center
+        </button>
+    </main>
+
+    <script>
+        NetShield.injectTopBar('Scan Complete');
+        NetShield.injectBottomNav('scan');
+    </script>
+</body>
+</html>

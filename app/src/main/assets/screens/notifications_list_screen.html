@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html class="dark" lang="en">
+<head>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <title>WiShield - Security Pulse Alerts</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="../app.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;600;700;900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+    <style>
+        body { background-color: #0B0E14; color: #e5e2e3; font-family: 'Inter', sans-serif; }
+        .font-display { font-family: 'Space Grotesk', sans-serif; }
+    </style>
+</head>
+<body class="bg-[#0B0E14] text-[#e5e2e3] min-h-screen">
+    <main class="pt-24 pb-32 px-5 max-w-2xl mx-auto space-y-6">
+        <div class="flex justify-between items-center">
+            <div>
+                <h2 class="text-2xl font-black text-white font-display">Security Pulse</h2>
+                <p class="text-xs text-gray-400">Real-time threat alerts & notifications.</p>
+            </div>
+            <button onclick="clearAlerts()" class="text-[10px] font-bold text-red-400 uppercase tracking-widest font-mono bg-red-500/10 px-3 py-1.5 rounded-full border border-red-500/20 clickable">Clear All</button>
+        </div>
+
+        <div id="notifications-container" class="space-y-3">
+            <div class="p-12 text-center opacity-40 glass-card rounded-2xl border border-white/10 flex flex-col items-center gap-2">
+                <span class="material-symbols-outlined text-4xl text-gray-400">notifications_off</span>
+                <p class="text-xs font-mono tracking-widest">NO_ACTIVE_ALERTS</p>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        NetShield.injectTopBar('Security Alerts');
+        NetShield.injectBottomNav('alerts');
+
+        function renderAlerts() {
+            const logs = (window.Android && window.Android.getActivityLogs)
+                ? JSON.parse(window.Android.getActivityLogs())
+                : NetShield.getActivityLogs();
+
+            const container = document.getElementById('notifications-container');
+
+            if (!logs || logs.length === 0) return;
+
+            container.innerHTML = '';
+            logs.forEach(log => {
+                const isHigh = log.severity === 'HIGH' || log.severity === 'CRITICAL';
+                const card = document.createElement('div');
+                card.className = `glass-card p-4 rounded-2xl flex gap-3.5 items-start border-l-4 ${isHigh ? 'border-l-red-500 bg-red-500/5' : 'border-l-[#4edea3]'} clickable border-t border-r border-b border-white/5`;
+                card.onclick = () => NetShield.navigateTo(isHigh ? 'mitm_attack_detection_screen' : 'detailed_log_view');
+                card.innerHTML = `
+                    <div class="mt-1 w-2.5 h-2.5 rounded-full ${isHigh ? 'bg-red-500 animate-pulse' : 'bg-[#4edea3]'} shrink-0"></div>
+                    <div class="flex-1 min-w-0">
+                        <h3 class="font-bold text-white text-sm font-display truncate">${log.event || 'Security Alert'}</h3>
+                        <p class="text-xs text-gray-300 mt-1 leading-relaxed">${log.desc || 'Surveillance report updated.'}</p>
+                        <div class="mt-2 text-[10px] font-bold ${isHigh ? 'text-red-400' : 'text-[#4edea3]'} uppercase font-mono tracking-wider">Inspect Event Details &rarr;</div>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        function clearAlerts() {
+            NetShield.clearHistory();
+            document.getElementById('notifications-container').innerHTML = '<div class="p-12 text-center opacity-40 glass-card rounded-2xl border border-white/10 flex flex-col items-center gap-2"><span class="material-symbols-outlined text-4xl text-gray-400">notifications_off</span><p class="text-xs font-mono tracking-widest">NO_ACTIVE_ALERTS</p></div>';
+        }
+
+        window.onHistoryCleared = function() {
+            document.getElementById('notifications-container').innerHTML = '<div class="p-12 text-center opacity-40 glass-card rounded-2xl border border-white/10 flex flex-col items-center gap-2"><span class="material-symbols-outlined text-4xl text-gray-400">notifications_off</span><p class="text-xs font-mono tracking-widest">NO_ACTIVE_ALERTS</p></div>';
+        };
+
+        window.onload = renderAlerts;
+    </script>
+</body>
+</html>

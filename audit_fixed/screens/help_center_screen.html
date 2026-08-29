@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html class="dark" lang="en">
+<head>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <script src="../app.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Space+Grotesk:wght@300;400;500;600;700;900&amp;display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+    <style>
+        .glass-card {
+            background: rgba(20, 27, 38, 0.7);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        .glass-card:hover { border-color: #4edea3; background: rgba(20, 27, 38, 0.9); }
+        body { background-color: #0B0E14; color: #e5e2e3; font-family: 'Inter', sans-serif; }
+        .font-display { font-family: 'Space Grotesk', sans-serif; }
+    </style>
+</head>
+<body class="bg-background text-on-background min-h-screen font-body-sm pb-24">
+<header class="fixed top-0 w-full z-50 flex justify-between items-center px-5 h-16 bg-[#0B0E14]/80 backdrop-blur-xl border-b border-white/10">
+    <div class="flex items-center gap-3">
+        <button onclick="NetShield.goBack()" class="p-1 hover:bg-white/5 rounded-full transition-colors">
+            <span class="material-symbols-outlined text-gray-400">arrow_back</span>
+        </button>
+        <span class="text-xl font-black text-white tracking-widest uppercase font-display">Support</span>
+    </div>
+</header>
+<main class="pt-24 px-5 max-w-2xl mx-auto space-y-8">
+    <section class="space-y-2 text-center">
+        <h2 class="text-3xl font-bold text-white font-display">How can we help?</h2>
+        <p class="text-sm text-gray-400">Search our encrypted database for technical guides.</p>
+    </section>
+
+    <div class="relative group">
+        <div class="absolute inset-y-0 left-4 flex items-center pointer-events-none">
+            <span class="material-symbols-outlined text-gray-500">search</span>
+        </div>
+        <input onclick="NetShield.navigateTo('global_search')" readonly class="w-full bg-[#1b1b1c] border border-gray-700 rounded-xl py-4 pl-12 pr-4 text-white cursor-pointer" placeholder="Search documentation..." type="text"/>
+    </div>
+
+    <section class="grid grid-cols-1 gap-4">
+        <div onclick="NetShield.navigateTo('faq_screen')" class="glass-card p-6 rounded-xl space-y-3">
+            <div class="w-12 h-12 rounded-lg bg-[#4edea3]/10 flex items-center justify-center">
+                <span class="material-symbols-outlined text-[#4edea3]">quiz</span>
+            </div>
+            <h3 class="text-lg font-bold text-white font-display">View FAQ</h3>
+            <p class="text-xs text-gray-400 leading-relaxed">Common protocols and security definitions.</p>
+        </div>
+    </section>
+
+    <section class="bg-[#141b26] border border-white/5 rounded-2xl p-6 flex flex-col items-center text-center space-y-4">
+        <div class="w-12 h-12 bg-[#4edea3]/10 rounded-full flex items-center justify-center border border-[#4edea3]/20">
+            <span class="material-symbols-outlined text-[#4edea3]">security</span>
+        </div>
+        <div>
+            <h3 class="text-lg font-bold text-white font-display">System Integrity</h3>
+            <p class="text-xs text-gray-400 max-w-sm mt-1">Your data is secured using AES-256 local encryption. NetShield follows zero-knowledge privacy standards.</p>
+        </div>
+    </section>
+</main>
+</body></html>

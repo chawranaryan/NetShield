@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html class="dark" lang="en">
+<head>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <title>WiShield - Security Alert Details</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="../app.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;600;700;900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+    <style>
+        body { background-color: #0B0E14; color: #e5e2e3; font-family: 'Inter', sans-serif; }
+        .font-display { font-family: 'Space Grotesk', sans-serif; }
+    </style>
+</head>
+<body class="bg-[#0B0E14] text-[#e5e2e3] min-h-screen">
+    <main class="pt-24 pb-32 px-5 max-w-xl mx-auto space-y-6">
+        <section class="glass-card rounded-2xl p-6 relative overflow-hidden border border-red-500/30 bg-red-500/5 shadow-2xl space-y-4">
+            <div class="flex justify-between items-start">
+                <div>
+                    <span class="bg-red-500/20 text-red-400 px-3 py-1 rounded-full text-[10px] font-bold border border-red-500/30 uppercase font-mono">Critical Security Alert</span>
+                    <h2 class="text-2xl font-black text-white mt-2 font-display">Unauthorized Access Attempt</h2>
+                </div>
+            </div>
+            <div class="grid grid-cols-2 gap-3 border-t border-white/5 pt-4">
+                <div class="glass-card p-3.5 rounded-xl border border-white/5">
+                    <p class="text-[10px] text-gray-400 uppercase font-bold font-mono">Source IP</p>
+                    <p class="font-mono text-[#4edea3] text-xs font-bold mt-0.5">192.168.1.138</p>
+                </div>
+                <div class="glass-card p-3.5 rounded-xl border border-white/5">
+                    <p class="text-[10px] text-gray-400 uppercase font-bold font-mono">Target Node</p>
+                    <p class="font-mono text-white text-xs font-bold mt-0.5">Mainframe_Node_A7</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="space-y-3">
+            <h3 class="text-xs font-bold text-gray-400 uppercase tracking-widest px-1 font-mono flex items-center gap-2">
+                <span class="material-symbols-outlined text-yellow-500 text-base">description</span>
+                Diagnostic Analysis
+            </h3>
+            <div class="glass-card rounded-2xl p-5 border border-white/10 text-xs text-gray-300 leading-relaxed space-y-2">
+                <p>Multiple failed authentication attempts detected within 300ms windows.</p>
+                <p>Brute-force authentication pattern identified targeting administrative SSL endpoints.</p>
+            </div>
+        </section>
+
+        <div class="pt-2">
+            <button onclick="NetShield.showToast('Initiating Auto-Remediation...'); NetShield.goBack();" class="w-full py-4 bg-[#4edea3] text-[#003824] font-bold rounded-xl active:scale-95 transition-all text-xs font-display uppercase tracking-widest shadow-[0_0_20px_rgba(78,222,163,0.25)]">
+                Execute Auto-Remediation
+            </button>
+        </div>
+    </main>
+
+    <script>
+        NetShield.injectTopBar('Alert Analysis');
+        NetShield.injectBottomNav('alerts');
+    </script>
+</body>
+</html>

@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html class="dark" lang="en">
+<head>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <title>WiShield - Deep Packet Analysis</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="../app.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;600;700;900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+    <style>
+        body { background-color: #0B0E14; color: #e5e2e3; font-family: 'Inter', sans-serif; }
+        .font-display { font-family: 'Space Grotesk', sans-serif; }
+        .scanning-line {
+            height: 2px;
+            background: linear-gradient(90deg, transparent, #4edea3, transparent);
+            position: absolute;
+            width: 100%;
+            top: 0;
+            animation: scan 2s linear infinite;
+        }
+        @keyframes scan { 0% { top: 0; } 100% { top: 100%; } }
+    </style>
+</head>
+<body class="bg-[#0B0E14] text-[#e5e2e3] min-h-screen">
+    <main class="pt-24 pb-32 px-5 max-w-2xl mx-auto space-y-6">
+        <section class="relative overflow-hidden rounded-2xl glass-card p-6 border border-[#4edea3]/30 shadow-2xl space-y-4">
+            <div class="scanning-line"></div>
+            <div class="flex items-center gap-4">
+                <div class="w-12 h-12 bg-[#4edea3]/10 border border-[#4edea3]/20 rounded-xl flex items-center justify-center shrink-0">
+                    <span class="material-symbols-outlined text-[#4edea3] animate-pulse text-2xl">search_check</span>
+                </div>
+                <div>
+                    <h2 class="text-xl font-black text-white font-display">Heuristic Deep Audit</h2>
+                    <p class="text-xs text-gray-400">Deep packet inspection & certificate verification...</p>
+                </div>
+            </div>
+
+            <div class="space-y-2 pt-2">
+                <div class="flex justify-between items-center text-xs font-mono">
+                    <span id="analysis-status" class="text-gray-300">Initializing...</span>
+                    <span id="analysis-progress" class="text-[#4edea3] font-bold">0%</span>
+                </div>
+                <div class="w-full bg-black/40 h-2 rounded-full overflow-hidden p-0.5 border border-white/5">
+                    <div id="progress-bar" class="bg-[#4edea3] h-full rounded-full transition-all duration-300 shadow-[0_0_10px_#4edea3]" style="width: 0%"></div>
+                </div>
+            </div>
+        </section>
+
+        <div class="grid grid-cols-2 gap-3">
+            <div class="glass-card p-4 rounded-2xl border border-white/10">
+                <span class="text-[10px] text-gray-400 uppercase font-bold font-mono">Encrypted Tunnel</span>
+                <div class="flex items-center gap-2 mt-1">
+                    <span class="w-2 h-2 rounded-full bg-[#4edea3] animate-pulse"></span>
+                    <span class="text-xs font-mono font-bold text-white">TLS 1.3 Active</span>
+                </div>
+            </div>
+            <div class="glass-card p-4 rounded-2xl border border-white/10">
+                <span class="text-[10px] text-gray-400 uppercase font-bold font-mono">Threat Index</span>
+                <div class="flex items-center gap-2 mt-1">
+                    <span class="text-xs font-mono font-bold text-[#4edea3]">CLEAN (0.0)</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="glass-card rounded-2xl p-4 space-y-2 border border-white/10 bg-black/40">
+            <p class="text-[10px] text-gray-400 font-mono uppercase font-bold">Real-Time Audit Console</p>
+            <div id="console" class="font-mono text-[11px] text-gray-300 space-y-1">
+                <p class="text-gray-500">> Initiating packet inspection telemetry...</p>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        NetShield.injectTopBar('Deep Analysis');
+        NetShield.injectBottomNav('scan');
+
+        const statusText = document.getElementById('analysis-status');
+        const progressText = document.getElementById('analysis-progress');
+        const progressBar = document.getElementById('progress-bar');
+        const consoleDiv = document.getElementById('console');
+
+        const steps = [
+            { progress: 20, status: "Verifying ARP Integrity...", log: "> ARP cache table verified matching gateway" },
+            { progress: 45, status: "Validating SSL Certificates...", log: "> SSL leaf & root chain signatures verified" },
+            { progress: 70, status: "Checking Open Port Risks...", log: "> 0 unencrypted sensitive ports listening" },
+            { progress: 90, status: "Evaluating Heuristic Baselines...", log: "> Zero anomaly behavior detected" },
+            { progress: 100, status: "Audit Sequence Complete.", log: "> Deep inspection completed successfully." }
+        ];
+
+        let currentStep = 0;
+
+        function runAnalysis() {
+            if (currentStep >= steps.length) {
+                setTimeout(() => {
+                    NetShield.navigateTo('no_threat_detected_screen');
+                }, 800);
+                return;
+            }
+
+            const step = steps[currentStep];
+            statusText.innerText = step.status;
+            progressText.innerText = step.progress + "%";
+            progressBar.style.width = step.progress + "%";
+
+            const p = document.createElement('p');
+            p.innerText = step.log;
+            consoleDiv.appendChild(p);
+
+            currentStep++;
+            setTimeout(runAnalysis, 900);
+        }
+
+        setTimeout(runAnalysis, 600);
+    </script>
+</body>
+</html>

@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html class="dark" lang="en">
+<head>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <script src="../app.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&amp;family=Inter:wght@300;400;500;600&amp;display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+    <style>
+        body { background-color: #0B0E14; color: #e5e2e3; font-family: 'Inter', sans-serif; }
+        .font-display { font-family: 'Space Grotesk', sans-serif; }
+    </style>
+</head>
+<body class="bg-[#0B0E14] text-[#e5e2e3] font-body-sm min-h-screen">
+<main class="pt-24 pb-32 px-5 max-w-2xl mx-auto">
+    <section class="mb-8 text-center">
+        <h1 class="text-3xl font-bold mb-2 font-display text-white">DNS Lookup</h1>
+        <p class="text-sm text-gray-400 mb-6">Query nameservers for record validation and propagation check.</p>
+        <div class="glass-card rounded-xl p-4 flex gap-2 items-center border border-white/10">
+            <input id="domain-input" class="bg-transparent border-none focus:ring-0 flex-1 font-mono text-white placeholder:text-gray-600" placeholder="e.g. google.com" type="text" value="google.com"/>
+            <button id="lookup-btn" onclick="runDNSLookup()" class="bg-[#00a572] text-[#003824] px-6 py-2 rounded-lg font-bold active:scale-95 transition-all">QUERY</button>
+        </div>
+    </section>
+
+    <div id="results" class="space-y-4">
+        <!-- Results will appear here -->
+    </div>
+</main>
+
+<script>
+    NetShield.injectTopBar('DNS Engine');
+    NetShield.injectBottomNav('tools');
+
+    function runDNSLookup() {
+        const domain  = document.getElementById('domain-input').value.trim();
+        const results = document.getElementById('results');
+        const btn     = document.getElementById('lookup-btn');
+        if (!domain) return;
+
+        btn.disabled = true;
+        btn.classList.add('opacity-50');
+        NetShield.showToast("Querying records for " + domain);
+        results.innerHTML = '<div class="p-10 text-center opacity-50 font-mono text-xs text-[#4edea3] animate-pulse">LOOKUP_IN_PROGRESS...</div>';
+
+        if (window.Android && window.Android.runDnsLookup) {
+            window.Android.runDnsLookup(domain);
+        } else {
+            results.innerHTML = '<p class="text-center text-red-500 font-mono text-xs">BACKEND_NOT_AVAILABLE</p>';
+            btn.disabled = false;
+            btn.classList.remove('opacity-50');
+        }
+    }
+
+    // FIX #20: callback receives [{type, value}] objects from the fixed backend
+    window.onDnsResults = function(json) {
+        const results = document.getElementById('results');
+        const btn     = document.getElementById('lookup-btn');
+        let data;
+        try { data = JSON.parse(json); } catch(_) { data = []; }
+
+        btn.disabled = false;
+        btn.classList.remove('opacity-50');
+        results.innerHTML = '';
+
+        if (!data || data.length === 0) {
+            results.innerHTML = '<p class="text-center text-gray-500 font-mono text-xs py-8">NO_RECORDS_FOUND</p>';
+            return;
+        }
+        data.forEach(res => {
+            const div = document.createElement('div');
+            div.className = 'glass-card rounded-xl p-4 border-l-4 border-[#4edea3] clickable';
+            div.innerHTML = `
+                <p class="text-[10px] font-bold text-gray-500 uppercase mb-2">${res.type} Record</p>
+                <p class="font-mono text-white text-sm break-all">${res.value}</p>
+            `;
+            results.appendChild(div);
+        });
+    };
+</script>
+</body></html>

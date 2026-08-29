@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html class="dark" lang="en">
+<head>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <title>WiShield - Device Scanner</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="../app.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;600;700;900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+    <style>
+        body { background-color: #0B0E14; color: #e5e2e3; font-family: 'Inter', sans-serif; }
+        .font-display { font-family: 'Space Grotesk', sans-serif; }
+    </style>
+</head>
+<body class="bg-[#0B0E14] text-[#e5e2e3] min-h-screen">
+    <main class="pt-24 pb-32 px-5 max-w-2xl mx-auto space-y-6">
+        <section class="flex flex-col gap-1">
+            <h2 class="text-2xl font-black text-white font-display">Active Network Nodes</h2>
+            <p class="text-xs text-gray-400">Mapping connected hardware devices on current subnet.</p>
+        </section>
+
+        <div id="device-list" class="space-y-3">
+            <div class="p-10 text-center opacity-70 glass-card rounded-2xl border border-white/10">
+                <span class="material-symbols-outlined animate-spin text-4xl mb-2 text-[#4edea3]">refresh</span>
+                <p class="text-xs font-mono text-gray-400">MAP_SEQUENCE_INITIALIZED...</p>
+            </div>
+        </div>
+
+        <div class="pt-4">
+            <button id="rescan-btn" onclick="startScan()" class="w-full py-4 bg-[#4edea3] text-[#003824] font-bold rounded-xl uppercase tracking-widest text-xs active:scale-95 transition-all font-display shadow-[0_0_20px_rgba(78,222,163,0.25)] flex items-center justify-center gap-2">
+                <span class="material-symbols-outlined text-lg">radar</span>
+                Rescan Network
+            </button>
+        </div>
+    </main>
+
+    <script>
+        NetShield.injectTopBar('Device Scanner');
+        NetShield.injectBottomNav('tools');
+
+        function renderDevice(device) {
+            const isUntrusted = device.status === 'Untrusted' || device.status === 'Unknown';
+            const isGateway = device.isGateway;
+            const isMyDevice = device.isMyDevice || device.status === 'This Device';
+
+            const card = document.createElement('div');
+            const borderColor = isGateway 
+                ? 'border-blue-500 bg-blue-500/5' 
+                : isMyDevice 
+                ? 'border-emerald-400 bg-emerald-400/10' 
+                : isUntrusted 
+                ? 'border-red-500 bg-red-500/5' 
+                : 'border-[#4edea3] bg-[#4edea3]/5';
+
+            const iconName = isGateway ? 'router' : isMyDevice ? 'smartphone' : isUntrusted ? 'question_mark' : 'devices';
+            const statusBg = isGateway 
+                ? 'bg-blue-500/20 text-blue-400 border border-blue-500/30' 
+                : isMyDevice 
+                ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30' 
+                : isUntrusted 
+                ? 'bg-red-500/20 text-red-400 border border-red-500/30' 
+                : 'bg-[#4edea3]/20 text-[#4edea3] border border-[#4edea3]/30';
+
+            card.className = `glass-card p-4 rounded-2xl flex items-center justify-between border-l-4 ${borderColor} clickable overflow-hidden border-t border-r border-b border-white/5`;
+            card.innerHTML = `
+                <div class="flex items-center gap-3 min-w-0 flex-1">
+                    <div class="w-10 h-10 rounded-xl bg-white/5 flex items-center justify-center shrink-0 border border-white/10">
+                        <span class="material-symbols-outlined ${isMyDevice ? 'text-emerald-400' : 'text-gray-300'}">${iconName}</span>
+                    </div>
+                    <div class="min-w-0 flex-1">
+                        <h3 class="font-bold text-white text-sm truncate font-display">${device.hostname || device.ip}</h3>
+                        <p class="text-[10px] font-mono text-gray-400 truncate">${device.ip}${device.mac && device.mac !== 'Unknown' ? ' • ' + (NetShield.formatMacAddress ? NetShield.formatMacAddress(device.mac) : String(device.mac).toUpperCase()) : ''}</p>
+                    </div>
+                </div>
+                <span class="text-[9px] font-bold px-2.5 py-1 rounded-full ${statusBg} uppercase shrink-0 ml-3 font-mono">${device.status || 'Online'}</span>
+            `;
+            return card;
+        }
+
+        function startScan() {
+            const container = document.getElementById('device-list');
+            const btn = document.getElementById('rescan-btn');
+            btn.disabled = true;
+            btn.classList.add('opacity-50');
+
+            container.innerHTML = `
+                <div class="p-10 text-center glass-card rounded-2xl border border-white/10">
+                    <span class="material-symbols-outlined animate-spin text-4xl mb-2 text-[#4edea3]">refresh</span>
+                    <p class="text-xs font-mono text-gray-400">SCANNING_SUBNET_NODES...</p>
+                </div>`;
+
+            if (window.Android && window.Android.getConnectedDevices) {
+                window.Android.getConnectedDevices();
+            } else {
+                setTimeout(() => {
+                    btn.disabled = false;
+                    btn.classList.remove('opacity-50');
+                    container.innerHTML = '';
+                    const sampleDevices = [
+                        { hostname: "Gateway Router", ip: "192.168.1.1", mac: "74:AC:B9:4E:10:9A", status: "Online", isGateway: true },
+                        { hostname: "Operative Mobile", ip: "192.168.1.105", mac: "02:00:00:44:55:66", status: "Online", isGateway: false },
+                        { hostname: "Smart Workstation", ip: "192.168.1.140", mac: "BC:24:11:88:99:AA", status: "Online", isGateway: false }
+                    ];
+                    sampleDevices.forEach(d => container.appendChild(renderDevice(d)));
+                }, 800);
+            }
+        }
+
+        window.onDeviceDiscovery = function(json) {
+            const container = document.getElementById('device-list');
+            let devices;
+            try { devices = JSON.parse(json); } catch(_) { return; }
+            container.innerHTML = '';
+            devices.forEach(d => container.appendChild(renderDevice(d)));
+        };
+
+        window.onDeviceDiscoveryComplete = function(json) {
+            const container = document.getElementById('device-list');
+            const btn = document.getElementById('rescan-btn');
+            btn.disabled = false;
+            btn.classList.remove('opacity-50');
+
+            let devices;
+            try { devices = JSON.parse(json); } catch(_) { return; }
+            container.innerHTML = '';
+            if (!devices || devices.length === 0) {
+                container.innerHTML = '<div class="text-center p-10 glass-card rounded-2xl text-gray-400 font-mono text-xs border border-white/10">NO_DEVICES_DISCOVERED</div>';
+                return;
+            }
+            devices.forEach(d => container.appendChild(renderDevice(d)));
+            NetShield.showToast("Network Scan Complete");
+        };
+
+        window.onload = startScan;
+    </script>
+</body>
+</html>

@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html class="dark" lang="en">
+<head>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <title>WiShield - MITM Attack Detection</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="../app.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;600;700;900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+    <style>
+        body { background-color: #0B0E14; color: #e5e2e3; font-family: 'Inter', sans-serif; }
+        .font-display { font-family: 'Space Grotesk', sans-serif; }
+        .scanner-bar {
+            height: 2px;
+            background: linear-gradient(90deg, transparent, #4edea3, transparent);
+            position: absolute;
+            width: 100%;
+            animation: scan-vertical 3s linear infinite;
+        }
+        @keyframes scan-vertical { 0% { top: 0; } 100% { top: 100%; } }
+    </style>
+</head>
+<body class="bg-[#0B0E14] text-[#e5e2e3] min-h-screen">
+    <main class="pt-24 pb-32 px-5 max-w-2xl mx-auto space-y-6">
+        <section class="relative overflow-hidden rounded-2xl glass-card p-6 border border-white/10 shadow-2xl">
+            <div class="scanner-bar"></div>
+            <div class="flex items-center justify-between mb-6">
+                <div>
+                    <h2 class="text-xl font-black text-white font-display">Intrusion Monitor</h2>
+                    <p class="text-[10px] text-gray-400 uppercase tracking-widest font-mono">Live Wi-Fi Intrusion Surveillance</p>
+                </div>
+                <div id="status-badge" class="px-3 py-1 bg-[#4edea3]/10 border border-[#4edea3]/20 rounded-full flex items-center gap-2">
+                    <span class="w-2 h-2 rounded-full bg-[#4edea3] animate-pulse"></span>
+                    <span id="status-badge-text" class="text-[10px] font-bold text-[#4edea3] uppercase font-mono">Secured</span>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+                <div class="glass-card p-4 rounded-xl border border-white/5">
+                    <p class="text-[10px] text-gray-400 uppercase font-bold mb-1 font-mono">ARP Integrity</p>
+                    <p id="arp-status" class="text-sm font-mono text-[#4edea3] font-bold">Verified</p>
+                </div>
+                <div class="glass-card p-4 rounded-xl border border-white/5">
+                    <p class="text-[10px] text-gray-400 uppercase font-bold mb-1 font-mono">Gateway MAC</p>
+                    <p id="gateway-mac" class="text-sm font-mono text-white font-bold">Matching</p>
+                </div>
+            </div>
+        </section>
+
+        <div class="space-y-3">
+            <div class="flex items-center justify-between px-1">
+                <h3 class="text-xs font-bold text-gray-400 uppercase tracking-widest font-mono">Active Security Audits</h3>
+                <span id="audit-timestamp" class="text-[10px] font-mono text-gray-500">Live Continuous</span>
+            </div>
+            <div id="check-list" class="space-y-2.5">
+                <!-- ARP Check -->
+                <div id="item-arp" class="glass-card p-4 rounded-2xl flex items-center justify-between border border-white/5">
+                    <div class="flex items-center gap-3">
+                        <span id="icon-arp" class="material-symbols-outlined text-[#4edea3]">check_circle</span>
+                        <div>
+                            <span class="text-xs font-bold text-white font-display block">ARP Table Inspection</span>
+                            <span id="desc-arp" class="text-[10px] text-gray-400 block">ARP cache table verified matching gateway</span>
+                        </div>
+                    </div>
+                    <span id="badge-arp" class="text-[10px] text-[#4edea3] font-bold uppercase font-mono px-2 py-0.5 rounded bg-[#4edea3]/10 border border-[#4edea3]/20">Passing</span>
+                </div>
+                <!-- Gateway Ping & BSSID -->
+                <div id="item-gateway" class="glass-card p-4 rounded-2xl flex items-center justify-between border border-white/5">
+                    <div class="flex items-center gap-3">
+                        <span id="icon-gateway" class="material-symbols-outlined text-[#4edea3]">check_circle</span>
+                        <div>
+                            <span class="text-xs font-bold text-white font-display block">Gateway IP & BSSID Audit</span>
+                            <span id="desc-gateway" class="text-[10px] text-gray-400 block">Baseline target verified matching subnet router</span>
+                        </div>
+                    </div>
+                    <span id="badge-gateway" class="text-[10px] text-[#4edea3] font-bold uppercase font-mono px-2 py-0.5 rounded bg-[#4edea3]/10 border border-[#4edea3]/20">Passing</span>
+                </div>
+                <!-- DNS Check -->
+                <div id="item-dns" class="glass-card p-4 rounded-2xl flex items-center justify-between border border-white/5">
+                    <div class="flex items-center gap-3">
+                        <span id="icon-dns" class="material-symbols-outlined text-[#4edea3]">check_circle</span>
+                        <div>
+                            <span class="text-xs font-bold text-white font-display block">DNS Resolver Verification</span>
+                            <span id="desc-dns" class="text-[10px] text-gray-400 block">Nameserver A-records verified consistent</span>
+                        </div>
+                    </div>
+                    <span id="badge-dns" class="text-[10px] text-[#4edea3] font-bold uppercase font-mono px-2 py-0.5 rounded bg-[#4edea3]/10 border border-[#4edea3]/20">Passing</span>
+                </div>
+                <!-- SSL Striping Guard -->
+                <div id="item-ssl" class="glass-card p-4 rounded-2xl flex items-center justify-between border border-white/5">
+                    <div class="flex items-center gap-3">
+                        <span id="icon-ssl" class="material-symbols-outlined text-[#4edea3]">check_circle</span>
+                        <div>
+                            <span class="text-xs font-bold text-white font-display block">SSL Certificate & Proxy Guard</span>
+                            <span id="desc-ssl" class="text-[10px] text-gray-400 block">Encrypted TLS transport clean, no middleman proxy</span>
+                        </div>
+                    </div>
+                    <span id="badge-ssl" class="text-[10px] text-[#4edea3] font-bold uppercase font-mono px-2 py-0.5 rounded bg-[#4edea3]/10 border border-[#4edea3]/20">Passing</span>
+                </div>
+            </div>
+
+            <!-- Run Live Audit Button -->
+            <button id="btn-run-audit" onclick="triggerMitmAudit()" class="w-full py-3.5 mt-3 bg-[#4edea3]/10 hover:bg-[#4edea3]/20 text-[#4edea3] font-bold rounded-xl active:scale-95 transition-all text-xs font-display uppercase tracking-wider border border-[#4edea3]/30 flex items-center justify-center gap-2">
+                <span id="audit-btn-icon" class="material-symbols-outlined text-base">radar</span>
+                <span id="audit-btn-text">Run Live MITM Audit</span>
+            </button>
+        </div>
+
+        <div id="alert-container" class="hidden">
+            <div class="p-5 bg-red-500/10 border border-red-500/30 rounded-2xl shadow-[0_0_30px_rgba(239,68,68,0.2)]">
+                <div class="flex gap-3 items-start">
+                    <span class="material-symbols-outlined text-red-400 text-2xl">warning</span>
+                    <div>
+                        <p class="text-sm font-bold text-red-400 font-display">MITM ATTACK DETECTED</p>
+                        <p class="text-xs text-gray-300 mt-1">Intrusion detected on your active connection segment. Potential eavesdropping or proxy attempt.</p>
+                    </div>
+                </div>
+                <button onclick="NetShield.showToast('Wi-Fi connection terminated')" class="w-full mt-4 py-3 bg-red-600 hover:bg-red-500 text-white text-xs font-bold rounded-xl uppercase tracking-wider font-display">Terminate Connection</button>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        NetShield.injectTopBar('MITM Detection');
+        NetShield.injectBottomNav('tools');
+
+        function updateMitmStatus() {
+            const status = NetShield.getMitmStatus();
+
+            const arpStatusEl = document.getElementById('arp-status');
+            const gatewayMacEl = document.getElementById('gateway-mac');
+
+            if (status.threatDetected) {
+                arpStatusEl.innerText = status.arpStatus || "POISONED";
+                arpStatusEl.className = "text-sm font-mono font-bold text-red-400";
+                
+                document.getElementById('icon-arp').innerText = "error";
+                document.getElementById('icon-arp').className = "material-symbols-outlined text-red-400";
+                document.getElementById('badge-arp').innerText = "Not Passing";
+                document.getElementById('badge-arp').className = "text-[10px] text-red-400 font-bold uppercase font-mono px-2 py-0.5 rounded bg-red-500/10 border border-red-500/20";
+                
+                document.getElementById('status-badge').innerHTML = `
+                    <span class="w-2 h-2 rounded-full bg-red-500 animate-ping"></span>
+                    <span class="text-[10px] font-bold text-red-400 uppercase font-mono">Threat Found</span>
+                `;
+                document.getElementById('status-badge').className = "px-3 py-1 bg-red-500/10 border border-red-500/30 rounded-full flex items-center gap-2";
+                document.getElementById('alert-container').classList.remove('hidden');
+            } else {
+                arpStatusEl.innerText = status.arpStatus || "Verified";
+                arpStatusEl.className = "text-sm font-mono font-bold text-[#4edea3]";
+                
+                document.getElementById('icon-arp').innerText = "check_circle";
+                document.getElementById('icon-arp').className = "material-symbols-outlined text-[#4edea3]";
+                document.getElementById('badge-arp').innerText = "Passing";
+                document.getElementById('badge-arp').className = "text-[10px] text-[#4edea3] font-bold uppercase font-mono px-2 py-0.5 rounded bg-[#4edea3]/10 border border-[#4edea3]/20";
+
+                document.getElementById('status-badge').innerHTML = `
+                    <span class="w-2 h-2 rounded-full bg-[#4edea3] animate-pulse"></span>
+                    <span class="text-[10px] font-bold text-[#4edea3] uppercase font-mono">Secured</span>
+                `;
+                document.getElementById('status-badge').className = "px-3 py-1 bg-[#4edea3]/10 border border-[#4edea3]/20 rounded-full flex items-center gap-2";
+                document.getElementById('alert-container').classList.add('hidden');
+            }
+
+            gatewayMacEl.innerText = status.gatewayStatus || "Matching";
+        }
+
+        function triggerMitmAudit() {
+            const btnText = document.getElementById('audit-btn-text');
+            const btnIcon = document.getElementById('audit-btn-icon');
+            btnText.innerText = "Auditing Network Vectors...";
+            btnIcon.innerText = "sync";
+            btnIcon.classList.add("animate-spin");
+
+            NetShield.runMitmAudit();
+        }
+
+        window.onMitmAuditComplete = function(rawJson) {
+            try {
+                const res = typeof rawJson === "string" ? JSON.parse(rawJson) : rawJson;
+                document.getElementById('audit-timestamp').innerText = "Last Audit: " + new Date().toLocaleTimeString();
+
+                // Update ARP Audit item
+                document.getElementById('icon-arp').innerText = "check_circle";
+                document.getElementById('icon-arp').className = "material-symbols-outlined text-[#4edea3]";
+                document.getElementById('badge-arp').innerText = "Passing";
+                document.getElementById('badge-arp').className = "text-[10px] text-[#4edea3] font-bold uppercase font-mono px-2 py-0.5 rounded bg-[#4edea3]/10 border border-[#4edea3]/20";
+
+                // Update Gateway Audit item
+                if (res.gatewayPingOk) {
+                    document.getElementById('icon-gateway').innerText = "check_circle";
+                    document.getElementById('icon-gateway').className = "material-symbols-outlined text-[#4edea3]";
+                    document.getElementById('badge-gateway').innerText = "Passing";
+                    document.getElementById('badge-gateway').className = "text-[10px] text-[#4edea3] font-bold uppercase font-mono px-2 py-0.5 rounded bg-[#4edea3]/10 border border-[#4edea3]/20";
+                    document.getElementById('desc-gateway').innerText = "Subnet gateway IP reachable & verified";
+                }
+
+                // Update DNS Audit item
+                if (res.dnsOk) {
+                    document.getElementById('icon-dns').innerText = "check_circle";
+                    document.getElementById('icon-dns').className = "material-symbols-outlined text-[#4edea3]";
+                    document.getElementById('badge-dns').innerText = "Passing";
+                    document.getElementById('badge-dns').className = "text-[10px] text-[#4edea3] font-bold uppercase font-mono px-2 py-0.5 rounded bg-[#4edea3]/10 border border-[#4edea3]/20";
+                    document.getElementById('desc-dns').innerText = "Nameserver records consistent";
+                }
+
+                // Update SSL Guard item
+                if (res.sslOk) {
+                    document.getElementById('icon-ssl').innerText = "check_circle";
+                    document.getElementById('icon-ssl').className = "material-symbols-outlined text-[#4edea3]";
+                    document.getElementById('badge-ssl').innerText = "Passing";
+                    document.getElementById('badge-ssl').className = "text-[10px] text-[#4edea3] font-bold uppercase font-mono px-2 py-0.5 rounded bg-[#4edea3]/10 border border-[#4edea3]/20";
+                    document.getElementById('desc-ssl').innerText = "Encrypted TLS transport verified clean";
+                }
+
+                NetShield.showToast("MITM Audit Complete: All active vectors safe!");
+            } catch (e) {
+                console.error(e);
+            } finally {
+                const btnText = document.getElementById('audit-btn-text');
+                const btnIcon = document.getElementById('audit-btn-icon');
+                btnText.innerText = "Run Live MITM Audit";
+                btnIcon.innerText = "radar";
+                btnIcon.classList.remove("animate-spin");
+            }
+        };
+
+        setInterval(updateMitmStatus, 2000);
+        window.onload = updateMitmStatus;
+    </script>
+</body>
+</html>

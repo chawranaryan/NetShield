@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html class="dark" lang="en">
+<head>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <script src="../app.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700;900&amp;family=Inter:wght@300;400;500;600&amp;display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+    <style>
+        body { background-color: #0B0E14; color: #e5e2e3; font-family: 'Inter', sans-serif; }
+        .font-display { font-family: 'Space Grotesk', sans-serif; }
+    </style>
+</head>
+<body class="bg-[#0B0E14] text-[#e5e2e3] min-h-screen">
+<main class="pt-24 pb-32 px-5 max-w-2xl mx-auto">
+    <section class="mb-8">
+        <div class="grid grid-cols-2 gap-4">
+            <div class="glass-card p-4 rounded-xl">
+                <span class="text-[10px] text-gray-500 uppercase font-bold tracking-widest">Total Prevented</span>
+                <div class="flex items-end justify-between mt-1">
+                    <span id="total-prevented" class="font-display text-3xl font-bold text-[#4edea3]">0</span>
+                </div>
+            </div>
+            <div class="glass-card p-4 rounded-xl">
+                <span class="text-[10px] text-gray-500 uppercase font-bold tracking-widest">Critical</span>
+                <div class="flex items-end justify-between mt-1">
+                    <span id="critical-threats" class="font-display text-3xl font-bold text-red-400">0</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <div class="flex justify-between items-center mb-6">
+        <h2 class="text-xl font-bold font-display">Archive Logs</h2>
+        <button onclick="clearLogs()" class="text-[10px] font-bold text-red-400 uppercase tracking-widest clickable">Wipe Records</button>
+    </div>
+
+    <div id="history-list" class="space-y-4">
+        <!-- Logs injected here -->
+        <div class="p-12 text-center opacity-30 flex flex-col items-center gap-4">
+            <span class="material-symbols-outlined text-4xl">inventory_2</span>
+            <p class="text-xs font-mono tracking-widest">NO_ARCHIVE_DATA_FOUND</p>
+        </div>
+    </div>
+</main>
+
+<script>
+    NetShield.injectTopBar('History');
+    NetShield.injectBottomNav('history');
+
+    function renderHistory() {
+        if (!window.Android || !window.Android.getAttackHistory) return;
+        const history = JSON.parse(window.Android.getAttackHistory());
+        const container = document.getElementById('history-list');
+
+        if (history.length === 0) return;
+
+        container.innerHTML = '';
+        let criticalCount = 0;
+
+        history.forEach(item => {
+            if(item.color && item.color.includes('red')) criticalCount++;
+
+            const date = new Date(item.time);
+            const timeStr = date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+
+            const card = document.createElement('div');
+            card.className = 'glass-card p-4 rounded-xl flex items-center justify-between border-l-4 ' + (item.color === 'text-red-500' ? 'border-red-500' : 'border-emerald-500') + ' clickable';
+            card.onclick = () => NetShield.navigateTo('threat_details_screen');
+            card.innerHTML = `
+                <div class="flex gap-4 items-center">
+                    <span class="material-symbols-outlined ${item.color}">${item.icon}</span>
+                    <div>
+                        <h4 class="font-bold text-white text-sm">${item.event}</h4>
+                        <p class="text-[10px] text-gray-500 font-mono mt-0.5">${item.desc}</p>
+                    </div>
+                </div>
+                <div class="text-right">
+                    <p class="text-[10px] text-gray-500 font-mono">${timeStr}</p>
+                </div>
+            `;
+            container.appendChild(card);
+        });
+
+        document.getElementById('total-prevented').innerText = history.length;
+        document.getElementById('critical-threats').innerText = criticalCount;
+    }
+
+    function clearLogs() {
+        if (confirm("Confirm permanent deletion of security logs?")) {
+            if (window.Android && window.Android.clearAttackHistory) {
+                window.Android.clearAttackHistory();
+            } else {
+                NetShield.showToast("Wiping database...");
+                setTimeout(() => location.reload(), 500);
+            }
+        }
+    }
+
+    window.onHistoryCleared = function() {
+        document.getElementById('history-list').innerHTML = '<div class="p-12 text-center opacity-30 flex flex-col items-center gap-4"><span class="material-symbols-outlined text-4xl">inventory_2</span><p class="text-xs font-mono tracking-widest">NO_ARCHIVE_DATA_FOUND</p></div>';
+        document.getElementById('total-prevented').innerText = '0';
+        document.getElementById('critical-threats').innerText = '0';
+        NetShield.showToast("All logs cleared.");
+    };
+
+    window.onload = renderHistory;
+</script>
+</body></html>

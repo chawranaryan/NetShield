@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html class="dark" lang="en">
+<head>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <script src="../app.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&amp;family=Inter:wght@300;400;500;600&amp;display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+    <style>
+        .glass-panel {
+            background: rgba(20, 27, 38, 0.7);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+        .danger-glow {
+            box-shadow: 0 0 40px rgba(147, 0, 10, 0.3);
+        }
+        .crimson-pulse {
+            animation: pulse-red 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+        }
+        @keyframes pulse-red {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: .7; transform: scale(1.05); }
+        }
+        body { background-color: #0B0E14; color: #e5e2e3; font-family: 'Inter', sans-serif; }
+        .font-display { font-family: 'Space Grotesk', sans-serif; }
+    </style>
+</head>
+<body class="bg-[#0B0E14] text-[#e5e2e3] min-h-screen pb-32">
+<header class="fixed top-0 w-full z-50 flex justify-between items-center px-5 h-16 bg-[#0B0E14]/80 backdrop-blur-xl border-b border-white/10">
+    <div class="flex items-center gap-3">
+        <h1 class="text-xl font-black text-white tracking-widest uppercase font-display">NetShield</h1>
+    </div>
+    <button onclick="NetShield.navigateTo('notifications_list_screen')" class="w-10 h-10 flex items-center justify-center rounded-lg relative">
+        <span class="material-symbols-outlined text-slate-400">notifications</span>
+        <span class="absolute top-2 right-2 w-2 h-2 bg-red-500 rounded-full"></span>
+    </button>
+</header>
+<main class="pt-24 px-5 space-y-8 max-w-md mx-auto">
+    <section class="flex flex-col items-center justify-center py-4 text-center space-y-4">
+        <div class="relative">
+            <div class="w-32 h-32 rounded-full bg-red-900/30 border-2 border-red-500 flex items-center justify-center danger-glow crimson-pulse">
+                <span class="material-symbols-outlined text-[64px] text-red-500" style="font-variation-settings: 'FILL' 1;">warning</span>
+            </div>
+            <div class="absolute -top-2 -right-4 bg-red-600 text-white px-3 py-1 rounded-full text-[10px] font-bold shadow-lg uppercase">
+                CRITICAL
+            </div>
+        </div>
+        <div class="space-y-1">
+            <h2 class="text-2xl font-bold text-red-500 uppercase font-display">ATTACK DETECTED</h2>
+            <p class="text-sm text-gray-400 max-w-[280px] mx-auto">
+                Active intrusion attempt identified on your primary gateway.
+            </p>
+        </div>
+    </section>
+    <div class="glass-panel rounded-xl p-4 border-l-4 border-red-500 space-y-4">
+        <div class="flex justify-between items-start">
+            <div class="space-y-1">
+                <h3 class="text-lg font-bold text-white">MITM Attack in Progress</h3>
+                <p class="text-xs text-gray-400">Man-in-the-Middle detected via SSL Striping</p>
+            </div>
+            <span class="material-symbols-outlined text-red-500">security_update_warning</span>
+        </div>
+        <button onclick="NetShield.showToast('Severing Connections...')" class="w-full py-4 bg-red-600 text-white font-bold rounded-xl active:scale-95 transition-transform flex items-center justify-center gap-2">
+            <span class="material-symbols-outlined">block</span>
+            Disconnect Now
+        </button>
+    </div>
+</main>
+
+<nav class="fixed bottom-0 left-0 w-full z-50 flex justify-around items-center px-4 pb-6 pt-3 bg-[#141B26]/90 backdrop-blur-2xl border-t border-white/10 shadow-[0_-4px_20px_rgba(0,0,0,0.5)]">
+    <button onclick="NetShield.navigateTo('home_safe_status')" class="flex flex-col items-center justify-center text-red-400 font-bold bg-red-500/10 rounded-xl px-3 py-1">
+        <span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">home</span>
+        <span class="text-[10px] uppercase mt-1">Home</span>
+    </button>
+    <button onclick="NetShield.navigateTo('available_networks_list')" class="flex flex-col items-center justify-center text-slate-500">
+        <span class="material-symbols-outlined">radar</span>
+        <span class="text-[10px] uppercase mt-1">Scanning</span>
+    </button>
+    <button onclick="NetShield.navigateTo('dns_lookup_tool')" class="flex flex-col items-center justify-center text-slate-500">
+        <span class="material-symbols-outlined">construction</span>
+        <span class="text-[10px] uppercase mt-1">Tools</span>
+    </button>
+    <button onclick="NetShield.navigateTo('activity_logs_list')" class="flex flex-col items-center justify-center text-slate-500">
+        <span class="material-symbols-outlined">history</span>
+        <span class="text-[10px] uppercase mt-1">History</span>
+    </button>
+    <button onclick="NetShield.navigateTo('main_settings_screen')" class="flex flex-col items-center justify-center text-slate-500">
+        <span class="material-symbols-outlined">settings</span>
+        <span class="text-[10px] uppercase mt-1">Settings</span>
+    </button>
+</nav>
+</body></html>

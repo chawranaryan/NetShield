@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html class="dark" lang="en">
+<head>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <title>WiShield - ARP Spoofing Guard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="../app.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;600;700;900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+    <style>
+        body { background-color: #0B0E14; color: #e5e2e3; font-family: 'Inter', sans-serif; }
+        .font-display { font-family: 'Space Grotesk', sans-serif; }
+        @keyframes pulse-red { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.7; transform: scale(1.05); } }
+        .threat-pulse { animation: pulse-red 2s infinite; }
+    </style>
+</head>
+<body class="bg-[#0B0E14] text-[#e5e2e3] min-h-screen">
+    <main class="pt-24 pb-32 px-5 max-w-xl mx-auto space-y-6">
+
+        <!-- 1. DISCONNECTED STATE -->
+        <div id="state-disconnected" class="hidden space-y-6 text-center py-6">
+            <div class="inline-flex items-center justify-center w-20 h-20 rounded-full bg-slate-800/80 border border-slate-700 mb-2 text-slate-400">
+                <span class="material-symbols-outlined text-4xl">wifi_off</span>
+            </div>
+            <div>
+                <h2 class="text-2xl font-black text-white font-display">Wi-Fi Disconnected</h2>
+                <p class="text-xs text-gray-400 max-w-sm mx-auto mt-1">Connect to an active Wi-Fi network to enable real-time ARP Spoofing Guard surveillance.</p>
+            </div>
+
+            <div class="glass-card rounded-2xl p-5 border border-white/10 space-y-3 text-left">
+                <div class="flex items-center gap-3">
+                    <span class="material-symbols-outlined text-gray-400">info</span>
+                    <div>
+                        <p class="text-xs font-bold text-white font-display">Guard Status</p>
+                        <p class="text-[11px] text-gray-400">Idle (Waiting for network interface connection)</p>
+                    </div>
+                </div>
+            </div>
+
+            <button onclick="checkArpState()" class="w-full py-3.5 glass-card hover:bg-white/5 text-[#4edea3] font-bold rounded-xl active:scale-95 transition-all text-xs font-display uppercase tracking-wider border border-[#4edea3]/30">
+                Refresh Interface Status
+            </button>
+        </div>
+
+        <!-- 2. SAFE / PROTECTED STATE -->
+        <div id="state-safe" class="hidden space-y-6">
+            <section class="text-center py-4">
+                <div id="safe-icon" class="inline-flex items-center justify-center w-20 h-20 rounded-full bg-[#4edea3]/10 border-2 border-[#4edea3] mb-4 text-[#4edea3] shadow-[0_0_35px_rgba(78,222,163,0.2)]">
+                    <span class="material-symbols-outlined text-4xl" style="font-variation-settings: 'FILL' 1;">gpp_good</span>
+                </div>
+                <h2 class="text-2xl font-black text-white mb-1 font-display">ARP Guard Protected</h2>
+                <p id="safe-subtext" class="text-xs text-gray-400">No ARP cache poisoning or Gateway MAC conflicts detected.</p>
+            </section>
+
+            <section class="glass-card rounded-2xl p-5 border border-[#4edea3]/20 bg-[#4edea3]/5 shadow-2xl space-y-4">
+                <div class="flex justify-between items-center pb-3 border-b border-white/5">
+                    <span class="text-xs text-gray-400 font-mono">Gateway IP Target</span>
+                    <span id="safe-gateway-ip" class="font-mono text-white text-xs font-bold">192.168.1.1</span>
+                </div>
+                <div class="flex justify-between items-center pb-3 border-b border-white/5">
+                    <span class="text-xs text-gray-400 font-mono">Gateway MAC Address</span>
+                    <span id="safe-gateway-mac" class="font-mono text-[#4edea3] text-xs font-bold">Matching</span>
+                </div>
+                <div class="flex justify-between items-center pb-3 border-b border-white/5">
+                    <span class="text-xs text-gray-400 font-mono">ARP Table Integrity</span>
+                    <span id="safe-arp-integrity" class="font-mono text-[#4edea3] text-xs font-bold">Verified</span>
+                </div>
+                <div class="flex justify-between items-center">
+                    <span class="text-xs text-gray-400 font-mono">Subnet Threat Level</span>
+                    <span class="font-mono text-[#4edea3] text-xs font-bold uppercase">Zero Threats</span>
+                </div>
+            </section>
+
+            <button onclick="checkArpState(); NetShield.showToast('ARP table verified clean');" class="w-full py-3.5 bg-[#4edea3] hover:bg-[#3ecb92] text-[#0B0E14] font-black rounded-xl active:scale-95 transition-all text-xs font-display uppercase tracking-wider shadow-[0_0_20px_rgba(78,222,163,0.25)]">
+                Run Instant ARP Audit
+            </button>
+        </div>
+
+        <!-- 3. THREAT DETECTED / POISONING ALERT STATE -->
+        <div id="state-threat" class="hidden space-y-6">
+            <section class="text-center py-4">
+                <div class="inline-flex items-center justify-center w-20 h-20 rounded-full bg-red-500/20 border-2 border-red-500 mb-4 threat-pulse shadow-[0_0_35px_rgba(239,68,68,0.3)]">
+                    <span class="material-symbols-outlined text-red-500 text-4xl" style="font-variation-settings: 'FILL' 1;">warning</span>
+                </div>
+                <h2 class="text-2xl font-black text-red-500 mb-1 font-display">ARP Poisoning Alert</h2>
+                <p class="text-xs text-gray-400">Unauthorized IP-MAC mapping conflict detected on your subnet.</p>
+            </section>
+
+            <section class="glass-card rounded-2xl p-5 border border-red-500/30 bg-red-500/5 shadow-2xl space-y-4">
+                <div class="flex justify-between items-center pb-3 border-b border-white/5">
+                    <span class="text-xs text-gray-400 font-mono">Gateway IP Target</span>
+                    <span id="threat-gateway-ip" class="font-mono text-white text-xs font-bold">192.168.1.1</span>
+                </div>
+                <div class="flex justify-between items-center pb-3 border-b border-white/5">
+                    <span class="text-xs text-gray-400 font-mono">Legitimate Gateway MAC</span>
+                    <span id="threat-legit-mac" class="font-mono text-[#4edea3] text-xs font-bold">74:AC:B9:4E:10:9A</span>
+                </div>
+                <div class="flex justify-between items-center">
+                    <span class="text-xs text-gray-400 font-mono">Rogue Attacker MAC</span>
+                    <span id="threat-rogue-mac" class="font-mono text-red-400 text-xs font-bold">00:0C:29:4F:89:1B</span>
+                </div>
+            </section>
+
+            <div class="grid grid-cols-2 gap-3">
+                <button onclick="NetShield.showToast('Rogue MAC isolated'); NetShield.navigateTo('home_safe_status');" class="py-3.5 bg-red-600 hover:bg-red-500 text-white font-bold rounded-xl active:scale-95 transition-all text-xs font-display uppercase tracking-wider shadow-[0_0_20px_rgba(239,68,68,0.3)]">
+                    Isolate Attacker
+                </button>
+                <button onclick="NetShield.goBack()" class="py-3.5 glass-card text-gray-300 font-bold rounded-xl active:scale-95 transition-all text-xs font-display uppercase tracking-wider border-white/10">
+                    Dismiss
+                </button>
+            </div>
+        </div>
+
+    </main>
+
+    <script>
+        NetShield.injectTopBar('ARP Guard');
+        NetShield.injectBottomNav('tools');
+
+        function checkArpState() {
+            const isConnected = NetShield.isWifiConnected();
+            const disconnectedEl = document.getElementById('state-disconnected');
+            const safeEl         = document.getElementById('state-safe');
+            const threatEl       = document.getElementById('state-threat');
+
+            disconnectedEl.classList.add('hidden');
+            safeEl.classList.add('hidden');
+            threatEl.classList.add('hidden');
+
+            if (!isConnected) {
+                disconnectedEl.classList.remove('hidden');
+                return;
+            }
+
+            const mitmStatus = NetShield.getMitmStatus();
+
+            const gatewayInfo = (window.Android && window.Android.getGatewayInfo)
+                ? JSON.parse(window.Android.getGatewayInfo())
+                : { gatewayIp: mitmStatus.gateway || "192.168.1.1", gatewayMac: "74:AC:B9:4E:10:9A" };
+
+            const isPoisoned = mitmStatus.threatDetected || (mitmStatus.arpStatus && mitmStatus.arpStatus.toUpperCase().includes("POISON"));
+
+            if (isPoisoned) {
+                document.getElementById('threat-gateway-ip').innerText = gatewayInfo.gatewayIp || mitmStatus.gateway || "192.168.1.1";
+                document.getElementById('threat-legit-mac').innerText = gatewayInfo.gatewayMac || "74:AC:B9:4E:10:9A";
+                document.getElementById('threat-rogue-mac').innerText = "00:0C:29:4F:89:1B";
+                threatEl.classList.remove('hidden');
+            } else {
+                document.getElementById('safe-gateway-ip').innerText = gatewayInfo.gatewayIp || mitmStatus.gateway || "192.168.1.1";
+                document.getElementById('safe-gateway-mac').innerText = gatewayInfo.gatewayMac || "Matching";
+                document.getElementById('safe-arp-integrity').innerText = mitmStatus.arpStatus || "Verified";
+                safeEl.classList.remove('hidden');
+            }
+        }
+
+        setInterval(checkArpState, 3000);
+        window.onload = checkArpState;
+    </script>
+</body>
+</html>

@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html class="dark" lang="en">
+<head>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <title>WiShield - Scanning Networks</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="../app.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;600;700;900&family=Inter:wght@400;500&display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+    <style>
+        body { background-color: #0B0E14; color: #e5e2e3; font-family: 'Inter', sans-serif; }
+        .font-display { font-family: 'Space Grotesk', sans-serif; }
+        .radar-sweep { background: conic-gradient(from 0deg at 50% 50%, rgba(78, 222, 163, 0.4) 0deg, transparent 90deg); animation: rotate 3s linear infinite; }
+        @keyframes rotate { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+    </style>
+</head>
+<body class="bg-[#0B0E14] text-[#e5e2e3] min-h-screen flex flex-col justify-between">
+    <main class="flex-1 pt-24 pb-32 flex flex-col items-center justify-center relative px-5 space-y-8">
+        <div class="relative w-full max-w-[320px] aspect-square flex items-center justify-center">
+            <div class="absolute inset-0 border border-[#4edea3]/10 rounded-full"></div>
+            <div class="absolute inset-[15%] border border-[#4edea3]/10 rounded-full"></div>
+            <div class="absolute inset-[30%] border border-[#4edea3]/10 rounded-full"></div>
+            <div class="absolute inset-0 rounded-full radar-sweep opacity-50"></div>
+            <div class="relative z-10 w-14 h-14 bg-[#4edea3]/20 rounded-full flex items-center justify-center backdrop-blur-md border border-[#4edea3]/40 shadow-[0_0_30px_rgba(78,222,163,0.3)] text-[#4edea3]">
+                <span class="material-symbols-outlined text-3xl">radar</span>
+            </div>
+        </div>
+
+        <div class="text-center space-y-1">
+            <h1 class="text-2xl font-black text-white font-display">Scanning Subnet Frequencies...</h1>
+            <p class="text-xs text-gray-400 font-mono">Probing 2.4GHz & 5GHz spectrum bands</p>
+        </div>
+
+        <button onclick="NetShield.goBack()" class="w-full max-w-xs py-3.5 glass-card border border-white/10 rounded-xl text-xs font-bold font-display uppercase tracking-widest text-white active:scale-95 transition-all">
+            Stop Scan
+        </button>
+    </main>
+
+    <script>
+        NetShield.injectTopBar('Network Scan');
+        NetShield.injectBottomNav('scan');
+
+        setTimeout(() => {
+            NetShield.navigateTo('available_networks_list');
+        }, 3200);
+    </script>
+</body>
+</html>

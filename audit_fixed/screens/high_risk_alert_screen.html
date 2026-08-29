@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&amp;family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<style>
+        .glass-red { background: linear-gradient(135deg, rgba(147, 0, 10, 0.4) 0%, rgba(147, 0, 10, 0.1) 100%); backdrop-filter: blur(24px); border: 1px solid rgba(255, 180, 171, 0.2); }
+        .glow-red { box-shadow: 0 0 40px rgba(147, 0, 10, 0.4); }
+        body { background-color: #0B0E14; color: #e5e2e3; }
+    </style>
+</head>
+<body class="bg-background text-on-background min-h-screen flex flex-col items-center justify-center p-5">
+<div class="container mx-auto px-container-margin z-10 flex flex-col items-center text-center">
+    <div class="relative mb-8">
+        <div class="w-24 h-24 rounded-full bg-red-900/20 border-2 border-red-500 flex items-center justify-center relative glow-red">
+            <span class="material-symbols-outlined text-[48px] text-red-500" style="font-variation-settings: 'FILL' 1;">warning</span>
+        </div>
+    </div>
+    <div class="inline-flex items-center px-4 py-1 rounded-full bg-red-600 text-white mb-8 shadow-lg">
+        <span class="text-xs font-bold tracking-widest uppercase">High Risk</span>
+    </div>
+    <h1 class="text-3xl font-bold text-red-500 mb-4 leading-tight">Data Interception in Progress</h1>
+    <p class="text-sm text-gray-400 max-w-md mb-10">Our engine has detected an active Man-in-the-Middle (MITM) attempt on your connection.</p>
+    <div class="flex flex-col sm:flex-row gap-4 w-full max-w-md">
+        <button class="flex-1 bg-red-600 text-white py-4 rounded-xl font-bold uppercase tracking-wider">Disconnect</button>
+        <button class="flex-1 bg-gray-800 border border-gray-700 text-white py-4 rounded-xl font-bold uppercase tracking-wider">Secure</button>
+    </div>
+</div>
+</body></html>

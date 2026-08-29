@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html class="dark" lang="en">
+<head>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <title>WiShield - Export Activity Logs</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="../app.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;600;700;900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+    <style>
+        body { background-color: #0B0E14; color: #e5e2e3; font-family: 'Inter', sans-serif; }
+        .font-display { font-family: 'Space Grotesk', sans-serif; }
+    </style>
+</head>
+<body class="bg-[#0B0E14] text-[#e5e2e3] min-h-screen">
+    <main class="pt-24 pb-32 px-5 max-w-2xl mx-auto space-y-6">
+        <div class="space-y-1">
+            <h2 class="text-2xl font-black text-white font-display">Archival Protocols</h2>
+            <p class="text-xs text-gray-400">Generate encrypted audit logs for compliance & forensic analysis.</p>
+        </div>
+
+        <div class="glass-card rounded-2xl p-5 border border-white/10 flex items-center justify-between shadow-2xl">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-[#4edea3]/10 border border-[#4edea3]/20 flex items-center justify-center text-[#4edea3]">
+                    <span class="material-symbols-outlined">description</span>
+                </div>
+                <div>
+                    <p class="text-[10px] font-bold text-[#4edea3] uppercase font-mono">Ready to Export</p>
+                    <p id="event-count" class="text-sm font-mono text-white font-bold">2 security events recorded</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="space-y-3">
+            <h3 class="text-xs font-bold text-gray-400 uppercase tracking-widest px-1 font-mono">Select Export Format</h3>
+            <div class="grid grid-cols-3 gap-3">
+                <button onclick="selectFormat('PDF', this)" class="format-btn glass-card p-4 rounded-xl text-center border-white/10 font-mono text-xs font-bold text-white active:scale-95 transition-all">PDF</button>
+                <button onclick="selectFormat('CSV', this)" class="format-btn glass-card p-4 rounded-xl text-center border-[#4edea3] bg-[#4edea3]/10 font-mono text-xs font-bold text-[#4edea3] active:scale-95 transition-all">CSV</button>
+                <button onclick="selectFormat('JSON', this)" class="format-btn glass-card p-4 rounded-xl text-center border-white/10 font-mono text-xs font-bold text-white active:scale-95 transition-all">JSON</button>
+            </div>
+        </div>
+
+        <button onclick="handleExport()" class="w-full h-14 bg-[#4edea3] text-[#003824] font-bold rounded-xl flex items-center justify-center gap-2 active:scale-95 transition-all font-display text-xs uppercase tracking-widest shadow-[0_0_20px_rgba(78,222,163,0.25)]">
+            <span class="material-symbols-outlined text-lg">file_export</span>
+            Generate & Export Report
+        </button>
+    </main>
+
+    <script>
+        NetShield.injectTopBar('Export Logs');
+        NetShield.injectBottomNav('history');
+
+        let selectedFormat = 'CSV';
+
+        window.onload = function() {
+            const logs = (window.Android && window.Android.getActivityLogs)
+                ? JSON.parse(window.Android.getActivityLogs())
+                : NetShield.getActivityLogs();
+            document.getElementById('event-count').innerText = (logs.length || 0) + " total security events identified";
+        };
+
+        function selectFormat(fmt, el) {
+            selectedFormat = fmt;
+            document.querySelectorAll('.format-btn').forEach(btn => {
+                btn.classList.remove('border-[#4edea3]', 'bg-[#4edea3]/10', 'text-[#4edea3]');
+                btn.classList.add('border-white/10', 'text-white');
+            });
+            el.classList.add('border-[#4edea3]', 'bg-[#4edea3]/10', 'text-[#4edea3]');
+            el.classList.remove('border-white/10', 'text-white');
+        }
+
+        function handleExport() {
+            NetShield.exportLogs(selectedFormat);
+        }
+    </script>
+</body>
+</html>

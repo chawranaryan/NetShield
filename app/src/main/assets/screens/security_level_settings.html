@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html class="dark" lang="en">
+<head>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <title>WiShield - Security Level Settings</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="../app.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;600;700;900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+    <style>
+        body { background-color: #0B0E14; color: #e5e2e3; font-family: 'Inter', sans-serif; }
+        .font-display { font-family: 'Space Grotesk', sans-serif; }
+    </style>
+</head>
+<body class="bg-[#0B0E14] text-[#e5e2e3] min-h-screen">
+    <main class="pt-24 pb-32 px-5 max-w-2xl mx-auto space-y-6">
+        <div class="space-y-1">
+            <h2 class="text-2xl font-black text-white font-display">Security Level Policy</h2>
+            <p class="text-xs text-gray-400">Configure firewall sensitivity and heuristic surveillance engine.</p>
+        </div>
+
+        <div class="space-y-3">
+            <div class="glass-card p-5 rounded-2xl flex items-center justify-between border border-white/10">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-[#4edea3]/10 border border-[#4edea3]/20 flex items-center justify-center text-[#4edea3] shrink-0">
+                        <span class="material-symbols-outlined">shield_with_heart</span>
+                    </div>
+                    <div>
+                        <h4 class="font-bold text-white text-sm font-display">Real-Time Defense</h4>
+                        <p class="text-xs text-gray-400">Continuous background packet surveillance</p>
+                    </div>
+                </div>
+                <label class="relative inline-flex items-center cursor-pointer">
+                    <input type="checkbox" checked class="sr-only peer" onchange="NetShield.showToast('Security Policy Updated')">
+                    <div class="w-11 h-6 bg-gray-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-[#4edea3]"></div>
+                </label>
+            </div>
+
+            <div class="glass-card p-5 rounded-2xl flex items-center justify-between border border-white/10">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-yellow-500/10 border border-yellow-500/20 flex items-center justify-center text-yellow-400 shrink-0">
+                        <span class="material-symbols-outlined">radar</span>
+                    </div>
+                    <div>
+                        <h4 class="font-bold text-white text-sm font-display">Heuristic Analysis</h4>
+                        <p class="text-xs text-gray-400">Detect zero-day anomaly patterns</p>
+                    </div>
+                </div>
+                <label class="relative inline-flex items-center cursor-pointer">
+                    <input type="checkbox" checked class="sr-only peer" onchange="NetShield.showToast('Heuristic Engine Sensitivity Updated')">
+                    <div class="w-11 h-6 bg-gray-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-[#4edea3]"></div>
+                </label>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        NetShield.injectTopBar('Security Policy');
+        NetShield.injectBottomNav('settings');
+    </script>
+</body>
+</html>

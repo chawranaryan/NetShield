@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html class="dark" lang="en">
+<head>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <script src="../app.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700;900&amp;family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+    <style>
+        body { background-color: #0B0E14; color: #e5e2e3; font-family: 'Inter', sans-serif; }
+        .font-display { font-family: 'Space Grotesk', sans-serif; }
+    </style>
+</head>
+<body class="bg-[#0B0E14] text-[#e5e2e3] min-h-screen">
+<main class="pt-24 pb-32 px-5 max-w-2xl mx-auto">
+    <div class="mb-8">
+        <h1 class="text-3xl font-bold text-white font-display">Security Arsenal</h1>
+        <p class="text-sm text-gray-400">Advanced diagnostic and auditing utilities</p>
+    </div>
+
+    <div class="grid grid-cols-1 gap-4">
+        <!-- MITM Detection -->
+        <div onclick="NetShield.navigateTo('mitm_attack_detection_screen')" class="glass-card p-4 rounded-xl flex items-center justify-between clickable border-l-4 border-red-500/50">
+            <div class="flex items-center gap-4">
+                <div class="w-12 h-12 rounded-lg bg-red-500/10 flex items-center justify-center text-red-400 border border-red-500/20">
+                    <span class="material-symbols-outlined">security_update_warning</span>
+                </div>
+                <div>
+                    <h3 class="font-bold text-white">MITM Detection</h3>
+                    <p class="text-xs text-gray-500">Real-time WiFi intrusion monitoring</p>
+                </div>
+            </div>
+            <span class="material-symbols-outlined text-gray-600">chevron_right</span>
+        </div>
+
+        <!-- Device Scanner -->
+        <div onclick="NetShield.navigateTo('network_scanner_tool')" class="glass-card p-4 rounded-xl flex items-center justify-between clickable">
+            <div class="flex items-center gap-4">
+                <div class="w-12 h-12 rounded-lg bg-blue-500/10 flex items-center justify-center text-blue-400 border border-blue-500/20">
+                    <span class="material-symbols-outlined">devices</span>
+                </div>
+                <div>
+                    <h3 class="font-bold text-white">Device Scanner</h3>
+                    <p class="text-xs text-gray-500">Map all nodes on current segment</p>
+                </div>
+            </div>
+            <span class="material-symbols-outlined text-gray-600">chevron_right</span>
+        </div>
+
+        <!-- Port Scanner -->
+        <div onclick="NetShield.navigateTo('port_scanner_tool')" class="glass-card p-4 rounded-xl flex items-center justify-between clickable">
+            <div class="flex items-center gap-4">
+                <div class="w-12 h-12 rounded-lg bg-purple-500/10 flex items-center justify-center text-purple-400 border border-purple-500/20">
+                    <span class="material-symbols-outlined">door_open</span>
+                </div>
+                <div>
+                    <h3 class="font-bold text-white">Port Scanner</h3>
+                    <p class="text-xs text-gray-500">Audit open ports and services</p>
+                </div>
+            </div>
+            <span class="material-symbols-outlined text-gray-600">chevron_right</span>
+        </div>
+
+        <!-- DNS Lookup -->
+        <div onclick="NetShield.navigateTo('dns_lookup_tool')" class="glass-card p-4 rounded-xl flex items-center justify-between clickable">
+            <div class="flex items-center gap-4">
+                <div class="w-12 h-12 rounded-lg bg-[#4edea3]/10 flex items-center justify-center text-[#4edea3] border border-[#4edea3]/20">
+                    <span class="material-symbols-outlined">language</span>
+                </div>
+                <div>
+                    <h3 class="font-bold text-white">DNS Lookup</h3>
+                    <p class="text-xs text-gray-500">Query nameserver records</p>
+                </div>
+            </div>
+            <span class="material-symbols-outlined text-gray-600">chevron_right</span>
+        </div>
+
+        <!-- Ping Test -->
+        <div onclick="NetShield.navigateTo('ping_test_tool')" class="glass-card p-4 rounded-xl flex items-center justify-between clickable">
+            <div class="flex items-center gap-4">
+                <div class="w-12 h-12 rounded-lg bg-yellow-500/10 flex items-center justify-center text-yellow-400 border border-yellow-500/20">
+                    <span class="material-symbols-outlined">settings_input_antenna</span>
+                </div>
+                <div>
+                    <h3 class="font-bold text-white">Ping Test</h3>
+                    <p class="text-xs text-gray-500">Measure packet latency and jitter</p>
+                </div>
+            </div>
+            <span class="material-symbols-outlined text-gray-600">chevron_right</span>
+        </div>
+
+        <!-- Speed Test -->
+        <div onclick="NetShield.navigateTo('network_speed_latency_test')" class="glass-card p-4 rounded-xl flex items-center justify-between clickable">
+            <div class="flex items-center gap-4">
+                <div class="w-12 h-12 rounded-lg bg-orange-500/10 flex items-center justify-center text-orange-400 border border-orange-500/20">
+                    <span class="material-symbols-outlined">speed</span>
+                </div>
+                <div>
+                    <h3 class="font-bold text-white">Speed Test</h3>
+                    <p class="text-xs text-gray-500">Analyze upload/download throughput</p>
+                </div>
+            </div>
+            <span class="material-symbols-outlined text-gray-600">chevron_right</span>
+        </div>
+
+        <!-- IP & MAC Viewer -->
+        <div onclick="NetShield.navigateTo('ip_mac_address_viewer')" class="glass-card p-4 rounded-xl flex items-center justify-between clickable">
+            <div class="flex items-center gap-4">
+                <div class="w-12 h-12 rounded-lg bg-cyan-500/10 flex items-center justify-center text-cyan-400 border border-cyan-500/20">
+                    <span class="material-symbols-outlined">fingerprint</span>
+                </div>
+                <div>
+                    <h3 class="font-bold text-white">IP & MAC Viewer</h3>
+                    <p class="text-xs text-gray-500">View local and global identities</p>
+                </div>
+            </div>
+            <span class="material-symbols-outlined text-gray-600">chevron_right</span>
+        </div>
+    </div>
+</main>
+<script>
+    NetShield.injectTopBar('Tools');
+    NetShield.injectBottomNav('tools');
+</script>
+</body></html>

@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700;900&amp;family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<style>
+        .glass-card { background: rgba(20, 27, 38, 0.7); backdrop-filter: blur(20px); border: 1px solid rgba(255, 255, 255, 0.08); }
+        body { background-color: #0B0E14; color: #e5e2e3; }
+    </style>
+</head>
+<body class="bg-background text-on-background min-h-screen font-body-lg">
+<header class="fixed top-0 w-full z-50 flex justify-between items-center px-5 h-16 bg-[#0B0E14]/80 backdrop-blur-xl border-b border-white/10">
+    <div class="flex items-center gap-3">
+        <h1 class="text-xl font-black text-white tracking-widest uppercase font-display">NetShield</h1>
+    </div>
+</header>
+<main class="pt-24 pb-32 px-5 max-w-lg mx-auto">
+    <section class="mb-8 text-center">
+        <div class="inline-flex items-center gap-2 px-3 py-1 bg-red-500/10 border border-red-500/30 rounded-full mb-4">
+            <span class="w-2 h-2 rounded-full bg-red-500 animate-pulse"></span>
+            <span class="text-xs font-bold text-red-500 uppercase">Vulnerability Detected</span>
+        </div>
+        <h1 class="text-3xl font-bold mb-2">Recommended Actions</h1>
+        <p class="text-sm text-gray-400">System scan identified an unencrypted node. Select a protocol to mitigate risks.</p>
+    </section>
+    <div class="space-y-4">
+        <button class="w-full glass-card p-6 rounded-xl text-left border-green-500/20">
+            <h2 class="text-xl font-bold text-[#4edea3]">Secure Tunnel</h2>
+            <p class="text-sm text-gray-400 mt-2">Encrypt all traffic through our proprietary quantum-resistant tunnel.</p>
+        </button>
+        <button class="w-full glass-card p-6 rounded-xl text-left border-red-500/20">
+            <h2 class="text-xl font-bold text-red-500">Disconnect</h2>
+            <p class="text-sm text-gray-400 mt-2">Immediately terminate the connection to prevent data exfiltration.</p>
+        </button>
+    </div>
+</main>
+</body></html>
