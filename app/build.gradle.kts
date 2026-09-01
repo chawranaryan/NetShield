@@ -21,7 +21,7 @@ android {
     buildTypes {
         debug {
             // 10.0.2.2 is the emulator's alias for your dev machine's localhost (XAMPP).
-            buildConfigField("String", "API_BASE_URL", "\"http://10.181.230.195/netshield_db\"")
+            buildConfigField("String", "API_BASE_URL", "\"http://192.168.1.4/netshield_db\"")
         }
         release {
             isMinifyEnabled = false
@@ -29,7 +29,7 @@ android {
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
             )
-            buildConfigField("String", "API_BASE_URL", "\"http://10.181.230.195/netshield_db\"")
+            buildConfigField("String", "API_BASE_URL", "\"http://192.168.1.4/netshield_db\"")
         }
     }
     compileOptions {
