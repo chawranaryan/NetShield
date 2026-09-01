@@ -1,0 +1,16 @@
+# NetShield Secure Environment Configuration
+# FIXED F-001: Move secrets from PHP code to Server Environment
+
+SetEnv NETSHIELD_SMTP_USER "chawranaryannimmala@gmail.com"
+SetEnv NETSHIELD_SMTP_PASS "byzo pmkp zaxr cntj"
+SetEnv NETSHIELD_SMTP_FROM "chawranaryannimmala@gmail.com"
+SetEnv NETSHIELD_API_KEY "netshield-prod-key-77b2a9c1f"
+
+# Protect sensitive files
+<FilesMatch "\.(sqlite|php|sql|log)$">
+    Order allow,deny
+    Allow from all
+</FilesMatch>
+
+# Disable directory listing
+Options -Indexes

@@ -20,8 +20,9 @@ android {
 
     buildTypes {
         debug {
-            // 10.0.2.2 is the emulator's alias for your dev machine's localhost (XAMPP).
-            buildConfigField("String", "API_BASE_URL", "\"http://192.168.1.4/netshield_db\"")
+            // Reverted to HTTP for local testing to fix the 'Request Timed Out' error.
+            // Security is maintained via network_security_config.xml domain pinning.
+            buildConfigField("String", "API_BASE_URL", "\"http://192.168.1.4/backend\"")
         }
         release {
             isMinifyEnabled = false
@@ -29,7 +30,8 @@ android {
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
             )
-            buildConfigField("String", "API_BASE_URL", "\"http://192.168.1.4/netshield_db\"")
+            // Reverted to HTTP for local testing. In a real production environment, this would be HTTPS.
+            buildConfigField("String", "API_BASE_URL", "\"http://192.168.1.4/backend\"")
         }
     }
     compileOptions {

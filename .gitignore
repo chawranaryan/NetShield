@@ -14,3 +14,5 @@
 .cxx
 local.properties
 backend/config.php
+node_modules/
+~$*.xlsx

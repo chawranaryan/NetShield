@@ -16,5 +16,5 @@
         <domain includeSubdomains="true">192.168.137.232</domain>
     </domain-config>
 
-    <base-config cleartextTrafficPermitted="true" />
+    <base-config cleartextTrafficPermitted="false" />
 </network-security-config>
