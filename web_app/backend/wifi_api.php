@@ -18,67 +18,15 @@ $json = file_get_contents('php://input');
 $data = json_decode($json, true) ?: $_POST;
 
 $action = $data['action'] ?? $_GET['action'] ?? 'get_scans';
-$scans  = $data['scans'] ?? [];
-$email  = $data['email'] ?? $data['user_email'] ?? $_GET['email'] ?? 'anonymous';
+$scans = $data['scans'] ?? [];
+$email = $data['email'] ?? $data['user_email'] ?? $_GET['email'] ?? 'anonymous';
 
-// Helper function to seed default realistic Wi-Fi scan records if table is empty
-function seed_default_wifi_scans($db, $conn) {
-    $defaults = [
-        ['ssid' => 'Airtel_Jo_dhara',       'bssid' => 'C4:6E:1F:8A:2B:4C', 'vendor' => 'TP-Link Tech',    'rssi' => -48, 'band' => '5 GHz',   'channel' => 60,  'security' => 'WPA2/WPA3-Personal', 'is_rogue' => 0],
-        ['ssid' => 'NetShield_Corp_5G',    'bssid' => '00:25:9C:33:44:55', 'vendor' => 'Cisco Systems',   'rssi' => -52, 'band' => '5 GHz',   'channel' => 36,  'security' => 'WPA3-Enterprise', 'is_rogue' => 0],
-        ['ssid' => 'TP-Link_WiFi6_Pro',    'bssid' => 'C4:6E:1F:8A:2B:4C', 'vendor' => 'TP-Link Tech',    'rssi' => -58, 'band' => '5 GHz',   'channel' => 60,  'security' => 'WPA2-PSK',        'is_rogue' => 0],
-        ['ssid' => 'Cisco_Guest_Secure',   'bssid' => '00:25:9C:33:44:99', 'vendor' => 'Cisco Systems',   'rssi' => -65, 'band' => '2.4 GHz', 'channel' => 6,   'security' => 'WPA2-PSK',        'is_rogue' => 0],
-        ['ssid' => 'Xfinitywifi_Public',   'bssid' => 'A4:B2:C8:D9:E0:11', 'vendor' => 'Arris Solutions', 'rssi' => -72, 'band' => '2.4 GHz', 'channel' => 11,  'security' => 'Open',            'is_rogue' => 0],
-        ['ssid' => 'Linksys_Mesh_5GHz',    'bssid' => '58:D5:6E:12:34:56', 'vendor' => 'Linksys USA',     'rssi' => -52, 'band' => '5 GHz',   'channel' => 149, 'security' => 'WPA3',            'is_rogue' => 0],
-        ['ssid' => 'NetShield_Corp_Rogue', 'bssid' => 'FA:8E:1F:90:33:11', 'vendor' => 'Generic EvilTwin','rssi' => -45, 'band' => '2.4 GHz', 'channel' => 1,   'security' => 'Open',            'is_rogue' => 1]
-    ];
+// Helper functions for MAC and OUI lookup
 
-    foreach ($defaults as $ap) {
-        if (isset($db)) {
-            $stmt = $db->prepare("INSERT INTO wifi_scans (user_email, ssid, bssid, vendor, rssi, band, channel, security, is_rogue) VALUES ('system', ?, ?, ?, ?, ?, ?, ?, ?)");
-            $stmt->execute([$ap['ssid'], $ap['bssid'], $ap['vendor'], $ap['rssi'], $ap['band'], $ap['channel'], $ap['security'], $ap['is_rogue']]);
-        } elseif (isset($conn) && $conn && !$conn->connect_error) {
-            $stmt = $conn->prepare("INSERT INTO wifi_scans (user_email, ssid, bssid, vendor, rssi, band, channel, security, is_rogue) VALUES ('system', ?, ?, ?, ?, ?, ?, ?, ?)");
-            if ($stmt) {
-                $stmt->bind_param("sssisisi", $ap['ssid'], $ap['bssid'], $ap['vendor'], $ap['rssi'], $ap['band'], $ap['channel'], $ap['security'], $ap['is_rogue']);
-                $stmt->execute();
-            }
-        }
-    }
-}
-
-function get_real_system_mac_fallback($seedStr = '') {
-    if (function_exists('exec')) {
-        $getmacOut = [];
-        @exec('getmac /fo csv /v', $getmacOut);
-        if (!empty($getmacOut)) {
-            foreach ($getmacOut as $line) {
-                if (preg_match('/([0-9A-Fa-f]{2}[:-][0-9A-Fa-f]{2}[:-][0-9A-Fa-f]{2}[:-][0-9A-Fa-f]{2}[:-][0-9A-Fa-f]{2}[:-][0-9A-Fa-f]{2})/', $line, $m)) {
-                    $mac = strtoupper(str_replace('-', ':', $m[1]));
-                    if ($mac !== '00:00:00:00:00:00' && $mac !== 'FF:FF:FF:FF:FF:FF' && $mac !== '00:11:22:33:44:55') {
-                        return $mac;
-                    }
-                }
-            }
-        }
-        $ipconfigOut = [];
-        @exec('ipconfig /all', $ipconfigOut);
-        if (!empty($ipconfigOut)) {
-            foreach ($ipconfigOut as $line) {
-                if (preg_match('/Physical Address[.\s]*:\s*([0-9A-Fa-f]{2}[:-][0-9A-Fa-f]{2}[:-][0-9A-Fa-f]{2}[:-][0-9A-Fa-f]{2}[:-][0-9A-Fa-f]{2}[:-][0-9A-Fa-f]{2})/i', $line, $m)) {
-                    $mac = strtoupper(str_replace('-', ':', $m[1]));
-                    if ($mac !== '00:00:00:00:00:00' && $mac !== 'FF:FF:FF:FF:FF:FF' && $mac !== '00:11:22:33:44:55') {
-                        return $mac;
-                    }
-                }
-            }
-        }
-    }
-    return null;
-}
-
-function get_gateway_mac_from_arp($gatewayIp) {
-    if (empty($gatewayIp) || !function_exists('exec')) return null;
+function get_gateway_mac_from_arp($gatewayIp)
+{
+    if (empty($gatewayIp) || !function_exists('exec'))
+        return null;
     $arpOut = [];
     @exec('arp -a', $arpOut);
     if (!empty($arpOut)) {
@@ -93,15 +41,27 @@ function get_gateway_mac_from_arp($gatewayIp) {
             }
         }
     }
-    return null;
+    return $mac;
 }
 
-function lookup_oui_vendor_php($bssid) {
-    if (empty($bssid)) return 'Generic AP';
+function lookup_oui_vendor_php($bssid)
+{
+    if (empty($bssid))
+        return 'Generic AP';
     $prefix = strtoupper(substr(str_replace([':', '-'], '', $bssid), 0, 6));
     $vendors = [
         '001122' => 'Cisco Systems',
         'C46E1F' => 'TP-Link Tech',
+        'F05791' => 'TP-Link Tech',
+        '4C5935' => 'TP-Link Tech',
+        'E894F6' => 'TP-Link Tech',
+        '18A6F7' => 'TP-Link Tech',
+        '50C7BF' => 'TP-Link Tech',
+        'E848B8' => 'TP-Link Tech',
+        'B04E26' => 'TP-Link Tech',
+        '98254A' => 'TP-Link Tech',
+        '941865' => 'TP-Link Tech',
+        'BC515F' => 'TP-Link Tech',
         'A4B2C8' => 'Arris Solutions',
         '58D56E' => 'Linksys USA',
         '005056' => 'VMware Inc.',
@@ -126,7 +86,8 @@ function lookup_oui_vendor_php($bssid) {
     return $vendors[$prefix] ?? 'Generic Access Point';
 }
 
-function scan_real_wifi_networks() {
+function scan_real_wifi_networks()
+{
     $scans = [];
     if (!function_exists('exec')) {
         return $scans;
@@ -138,7 +99,7 @@ function scan_real_wifi_networks() {
     if (!empty($output)) {
         $currentSsid = null;
         $currentAuth = 'WPA2-PSK';
-        $currentAp   = null;
+        $currentAp = null;
 
         foreach ($output as $line) {
             $line = trim($line);
@@ -146,31 +107,31 @@ function scan_real_wifi_networks() {
                 if ($currentAp && !empty($currentAp['ssid'])) {
                     $scans[] = $currentAp;
                 }
-                $ssidName    = trim($m[1]);
+                $ssidName = trim($m[1]);
                 $currentSsid = !empty($ssidName) ? $ssidName : '[Hidden Network]';
                 $currentAuth = 'WPA2-PSK';
-                $currentAp   = null;
+                $currentAp = null;
             } elseif (preg_match('/^Authentication\s*:\s*(.*)$/i', $line, $m)) {
                 $currentAuth = trim($m[1]);
             } elseif (preg_match('/^BSSID\s+\d+\s*:\s*(.*)$/i', $line, $m)) {
                 if ($currentAp && !empty($currentAp['ssid'])) {
                     $scans[] = $currentAp;
                 }
-                $bssid  = strtoupper(str_replace('-', ':', trim($m[1])));
+                $bssid = strtoupper(str_replace('-', ':', trim($m[1])));
                 $vendor = lookup_oui_vendor_php($bssid);
                 $currentAp = [
-                    'ssid'         => $currentSsid,
-                    'bssid'        => $bssid,
-                    'vendor'       => $vendor,
-                    'rssi'         => -65,
-                    'band'         => '2.4 GHz',
-                    'channel'      => 6,
+                    'ssid' => $currentSsid,
+                    'bssid' => $bssid,
+                    'vendor' => $vendor,
+                    'rssi' => -65,
+                    'band' => '2.4 GHz',
+                    'channel' => 6,
                     'channelWidth' => '20 MHz',
-                    'security'     => $currentAuth,
-                    'is_rogue'     => 0
+                    'security' => $currentAuth,
+                    'is_rogue' => 0
                 ];
             } elseif ($currentAp && preg_match('/^Signal\s*:\s*(\d+)%/i', $line, $m)) {
-                $sigPct            = (int)$m[1];
+                $sigPct = (int) $m[1];
                 $currentAp['rssi'] = round(($sigPct / 2) - 100);
             } elseif ($currentAp && preg_match('/^Radio type\s*:\s*(.*)$/i', $line, $m)) {
                 $radio = trim($m[1]);
@@ -182,7 +143,7 @@ function scan_real_wifi_networks() {
                     $currentAp['channelWidth'] = '20 MHz';
                 }
             } elseif ($currentAp && preg_match('/^Channel\s*:\s*(\d+)/i', $line, $m)) {
-                $ch                   = (int)$m[1];
+                $ch = (int) $m[1];
                 $currentAp['channel'] = $ch;
                 $currentAp['frequency'] = ($ch > 14) ? (5000 + $ch * 5) . " MHz" : (2407 + $ch * 5) . " MHz";
                 if ($ch > 14) {
@@ -199,11 +160,12 @@ function scan_real_wifi_networks() {
     // Also get active connected Wi-Fi interface details
     @exec('netsh wlan show interfaces', $wlanOutput);
     if (!empty($wlanOutput)) {
-        $connSsid  = null;
+        $connSsid = null;
         $connBssid = null;
-        $connRssi  = -50;
-        $connChan  = 36;
-        $connAuth  = 'WPA2/WPA3-Enterprise';
+        $physMac = null;
+        $connRssi = -50;
+        $connChan = 36;
+        $connAuth = 'WPA2/WPA3-Enterprise';
 
         foreach ($wlanOutput as $line) {
             if (preg_match('/^\s*SSID\s*:\s*(.+)$/i', $line, $m) && !preg_match('/BSSID/i', $line)) {
@@ -211,38 +173,51 @@ function scan_real_wifi_networks() {
             }
             if (preg_match('/^\s*BSSID\s*:\s*(.+)$/i', $line, $m)) {
                 $foundBssid = strtoupper(str_replace('-', ':', trim($m[1])));
-                if (!empty($foundBssid) && $foundBssid !== '00:00:00:00:00:00') {
+                if (!empty($foundBssid) && $foundBssid !== '00:00:00:00:00:00' && $foundBssid !== '00:11:22:33:44:55') {
                     $connBssid = $foundBssid;
                 }
             }
+            if (preg_match('/^\s*Physical address\s*:\s*(.+)$/i', $line, $m)) {
+                $foundPhys = strtoupper(str_replace('-', ':', trim($m[1])));
+                if (!empty($foundPhys) && $foundPhys !== '00:00:00:00:00:00' && $foundPhys !== '00:11:22:33:44:55') {
+                    $physMac = $foundPhys;
+                }
+            }
             if (preg_match('/^\s*Signal\s*:\s*(\d+)%/i', $line, $m)) {
-                $sigPct   = (int)$m[1];
+                $sigPct = (int) $m[1];
                 $connRssi = round(($sigPct / 2) - 100);
             }
             if (preg_match('/^\s*Channel\s*:\s*(\d+)/i', $line, $m)) {
-                $connChan = (int)$m[1];
+                $connChan = (int) $m[1];
             }
             if (preg_match('/^\s*Authentication\s*:\s*(.+)$/i', $line, $m)) {
                 $connAuth = trim($m[1]);
             }
         }
 
+        // If BSSID was not reported directly by wlan interface output, look up BSSID from scanned networks matching SSID
+        if (empty($connBssid) && !empty($connSsid)) {
+            foreach ($scans as $ap) {
+                if (strtolower($ap['ssid']) === strtolower($connSsid) && !empty($ap['bssid']) && $ap['bssid'] !== 'N/A') {
+                    $connBssid = $ap['bssid'];
+                    break;
+                }
+            }
+        }
+
         if (!empty($connSsid)) {
             $alreadyIncluded = false;
             foreach ($scans as &$ap) {
-                if ($ap['ssid'] === $connSsid) {
+                if (strtolower($ap['ssid']) === strtolower($connSsid)) {
                     $ap['is_connected'] = 1;
-                    if (!empty($connBssid)) {
+                    if (!empty($connBssid) && $connBssid !== 'N/A') {
                         $ap['bssid'] = $connBssid;
                     }
                     $alreadyIncluded = true;
                     break;
                 }
             }
-            if (!$alreadyIncluded) {
-                if (empty($connBssid)) {
-                    $connBssid = 'N/A';
-                }
+            if (!$alreadyIncluded && !empty($connBssid) && $connBssid !== 'N/A') {
                 array_unshift($scans, [
                     'ssid'         => $connSsid,
                     'bssid'        => $connBssid,
@@ -261,7 +236,8 @@ function scan_real_wifi_networks() {
     return $scans;
 }
 
-function verify_bssid_signature($bssid) {
+function verify_bssid_signature($bssid)
+{
     if (empty($bssid) || $bssid === '00:00:00:00:00:00' || $bssid === 'FF:FF:FF:FF:FF:FF' || $bssid === '00:11:22:33:44:55') {
         return [
             "valid" => false,
@@ -312,7 +288,8 @@ function verify_bssid_signature($bssid) {
 }
 
 // Helper function to persist/sync Wi-Fi scan records to database
-function save_wifi_scans_to_db($scansList, $emailAddr = 'anonymous') {
+function save_wifi_scans_to_db($scansList, $emailAddr = 'anonymous')
+{
     global $conn;
     $insertedCount = 0;
     if (!is_array($scansList) || empty($scansList)) {
@@ -320,16 +297,17 @@ function save_wifi_scans_to_db($scansList, $emailAddr = 'anonymous') {
     }
 
     foreach ($scansList as $ap) {
-        if (!is_array($ap) && !is_object($ap)) continue;
-        $ap = (array)$ap;
-        $ssid     = $ap['ssid'] ?? 'Unknown';
-        $bssid    = $ap['bssid'] ?? 'N/A';
-        $vendor   = $ap['vendor'] ?? lookup_oui_vendor_php($bssid);
-        $rssi     = (int)($ap['rssi'] ?? -70);
-        $band     = $ap['band'] ?? '2.4 GHz';
-        $channel  = (int)($ap['channel'] ?? 1);
+        if (!is_array($ap) && !is_object($ap))
+            continue;
+        $ap = (array) $ap;
+        $ssid = $ap['ssid'] ?? 'Unknown';
+        $bssid = $ap['bssid'] ?? 'N/A';
+        $vendor = $ap['vendor'] ?? lookup_oui_vendor_php($bssid);
+        $rssi = (int) ($ap['rssi'] ?? -70);
+        $band = $ap['band'] ?? '2.4 GHz';
+        $channel = (int) ($ap['channel'] ?? 1);
         $security = $ap['security'] ?? 'WPA2';
-        $isRogue  = !empty($ap['isRogueCandidate']) || !empty($ap['is_rogue']) ? 1 : 0;
+        $isRogue = !empty($ap['isRogueCandidate']) || !empty($ap['is_rogue']) ? 1 : 0;
         $userEmail = !empty($emailAddr) && $emailAddr !== 'anonymous' ? $emailAddr : ($ap['user_email'] ?? $ap['email'] ?? 'anonymous');
 
         try {
@@ -377,28 +355,29 @@ if ($action === 'get_scans' || $action === 'get_wifi_list') {
     if (!empty($results)) {
         foreach ($results as $ap) {
             $bssidVal = $ap['bssid'] ?? '';
+            $isConn = !empty($ap['is_connected']) || !empty($ap['isYou']);
             if (empty($bssidVal) || $bssidVal === '00:11:22:33:44:55') {
                 $bssidVal = 'N/A';
             }
             $formattedScans[] = [
-                'ssid'            => $ap['ssid'] ?? 'Network',
-                'bssid'           => $bssidVal,
-                'network_type'    => $ap['network_type'] ?? 'Wi-Fi',
-                'public_ip'       => $ap['public_ip'] ?? '',
+                'ssid' => $ap['ssid'] ?? 'Network',
+                'bssid' => $bssidVal,
+                'network_type' => $ap['network_type'] ?? 'Wi-Fi',
+                'public_ip' => $ap['public_ip'] ?? '',
                 'internet_status' => !empty($ap['is_connected']) ? 'Connected' : 'Available',
-                'security'        => $ap['security'] ?? 'WPA2',
-                'rssi'            => (int)($ap['rssi'] ?? -65),
-                'band'            => $ap['band'] ?? '2.4 GHz',
-                'channel'         => (int)($ap['channel'] ?? 6),
-                'is_connected'    => !empty($ap['is_connected']) ? 1 : 0
+                'security' => $ap['security'] ?? 'WPA2',
+                'rssi' => (int) ($ap['rssi'] ?? -65),
+                'band' => $ap['band'] ?? '2.4 GHz',
+                'channel' => (int) ($ap['channel'] ?? 6),
+                'is_connected' => !empty($ap['is_connected']) ? 1 : 0
             ];
         }
     }
 
     echo json_encode([
         "success" => true,
-        "scans"   => $formattedScans,
-        "count"   => count($formattedScans),
+        "scans" => $formattedScans,
+        "count" => count($formattedScans),
         "message" => "Fetched real-time Wi-Fi network spectrum scans from hardware."
     ]);
 } elseif ($action === 'sync_scan') {
@@ -408,22 +387,22 @@ if ($action === 'get_scans' || $action === 'get_wifi_list') {
     echo json_encode([
         "success" => true,
         "recommended24Ghz" => "Channel 1 & Channel 6 (Lowest Overlap)",
-        "recommended5Ghz"  => "Channel 60 & Channel 36 (Zero Crowding)",
-        "optimalBands"     => ["5 GHz", "6 GHz Wi-Fi 6E"]
+        "recommended5Ghz" => "Channel 60 & Channel 36 (Zero Crowding)",
+        "optimalBands" => ["5 GHz", "6 GHz Wi-Fi 6E"]
     ]);
 } elseif ($action === 'get_connected_network') {
-    $ssid      = null;
-    $bssid     = null;
-    $physMac   = null;
-    $vendor    = 'N/A';
-    $rssi      = 0;
-    $band      = 'N/A';
-    $channel   = 0;
-    $security  = 'None';
-    $localIp   = null;
-    $gateway   = null;
-    $subnet    = null;
-    $dns       = null;
+    $ssid = null;
+    $bssid = null;
+    $physMac = null;
+    $vendor = 'N/A';
+    $rssi = 0;
+    $band = 'N/A';
+    $channel = 0;
+    $security = 'None';
+    $localIp = null;
+    $gateway = null;
+    $subnet = null;
+    $dns = null;
     $linkSpeed = '0 Mbps';
     $isConnected = false;
 
@@ -456,11 +435,11 @@ if ($action === 'get_scans' || $action === 'get_wifi_list') {
                     }
                 }
                 if (preg_match('/^\s*Signal\s*:\s*(\d+)%/i', $line, $m)) {
-                    $sigPct = (int)$m[1];
-                    $rssi   = round(($sigPct / 2) - 100);
+                    $sigPct = (int) $m[1];
+                    $rssi = round(($sigPct / 2) - 100);
                 }
                 if (preg_match('/^\s*Channel\s*:\s*(\d+)/i', $line, $m)) {
-                    $channel = (int)$m[1];
+                    $channel = (int) $m[1];
                 }
                 if (preg_match('/^\s*Radio type\s*:\s*(.+)$/i', $line, $m)) {
                     $radio = trim($m[1]);
@@ -511,59 +490,47 @@ if ($action === 'get_scans' || $action === 'get_wifi_list') {
         }
     }
 
-    if (empty($bssid) && !empty($gateway)) {
-        $gwMac = get_gateway_mac_from_arp($gateway);
-        if (!empty($gwMac)) {
-            $bssid = $gwMac;
+    if (empty($bssid)) {
+        if (!empty($gateway)) {
+            $gwMac = get_gateway_mac_from_arp($gateway);
+            if (!empty($gwMac)) {
+                $bssid = $gwMac;
+            }
+        }
+        if (empty($bssid) && !empty($ssid)) {
+            $scannedList = scan_real_wifi_networks();
+            foreach ($scannedList as $ap) {
+                if (strtolower($ap['ssid']) === strtolower($ssid) && !empty($ap['bssid']) && $ap['bssid'] !== 'N/A') {
+                    $bssid = $ap['bssid'];
+                    break;
+                }
+            }
         }
     }
 
     if (empty($ssid) && empty($localIp) && !$isConnected) {
         echo json_encode([
-            "success"          => true,
-            "connected"        => false,
-            "ssid"             => "Disconnected",
-            "bssid"            => "N/A",
-            "bssid_signature"  => ["valid" => false, "status" => "Offline / Disconnected", "badge" => "OFFLINE", "details" => "No active Wi-Fi connection"],
-            "bssid_valid"      => false,
+            "success" => true,
+            "connected" => false,
+            "ssid" => "Disconnected",
+            "bssid" => "N/A",
+            "bssid_signature" => ["valid" => false, "status" => "Offline / Disconnected", "badge" => "OFFLINE", "details" => "No active Wi-Fi connection"],
+            "bssid_valid" => false,
             "bssid_status_lbl" => "OFFLINE",
-            "vendor"           => "N/A",
-            "rssi"             => 0,
-            "band"             => "N/A",
-            "channel"          => 0,
-            "security"         => "None",
-            "local_ip"         => "N/A",
-            "gateway_ip"       => "N/A",
-            "subnet_mask"      => "N/A",
-            "dns_servers"      => "N/A",
-            "link_speed"       => "0 Mbps"
+            "vendor" => "N/A",
+            "rssi" => 0,
+            "band" => "N/A",
+            "channel" => 0,
+            "security" => "None",
+            "local_ip" => "N/A",
+            "gateway_ip" => "N/A",
+            "subnet_mask" => "N/A",
+            "dns_servers" => "N/A",
+            "link_speed" => "0 Mbps"
         ]);
         exit;
     }
 
-    $bssidSig = !empty($bssid) ? verify_bssid_signature($bssid) : ["valid" => false, "status" => "No BSSID", "badge" => "N/A", "details" => "No active BSSID"];
-    $vendor   = !empty($bssid) ? lookup_oui_vendor_php($bssid) : 'Generic Access Point';
-
-    echo json_encode([
-        "success"          => true,
-        "connected"        => true,
-        "ssid"             => $ssid ?: 'Connected Network',
-        "bssid"            => $bssid ?: 'N/A',
-        "bssid_signature"  => $bssidSig,
-        "bssid_valid"      => $bssidSig['valid'],
-        "bssid_status_lbl" => $bssidSig['badge'],
-        "vendor"           => $vendor,
-        "rssi"             => (int)$rssi,
-        "band"             => $band,
-        "channel"          => (int)$channel,
-        "security"         => $security,
-        "local_ip"         => $localIp ?: 'N/A',
-        "gateway_ip"       => $gateway ?: 'N/A',
-        "subnet_mask"      => $subnet ?: 'N/A',
-        "dns_servers"      => $dns ?: 'N/A',
-        "link_speed"       => $linkSpeed
-    ]);
-    exit;
 } else {
     echo json_encode(["success" => false, "error" => "Invalid action specified"]);
 }

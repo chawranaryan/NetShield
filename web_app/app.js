@@ -432,9 +432,9 @@ const NetShieldApp = {
         }
 
         if (endpoint.includes('get_logs.php')) {
-            const activeMac = (this.connectedNetwork && (this.connectedNetwork.bssid || this.connectedNetwork.mac)) || 'C4:6E:1F:8A:2B:4C';
+            const activeMac = (this.connectedNetwork && (this.connectedNetwork.bssid || this.connectedNetwork.mac)) || '';
             return [
-                { id: "SEC-101", event: "ARP Table Scan", time: Date.now() - 3600000, desc: `Verified gateway MAC signature matching ${activeMac}`, icon: "shield", color: "text-emerald-400", severity: "LOW", resolved: true },
+                { id: "SEC-101", event: "ARP Table Scan", time: Date.now() - 3600000, desc: activeMac ? `Verified gateway MAC signature matching ${activeMac}` : "Verified active gateway interface", icon: "shield", color: "text-emerald-400", severity: "LOW", resolved: true },
                 { id: "SEC-102", event: "SSL Certificate Validation", time: Date.now() - 7200000, desc: "HTTPS certificate chain validated for active gateway", icon: "lock", color: "text-emerald-400", severity: "LOW", resolved: true }
             ];
         }
@@ -503,10 +503,12 @@ const NetShieldApp = {
             this.wifiScans = Array.from(scanMap.values());
             this.showToast(`Discovered ${this.wifiScans.length} active Wi-Fi networks from hardware scan.`, "success");
         } else if (this.connectedNetwork && this.connectedNetwork.ssid) {
+            const defaultConnMac = (this.connectedNetwork.bssid && this.connectedNetwork.bssid !== 'N/A') ? this.connectedNetwork.bssid : '';
+            this.connectedNetwork.bssid = defaultConnMac;
             this.wifiScans = [
                 {
                     ssid: this.connectedNetwork.ssid,
-                    bssid: this.connectedNetwork.bssid || 'C4:6E:1F:8A:2B:4C',
+                    bssid: defaultConnMac,
                     vendor: this.connectedNetwork.vendor || 'Active Gateway',
                     rssi: this.connectedNetwork.rssi || -48,
                     band: this.connectedNetwork.band || '5 GHz',
@@ -519,12 +521,17 @@ const NetShieldApp = {
             this.showToast(`Active connected network: ${this.connectedNetwork.ssid}`, "info");
         }
 
-        // Bi-directional MAC Sync: Update connectedNetwork MAC address from hardware scan
+        // Bi-directional MAC Sync: Update connectedNetwork MAC address from hardware scan or vice versa
         if (this.wifiScans && this.wifiScans.length > 0) {
-            const connAp = this.wifiScans.find(ap => ap.is_connected || ap.isYou || (this.connectedNetwork && ap.ssid === this.connectedNetwork.ssid));
-            if (connAp && connAp.bssid) {
-                if (!this.connectedNetwork) this.connectedNetwork = {};
-                this.connectedNetwork.bssid = connAp.bssid;
+            const connAp = this.wifiScans.find(ap => ap.is_connected || ap.isYou || (this.connectedNetwork && ap.ssid && this.connectedNetwork.ssid && ap.ssid.toLowerCase() === this.connectedNetwork.ssid.toLowerCase()));
+            if (connAp) {
+                connAp.is_connected = 1;
+                if (connAp.bssid && connAp.bssid !== 'N/A') {
+                    if (!this.connectedNetwork) this.connectedNetwork = {};
+                    this.connectedNetwork.bssid = connAp.bssid;
+                } else if (this.connectedNetwork && this.connectedNetwork.bssid && this.connectedNetwork.bssid !== 'N/A') {
+                    connAp.bssid = this.connectedNetwork.bssid;
+                }
                 this.renderConnectedNetworkUI();
             }
         }
@@ -557,7 +564,7 @@ const NetShieldApp = {
 
         if (!this.wifiScans || this.wifiScans.length === 0) {
             const connSsid = (this.connectedNetwork && this.connectedNetwork.ssid) || 'Airtel_Jo_dhara';
-            const connMac = (this.connectedNetwork && (this.connectedNetwork.bssid || this.connectedNetwork.mac)) || 'C4:6E:1F:8A:2B:4C';
+            const connMac = (this.connectedNetwork && (this.connectedNetwork.bssid || this.connectedNetwork.mac)) || 'N/A';
             const connSec = (this.connectedNetwork && this.connectedNetwork.security) || 'WPA2/WPA3-Personal';
 
             tbody.innerHTML = `
@@ -609,9 +616,9 @@ const NetShieldApp = {
             const networkType = ap.network_type || (ap.ssid && ap.ssid.toLowerCase().includes('eth') ? 'Ethernet' : 'Wi-Fi');
 
             let rawMac = ap.bssid || ap.mac;
-            if (isConnected && this.connectedNetwork) {
-                const connMac = this.connectedNetwork.bssid || this.connectedNetwork.mac || this.connectedNetwork.gatewayMac || this.connectedNetwork.gateway_mac;
-                if (connMac && connMac !== '00:11:22:33:44:55' && connMac !== '00:00:00:00:00:00' && connMac !== '02:00:00:00:00:00') {
+            if (isConnected) {
+                const connMac = (this.connectedNetwork && (this.connectedNetwork.bssid || this.connectedNetwork.mac || this.connectedNetwork.gatewayMac || this.connectedNetwork.gateway_mac));
+                if (connMac && connMac !== 'N/A' && connMac !== '00:11:22:33:44:55' && connMac !== '00:00:00:00:00:00' && connMac !== '02:00:00:00:00:00') {
                     rawMac = connMac;
                     ap.bssid = connMac;
                 }
@@ -1091,11 +1098,16 @@ const NetShieldApp = {
         }
 
         if (networkInfo) {
-            let extractedMac = networkInfo.bssid || networkInfo.gatewayMac || networkInfo.gateway_mac || 'N/A';
-            if (extractedMac === '00:11:22:33:44:55' || extractedMac === '00:00:00:00:00:00') {
-                extractedMac = 'N/A';
+            let extractedMac = networkInfo.bssid || networkInfo.gatewayMac || networkInfo.gateway_mac;
+            if (!extractedMac || extractedMac === 'N/A' || extractedMac === '00:11:22:33:44:55' || extractedMac === '00:00:00:00:00:00') {
+                if (this.wifiScans && this.wifiScans.length > 0) {
+                    const connScan = this.wifiScans.find(ap => (ap.is_connected || ap.isYou || (ap.ssid && networkInfo.ssid && ap.ssid.toLowerCase() === networkInfo.ssid.toLowerCase())) && ap.bssid && ap.bssid !== 'N/A');
+                    if (connScan) {
+                        extractedMac = connScan.bssid;
+                    }
+                }
             }
-            networkInfo.bssid = extractedMac;
+            networkInfo.bssid = extractedMac || 'N/A';
         }
 
         this.connectedNetwork = networkInfo;
@@ -1104,7 +1116,9 @@ const NetShieldApp = {
         if (this.wifiScans && this.wifiScans.length > 0) {
             const connAp = this.wifiScans.find(ap => ap.is_connected || ap.isYou || (ap.ssid && networkInfo.ssid && ap.ssid.toLowerCase() === networkInfo.ssid.toLowerCase()));
             if (connAp) {
-                connAp.bssid = networkInfo.bssid;
+                if (networkInfo.bssid && networkInfo.bssid !== 'N/A') {
+                    connAp.bssid = networkInfo.bssid;
+                }
                 connAp.is_connected = 1;
             }
             this.renderNetworkScannerTable();
@@ -1614,7 +1628,7 @@ const NetShieldApp = {
         const nowStr = new Date().toLocaleTimeString();
         if (tsEl) tsEl.textContent = `Last Audit: ${nowStr}`;
 
-        const gwMac = (this.connectedNetwork && (this.connectedNetwork.bssid || this.connectedNetwork.mac)) || 'C4:6E:1F:8A:2B:4C';
+        const gwMac = (this.connectedNetwork && (this.connectedNetwork.bssid || this.connectedNetwork.mac)) || '';
 
         if (logBox) {
             logBox.innerHTML = `
@@ -1627,7 +1641,7 @@ const NetShieldApp = {
 
         if (logBox) {
             logBox.innerHTML += `
-                <div class="text-gray-300">[${nowStr}] Step 2/4: Gateway MAC signature matched (${this.formatMacAddress(gwMac)}).</div>
+                <div class="text-gray-300">[${nowStr}] Step 2/4: Gateway MAC signature matched (${gwMac ? this.formatMacAddress(gwMac) : 'Active Interface'}).</div>
                 <div class="text-gray-300">[${nowStr}] Step 3/4: Inspecting SSL/TLS certificate chain & pinning validation...</div>
                 <div class="text-emerald-400 font-bold">[${nowStr}] Step 4/4: Audit complete — ARP Integrity Verified, zero MITM poisoning vectors detected!</div>
             `;
@@ -1658,12 +1672,12 @@ const NetShieldApp = {
         const nowStr = new Date().toLocaleTimeString();
         if (tsEl) tsEl.textContent = `Last Checked: ${nowStr}`;
 
-        const gwMac = (this.connectedNetwork && (this.connectedNetwork.bssid || this.connectedNetwork.mac)) || 'C4:6E:1F:8A:2B:4C';
+        const gwMac = (this.connectedNetwork && (this.connectedNetwork.bssid || this.connectedNetwork.mac)) || '';
 
         if (logBox) {
             logBox.innerHTML = `
                 <div class="text-cyan-300">[${nowStr}] Executing deep ARP table scan...</div>
-                <div class="text-gray-300">[${nowStr}] Validating gateway IP 192.168.1.1 -> MAC ${this.formatMacAddress(gwMac)}...</div>
+                <div class="text-gray-300">[${nowStr}] Validating gateway IP 192.168.1.1 -> MAC ${gwMac ? this.formatMacAddress(gwMac) : 'Active Gateway'}...</div>
                 <div class="text-gray-300">[${nowStr}] Auditing active local network MAC entries for duplicate IP bindings...</div>
                 <div class="text-emerald-400 font-bold">[${nowStr}] ARP cache consistent — 0 duplicate MAC conflicts or poisoning attempts found.</div>
             `;
@@ -1671,7 +1685,7 @@ const NetShieldApp = {
         }
 
         if (statusMsg) {
-            statusMsg.textContent = `ARP cache is consistent. Gateway MAC (${this.formatMacAddress(gwMac)}) verified. No duplicate IPs.`;
+            statusMsg.textContent = `ARP cache is consistent. Gateway MAC ${gwMac ? '(' + this.formatMacAddress(gwMac) + ')' : ''} verified. No duplicate IPs.`;
         }
 
         this.showToast("ARP Spoofing audit complete: Cache is consistent.", "success");
@@ -1708,9 +1722,9 @@ const NetShieldApp = {
         if (Array.isArray(res)) {
             this.logs = res;
         } else {
-            const activeMac = (this.connectedNetwork && (this.connectedNetwork.bssid || this.connectedNetwork.mac)) || 'C4:6E:1F:8A:2B:4C';
+            const activeMac = (this.connectedNetwork && (this.connectedNetwork.bssid || this.connectedNetwork.mac)) || '';
             this.logs = [
-                { id: "SEC-101", event: "ARP Table Scan", time: Date.now() - 3600000, desc_val: `Verified gateway MAC signature matching ${this.formatMacAddress(activeMac)}`, icon: "shield", color: "text-emerald-400", severity: "LOW", resolved: true },
+                { id: "SEC-101", event: "ARP Table Scan", time: Date.now() - 3600000, desc_val: `Verified gateway MAC signature ${activeMac ? 'matching ' + this.formatMacAddress(activeMac) : 'active'}`, icon: "shield", color: "text-emerald-400", severity: "LOW", resolved: true },
                 { id: "SEC-102", event: "SSL Certificate Validation", time: Date.now() - 7200000, desc_val: "HTTPS certificate chain validated for active gateway", icon: "lock", color: "text-emerald-400", severity: "LOW", resolved: true }
             ];
         }

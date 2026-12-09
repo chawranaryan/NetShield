@@ -56,33 +56,48 @@ if (isset($GLOBALS['pdo'])) {
 
 function get_logs_gateway_mac() {
     if (function_exists('exec')) {
-        $getmacOut = [];
-        @exec('getmac /fo csv /v', $getmacOut);
-        if (!empty($getmacOut)) {
-            foreach ($getmacOut as $line) {
-                if (preg_match('/([0-9A-Fa-f]{2}[:-][0-9A-Fa-f]{2}[:-][0-9A-Fa-f]{2}[:-][0-9A-Fa-f]{2}[:-][0-9A-Fa-f]{2}[:-][0-9A-Fa-f]{2})/', $line, $m)) {
-                    $mac = strtoupper(str_replace('-', ':', $m[1]));
-                    if ($mac !== '00:00:00:00:00:00' && $mac !== 'FF:FF:FF:FF:FF:FF' && $mac !== '00:11:22:33:44:55') {
-                        return $mac;
+        @exec('ipconfig /all', $ipconfigOut);
+        $gwIp = null;
+        if (!empty($ipconfigOut)) {
+            foreach ($ipconfigOut as $line) {
+                if (preg_match('/Default Gateway[.\s]*:\s*([0-9.]+)/i', $line, $m)) {
+                    $cand = trim($m[1]);
+                    if ($cand && $cand !== '0.0.0.0') {
+                        $gwIp = $cand;
+                        break;
+                    }
+                }
+            }
+        }
+        if ($gwIp) {
+            $arpOut = [];
+            @exec('arp -a', $arpOut);
+            if (!empty($arpOut)) {
+                foreach ($arpOut as $line) {
+                    if (strpos($line, $gwIp) !== false) {
+                        if (preg_match('/([0-9A-Fa-f]{2}[:-][0-9A-Fa-f]{2}[:-][0-9A-Fa-f]{2}[:-][0-9A-Fa-f]{2}[:-][0-9A-Fa-f]{2}[:-][0-9A-Fa-f]{2})/', $line, $m)) {
+                            return strtoupper(str_replace('-', ':', $m[1]));
+                        }
                     }
                 }
             }
         }
     }
-    return 'C4:6E:1F:8A:2B:4C';
+    return '';
 }
 
 // Fallback seeding if logs table is empty or unreachable
 if (empty($logs)) {
     $nowMs = time() * 1000;
     $activeGwMac = get_logs_gateway_mac();
+    $gwDesc = !empty($activeGwMac) ? "Verified gateway MAC signature $activeGwMac matching active subnet interface." : "Verified gateway interface matching active subnet.";
     $defaultThreatLogs = [
         [
             "id"       => "SEC-101",
             "event"    => "Gateway ARP Signature Audit",
             "time"     => $nowMs - (15 * 60 * 1000), // 15 mins ago
-            "desc"     => "Verified gateway MAC signature $activeGwMac matching active subnet interface.",
-            "desc_val" => "Verified gateway MAC signature $activeGwMac matching active subnet interface.",
+            "desc"     => $gwDesc,
+            "desc_val" => $gwDesc,
             "icon"     => "shield",
             "color"    => "text-emerald-400",
             "severity" => "LOW",

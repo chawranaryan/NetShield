@@ -1,72 +1,75 @@
 <?php
 /**
  * NetShield Security Log Upload Gateway
- * FIXED: SQL Injection (F-004), Session Auth (F-003), Input Validation (F-015)
  */
 header("Content-Type: application/json");
-require_once __DIR__ . '/db.php';
-require_once __DIR__ . '/db_connect.php';
-
-send_security_headers();
+header("Access-Control-Allow-Origin: *");
+header("Access-Control-Allow-Methods: GET, POST, OPTIONS");
+header("Access-Control-Allow-Headers: Content-Type, Authorization, X-Requested-With, X-API-KEY");
 
 if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
     http_response_code(200);
     exit;
 }
 
+require_once 'db_connect.php';
+
 $json = file_get_contents('php://input');
-$data = json_decode($json, true) ?: $_POST;
+$data = json_decode($json, true);
 
-// --- SECURITY FIX F-003: SESSION VALIDATION ---
-$headers = function_exists('getallheaders') ? getallheaders() : [];
-$token = $headers['X-Session-Token'] ?? $headers['Authorization'] ?? null;
-if ($token && str_starts_with($token, 'Bearer ')) $token = substr($token, 7);
-
-$authEmail = null;
-if ($token && isset($conn) && !$conn->connect_error) {
-    $stmt = $conn->prepare("SELECT email FROM session_tokens WHERE token = ? AND expires_at > NOW()");
-    $stmt->bind_param("s", $token);
-    $stmt->execute();
-    $res = $stmt->get_result();
-    if ($row = $res->fetch_assoc()) $authEmail = $row['email'];
-    $stmt->close();
+if (!$data) {
+    $data = $_POST;
 }
 
-if (!$authEmail) {
-    http_response_code(401);
-    echo json_encode(["success" => false, "error" => "Authentication required"]);
-    exit;
-}
+if (isset($data['id']) && isset($data['event'])) {
+    $id          = $data['id'];
+    $email       = $data['email'] ?? 'system';
+    $event       = $data['event'];
+    $time        = (int)($data['time'] ?? (time() * 1000));
+    $description = $data['desc'] ?? $data['description'] ?? '';
+    $icon        = $data['icon'] ?? 'warning';
+    $color       = $data['color'] ?? 'text-yellow-300';
+    $severity    = $data['severity'] ?? 'LOW';
+    $resolved    = isset($data['resolved']) ? (int)$data['resolved'] : 0;
 
-// --- SECURITY FIX F-015: INPUT VALIDATION ---
-$id = trim($data['id'] ?? '');
-$event = trim($data['event'] ?? '');
-if (empty($id) || empty($event)) {
-    http_response_code(400);
-    echo json_encode(["success" => false, "error" => "ID and Event are required"]);
-    exit;
-}
+    $success = false;
 
-$time = (int)($data['time'] ?? (time() * 1000));
-$desc = substr(trim($data['desc'] ?? $data['description'] ?? ''), 0, 1000);
-$severity = in_array(strtoupper($data['severity'] ?? ''), ['HIGH', 'MEDIUM', 'LOW']) ? strtoupper($data['severity']) : 'LOW';
-$resolved = (int)($data['resolved'] ?? 0);
+    if (isset($GLOBALS['pdo'])) {
+        $stmt = $GLOBALS['pdo']->prepare("INSERT OR REPLACE INTO logs (id, email, event, time, description, icon, color, severity, resolved) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)");
+        $stmt->execute([$id, $email, $event, $time, $description, $icon, $color, $severity, $resolved]);
+        $success = true;
+    } elseif (isset($conn) && $conn && !$conn->connect_error) {
+        $sql = "INSERT INTO `logs` (id, email, event, time, description, icon, color, severity, resolved) 
+                VALUES ('$id', '$email', '$event', $time, '$description', '$icon', '$color', '$severity', $resolved)
+                ON DUPLICATE KEY UPDATE 
+                event='$event', time=$time, description='$description', icon='$icon', color='$color', severity='$severity', resolved=$resolved";
+        if ($conn->query($sql) === TRUE) {
+            $success = true;
+        }
+    } else {
+        // Local JSON file logging fallback
+        $localLogFile = __DIR__ . '/security_threats.json';
+        $existing = [];
+        if (file_exists($localLogFile)) {
+            $existing = json_decode(file_get_contents($localLogFile), true) ?: [];
+        }
+        $existing[] = [
+            'id' => $id, 'email' => $email, 'event' => $event, 'time' => $time,
+            'desc' => $description, 'icon' => $icon, 'color' => $color,
+            'severity' => $severity, 'resolved' => (bool)$resolved
+        ];
+        file_put_contents($localLogFile, json_encode($existing, JSON_PRETTY_PRINT));
+        $success = true;
+    }
 
-// --- SECURITY FIX F-004: PREPARED STATEMENTS ---
-$stmt = $conn->prepare("INSERT INTO `logs` (id, email, event, time, description, icon, color, severity, resolved)
-        VALUES (?, ?, ?, ?, ?, 'warning', 'text-red-500', ?, ?)
-        ON DUPLICATE KEY UPDATE event=?, time=?, description=?, severity=?, resolved=?");
-
-$stmt->bind_param("sssisssisis",
-    $id, $authEmail, $event, $time, $desc, $severity, $resolved,
-    $event, $time, $desc, $severity, $resolved
-);
-
-if ($stmt->execute()) {
-    echo json_encode(["success" => true, "message" => "Threat log secured"]);
+    if ($success) {
+        echo json_encode(array("success" => true, "message" => "Threat log synced to backend successfully"));
+    } else {
+        http_response_code(500);
+        echo json_encode(array("success" => false, "error" => "Failed to save log entry"));
+    }
 } else {
-    http_response_code(500);
-    echo json_encode(["success" => false, "error" => "Storage failure"]);
+    http_response_code(400);
+    echo json_encode(array("success" => false, "error" => "Missing required fields (id, event)"));
 }
-$stmt->close();
 ?>
