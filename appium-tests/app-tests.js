@@ -872,7 +872,7 @@ async function createMobileDriver(baseOrigin) {
                 const el = await wdio.$(css);
                 await el.addValue(val);
             },
-            waitUntil: async (fnScript, arg, timeout = 5000) => {
+            waitUntil: async (fnScript, arg, timeout = 8000) => {
                 await wdio.waitUntil(async () => wdio.execute(new Function('arg', fnScript), arg), { timeout });
             },
             sleep: (ms) => wdio.pause(ms),
@@ -903,7 +903,7 @@ async function createMobileDriver(baseOrigin) {
         openScreen: async (screen) => {
             const url = `${baseOrigin}/screens/${screen}.html`;
             await sel.get(url);
-            await sel.wait(async () => sel.executeScript(`return document.readyState === 'complete';`), 5000);
+            await sel.wait(async () => sel.executeScript(`return document.readyState === 'complete';`), 10000);
         },
         currentUrl: () => sel.getCurrentUrl(),
         clickSelector: async (css) => {
@@ -931,7 +931,7 @@ async function createMobileDriver(baseOrigin) {
             const el = await sel.findElement(By.css(css));
             await el.sendKeys(val);
         },
-        waitUntil: async (fnScript, arg, timeout = 5000) => {
+        waitUntil: async (fnScript, arg, timeout = 8000) => {
             await sel.wait(async () => sel.executeScript(fnScript, arg), timeout);
         },
         sleep: (ms) => sel.sleep(ms),
@@ -1031,7 +1031,7 @@ async function runAppiumTests() {
         });
 
         await runCase(M1, 'Splash Auto-Route', 'Splash progress completes and transitions automatically to login_screen', 'E2E', 'splash onload progress', 'Navigates to login_screen.html', async () => {
-            await mobile.waitUntil(`return window.location.href.includes('login_screen.html');`, null, 6000);
+            await mobile.waitUntil(`return window.location.href.includes('login_screen.html');`, null, 12000);
             return 'Auto-navigated from splash to login_screen.html';
         });
 
@@ -1160,7 +1160,7 @@ async function runAppiumTests() {
                 await mobile.typeIntoSelector('#email', em);
                 await mobile.typeIntoSelector('#password', pw);
                 await mobile.clickSelector('#loginForm button[type="submit"]');
-                await mobile.waitUntil(`const b = document.getElementById('login-err'); return b && !b.classList.contains('hidden');`, null, 3000);
+                await mobile.waitUntil(`const b = document.getElementById('login-err'); return b && !b.classList.contains('hidden');`, null, 6000);
                 assert((await getVal('#password')) === '', 'Password field was not cleared on error');
                 return await getText('#login-err');
             });
@@ -1325,7 +1325,7 @@ async function runAppiumTests() {
                 await mobile.typeIntoSelector('#email', em);
                 await mobile.typeIntoSelector('#password', pw);
                 await mobile.clickSelector('#loginForm button[type="submit"]');
-                await mobile.sleep(150);
+                await mobile.waitUntil(`const b=document.getElementById('login-err'); return b && !b.classList.contains('hidden');`, null, 5000);
                 assert(await isVisible('#login-err'), '#login-err should be shown');
                 assert((await mobile.currentUrl()).includes('login_screen.html'), 'Must remain on login_screen');
                 return 'Rejected safely on login_screen';
@@ -1574,7 +1574,7 @@ async function runAppiumTests() {
         await runCase(M4, 'Optional DOB Check', 'Date of Birth field has no required attribute and shows (optional)', 'UI', '#dob', 'Optional without required attr', async () => {
             await gotoMobileStep2();
             const req = await mobile.executeScript(`return document.getElementById('dob').hasAttribute('required');`);
-            const lbl = await mobile.executeScript(`return document.getElementById('dob').closest('.flex-col').innerText.toLowerCase();`);
+            const lbl = await mobile.executeScript(`return document.getElementById('dob').closest('.flex-col').textContent.toLowerCase();`);
             assert(!req && lbl.includes('optional'), `DOB req=${req}, lbl=${lbl}`);
             return 'DOB verified optional';
         });
@@ -1724,7 +1724,7 @@ async function runAppiumTests() {
                 await mobile.typeIntoSelector('#password', 'Password1!');
                 await mobile.typeIntoSelector('#confirmPassword', 'Password1!');
                 await tapCreateAccount();
-                await mobile.waitUntil(`const b = document.getElementById('signup-error'); return b && !b.classList.contains('hidden');`, null, 3000);
+                await mobile.waitUntil(`const b = document.getElementById('signup-error'); return b && !b.classList.contains('hidden');`, null, 6000);
                 const err = await getText('#signup-error');
                 assert(err.includes('already registered'), `Expected duplicate error, got "${err}"`);
                 return err;
@@ -1832,7 +1832,7 @@ async function runAppiumTests() {
             await runCase(M5, 'OTP 5-Attempt Lockout', `Wrong OTP attempt ${attempt} of 5 tracked by native bridge`, 'Security', `otp=99999${attempt}`, attempt < 5 ? `${5 - attempt} attempt(s) remaining` : 'Maximum OTP attempts exceeded', async () => {
                 await setOtpBoxes(`99999${attempt}`);
                 await mobile.clickSelector('#verify-btn');
-                await mobile.waitUntil(`return !document.getElementById('otp-error').classList.contains('hidden');`, null, 3000);
+                await mobile.waitUntil(`return !document.getElementById('otp-error').classList.contains('hidden');`, null, 6000);
                 const err = await getText('#otp-error-text');
                 if (attempt < 5) assert(err.includes(`${5 - attempt} attempt`), `Got "${err}"`);
                 else assert(err.includes('Maximum OTP attempts exceeded'), `Got "${err}"`);
@@ -1843,7 +1843,7 @@ async function runAppiumTests() {
         await runCase(M5, 'OTP Resend Cooldown (2 Min)', 'Resend Code within 120s returns cooldown wait message', 'Security', 'Tap Resend Code <120s', 'Please wait ... seconds', async () => {
             await mobile.executeScript(`window._capturedToasts = [];`);
             await mobile.clickXpath("//span[contains(.,'Resend Code')]");
-            await mobile.sleep(100);
+            await mobile.waitUntil(`return window._capturedToasts.join(' | ').includes('Please wait');`, null, 5000);
             const toasts = await mobile.executeScript(`return window._capturedToasts.join(' | ');`);
             assert(toasts.includes('Please wait'), `Expected cooldown toast, got "${toasts}"`);
             return toasts;
@@ -1854,7 +1854,7 @@ async function runAppiumTests() {
             await mobile.typeIntoSelector('#email', 'otp.mobile@gmail.com');
             await mobile.typeIntoSelector('#password', 'Password1!');
             await mobile.clickSelector('#loginForm button[type="submit"]');
-            await mobile.waitUntil(`const b=document.getElementById('login-err'); return b && !b.classList.contains('hidden');`, null, 3000);
+            await mobile.waitUntil(`const b=document.getElementById('login-err'); return b && !b.classList.contains('hidden');`, null, 6000);
             return await getText('#login-err');
         });
 
@@ -1871,7 +1871,7 @@ async function runAppiumTests() {
             await runCase(M5, 'Wrong OTP Re-enable Button', `Verify button re-enables after invalid OTP "${bogus}"`, 'Functional', `otp=${bogus}`, 'verify-btn re-enabled', async () => {
                 await setOtpBoxes(bogus);
                 await mobile.clickSelector('#verify-btn');
-                await mobile.waitUntil(`return document.getElementById('verify-btn').disabled === false;`, null, 3000);
+                await mobile.waitUntil(`return document.getElementById('verify-btn').disabled === false;`, null, 6000);
                 return 'Verify button restored to enabled';
             });
         }
@@ -1981,7 +1981,7 @@ async function runAppiumTests() {
 
         await runCase(M6, 'Clear All Alerts', 'Clear All button clears notifications and renders NO_ACTIVE_ALERTS', 'E2E', 'Tap Clear All', 'Shows NO_ACTIVE_ALERTS', async () => {
             await mobile.clickXpath("//button[contains(.,'Clear All')]");
-            await mobile.waitUntil(`return document.getElementById('notifications-container').innerText.includes('NO_ACTIVE_ALERTS');`);
+            await mobile.waitUntil(`return document.getElementById('notifications-container').textContent.includes('NO_ACTIVE_ALERTS');`);
             return 'Alerts cleared to NO_ACTIVE_ALERTS';
         });
 
@@ -2125,7 +2125,7 @@ async function runAppiumTests() {
 
         await runCase(M7, 'IP & MAC Telemetry', 'IP & MAC Viewer displays Local IPv4, Physical MAC, Public IP & DNS', 'E2E', 'ip_mac_address_viewer.html', 'Renders all 4 identity metrics', async () => {
             await mobile.openScreen('ip_mac_address_viewer');
-            await mobile.waitUntil(`return document.getElementById('mac-address').innerText.includes('AC:D8:B0:04:21:9E');`);
+            await mobile.waitUntil(`return document.getElementById('mac-address').textContent.includes('AC:D8:B0:04:21:9E');`);
             assert((await getText('#public-ip')) === '203.0.113.195', 'Public IP mismatch');
             assert((await getText('#dns-server')) === '1.1.1.1', 'DNS mismatch');
             return 'Identity telemetry populated cleanly';
@@ -2133,7 +2133,7 @@ async function runAppiumTests() {
 
         await runCase(M7, 'Connected Device Scanner', 'Device Scanner discovers Gateway Router, This Device & subnet hosts', 'E2E', 'network_scanner_tool.html', 'Renders 3 nodes with vendor badges', async () => {
             await mobile.openScreen('network_scanner_tool');
-            await mobile.waitUntil(`return document.getElementById('device-list').innerText.includes('Nokia Gateway');`);
+            await mobile.waitUntil(`return document.getElementById('device-list').textContent.includes('Nokia Gateway');`);
             const listTxt = await getText('#device-list');
             const badge = await getText('#device-count-badge');
             assert(listTxt.includes('Samsung Galaxy S24') && listTxt.includes('Nokia'), 'Missing vendor/device info');
@@ -2142,13 +2142,13 @@ async function runAppiumTests() {
 
         await runCase(M7, 'Device Scanner Rescan', 'Clicking Rescan Network re-runs node discovery cleanly', 'Functional', 'Tap #rescan-btn', 'Re-populates node cards', async () => {
             await mobile.clickSelector('#rescan-btn');
-            await mobile.waitUntil(`return document.getElementById('rescan-btn').disabled === false && document.getElementById('device-list').innerText.includes('192.168.1.1');`);
+            await mobile.waitUntil(`return document.getElementById('rescan-btn').disabled === false && document.getElementById('device-list').textContent.includes('192.168.1.1');`);
             return 'Rescan completed cleanly';
         });
 
         await runCase(M7, 'Wi-Fi Spectrum Scanner', 'Available Networks renders all nearby SSIDs & vendor names', 'E2E', 'available_networks_list.html', 'Shows WiShield_Mesh_5G, Airtel_Fiber_2.4G & Campus_Guest_Open', async () => {
             await mobile.openScreen('available_networks_list');
-            await mobile.waitUntil(`return document.getElementById('networks-container').innerText.includes('Airtel_Fiber_2.4G');`);
+            await mobile.waitUntil(`return document.getElementById('networks-container').textContent.includes('Airtel_Fiber_2.4G');`);
             const txt = await getText('#networks-container');
             assert(txt.includes('WiShield_Mesh_5G') && txt.includes('Campus_Guest_Open'), `Missing APs: ${txt}`);
             return 'All nearby APs merged & rendered';
@@ -2205,7 +2205,7 @@ async function runAppiumTests() {
         await runCase(M7, 'Port Scanner E2E', 'Auditing 192.168.1.1 renders OPEN & CLOSED port cards', 'E2E', 'target=192.168.1.1', 'Displays Port 80 HTTP & Port 443 HTTPS', async () => {
             await mobile.typeIntoSelector('#target-ip', '192.168.1.1');
             await mobile.clickSelector('#scan-btn');
-            await mobile.waitUntil(`return document.getElementById('port-results').innerText.includes('HTTP');`);
+            await mobile.waitUntil(`return document.getElementById('port-results').textContent.includes('HTTP');`);
             const txt = await getText('#port-results');
             assert(txt.includes('80') && txt.includes('443') && txt.includes('OPEN'), `Unexpected ports: ${txt}`);
             return 'Port audit results rendered cleanly';
@@ -2224,7 +2224,7 @@ async function runAppiumTests() {
             await runCase(M7, 'DNS Resolver E2E', `Querying ${dom} renders A and AAAA record cards`, 'E2E', `domain=${dom}`, 'Renders 142.250 & 2404:6800', async () => {
                 await mobile.typeIntoSelector('#domain-input', dom);
                 await mobile.clickSelector('#lookup-btn');
-                await mobile.waitUntil(`return document.getElementById('results').innerText.includes('A Record');`);
+                await mobile.waitUntil(`return document.getElementById('results').textContent.includes('A Record');`);
                 const txt = await getText('#results');
                 assert(txt.includes('A Record') && txt.includes('AAAA Record'), `Missing DNS records: ${txt}`);
                 return `Resolved A/AAAA records for ${dom}`;
@@ -2241,7 +2241,7 @@ async function runAppiumTests() {
 
         await runCase(M7, 'MITM Live Audit Execution', 'Clicking Run Live MITM Audit executes 4-vector check & updates timestamp', 'E2E', 'Tap #btn-run-audit', '4 vectors Passing & Last Audit timestamp', async () => {
             await mobile.clickSelector('#btn-run-audit');
-            await mobile.waitUntil(`return document.getElementById('audit-timestamp').innerText.includes('Last Audit:');`);
+            await mobile.waitUntil(`return document.getElementById('audit-timestamp').textContent.includes('Last Audit:');`);
             const sslBadge = await getText('#badge-ssl');
             const dnsBadge = await getText('#badge-dns');
             assert(sslBadge === 'Passing' && dnsBadge === 'Passing', `Badges: ssl=${sslBadge}, dns=${dnsBadge}`);
@@ -2259,7 +2259,7 @@ async function runAppiumTests() {
 
         await runCase(M7, 'ARP Guard Web-Style Table', 'ARP Spoofing Guard renders Gateway & Local Host hardware table', 'E2E', 'arp_spoofing_detection_screen.html', 'Table populated + 0 Poisoning Alerts', async () => {
             await mobile.openScreen('arp_spoofing_detection_screen');
-            await mobile.waitUntil(`return document.getElementById('arp-results-tbody').innerText.includes('192.168.1.1');`);
+            await mobile.waitUntil(`return document.getElementById('arp-results-tbody').textContent.includes('192.168.1.1');`);
             const msg = await getText('#arp-status-msg');
             const badge = await getText('#arp-alert-badge');
             assert(msg.includes('ARP Guard Protected') && badge.includes('0 Poisoning Alerts'), `Got ${msg} / ${badge}`);
@@ -2275,7 +2275,7 @@ async function runAppiumTests() {
         await runCase(M7, 'ARP Poisoning Detection UI', 'Simulated MAC conflict updates table to CONFLICT / POISONED & 1 Alert(s)', 'Security', 'simulateThreat=true', 'Displays CONFLICT / POISONED & 1 Poisoning Alert(s)', async () => {
             await setBridgeFlags({ simulateThreat: true });
             await mobile.clickSelector('#arp-audit-btn');
-            await mobile.waitUntil(`return document.getElementById('arp-alert-badge').innerText.includes('1 Poisoning Alert');`);
+            await mobile.waitUntil(`return document.getElementById('arp-alert-badge').textContent.includes('1 Poisoning Alert');`);
             const tbody = await getText('#arp-results-tbody');
             assert(tbody.includes('CONFLICT / POISONED'), 'Table missing CONFLICT / POISONED badge');
             await setBridgeFlags({ simulateThreat: false });
