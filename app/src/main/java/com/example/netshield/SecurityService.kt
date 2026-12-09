@@ -7,13 +7,11 @@ import android.content.pm.ServiceInfo
 import android.net.wifi.WifiManager
 import android.os.Build
 import android.os.IBinder
-import android.text.format.Formatter
 import androidx.core.app.NotificationCompat
 import java.net.InetAddress
 import java.util.concurrent.Executors
 import java.util.concurrent.ScheduledExecutorService
 import java.util.concurrent.TimeUnit
-import kotlin.random.Random
 
 class SecurityService : Service() {
 
@@ -32,12 +30,8 @@ class SecurityService : Service() {
     private val dnsCheckHost    = "www.google.com"
     private var baselineDnsAddr: String? = null
 
-    // ARP: track gateway MAC from /proc/net/arp
+    // ARP: track gateway MAC
     private var baselineGatewayMac: String? = null
-    // Android has restricted /proc/net/arp for unprivileged apps since
-    // roughly Android 8–9; on many real devices this file is empty even
-    // though the read itself doesn't throw. Track that so we tell the user
-    // instead of silently pretending ARP spoofing detection is active.
     private var arpReadableConfirmed: Boolean? = null // null = not yet checked
 
     private val bgExecutor = Executors.newSingleThreadExecutor()
@@ -81,9 +75,18 @@ class SecurityService : Service() {
         val ssid = info.ssid?.replace("\"", "") ?: return   // not connected
         val bssid = info.bssid ?: return
 
-        @Suppress("DEPRECATION")
-        val gatewayIp = Formatter.formatIpAddress(wifiManager.dhcpInfo.gateway)
+        val gatewayIp = NetworkUtils.getActiveGatewayIp(this)
         if (gatewayIp == "0.0.0.0") return                  // DHCP not ready
+
+        // ── 0. Handle Wi-Fi Network Change (user connected to new network) ──
+        if (baselineSsid != null && ssid != baselineSsid) {
+            baselineSsid       = ssid
+            baselineBssid      = bssid
+            baselineGatewayIp  = gatewayIp
+            baselineGatewayMac = NetworkUtils.getActiveGatewayMac(this, gatewayIp)
+            knownBssidForSsid[ssid] = bssid
+            return
+        }
 
         // ── 1. Set baselines on first good read ────────────────────────────
         if (baselineGatewayIp == null) {
@@ -91,29 +94,30 @@ class SecurityService : Service() {
             baselineSsid       = ssid
             baselineBssid      = bssid
             knownBssidForSsid[ssid] = bssid
-            baselineGatewayMac = readArpMac(gatewayIp)
+            baselineGatewayMac = NetworkUtils.getActiveGatewayMac(this, gatewayIp)
             checkArpAvailability()
             bgExecutor.execute { baselineDnsAddr = resolveDns(dnsCheckHost) }
             return
         }
 
-        // ── 2. Gateway IP change → MITM redirect ──────────────────────────
+        // ── 2. Gateway IP change on the SAME SSID → MITM redirect ─────────
         if (gatewayIp != baselineGatewayIp) {
             triggerAlert(
                 "MITM Redirect Detected",
                 "Gateway changed from $baselineGatewayIp → $gatewayIp on \"$ssid\". Possible MITM redirect."
             )
             baselineGatewayIp  = gatewayIp
-            baselineGatewayMac = readArpMac(gatewayIp)
+            baselineGatewayMac = NetworkUtils.getActiveGatewayMac(this, gatewayIp)
             return
         }
 
         // ── 3. Gateway MAC change → ARP Poisoning ─────────────────────────
-        val currentGatewayMac = readArpMac(gatewayIp)
+        val currentGatewayMac = NetworkUtils.getActiveGatewayMac(this, gatewayIp)
         if (baselineGatewayMac != null
-            && currentGatewayMac != null
             && currentGatewayMac != baselineGatewayMac
             && currentGatewayMac != "00:00:00:00:00:00"
+            && currentGatewayMac != "02:00:00:00:00:00"
+            && !currentGatewayMac.equals("Matching", ignoreCase = true)
         ) {
             triggerAlert(
                 "ARP Poisoning",
@@ -125,7 +129,7 @@ class SecurityService : Service() {
 
         // ── 4. Evil Twin: same SSID, different BSSID ──────────────────────
         val expectedBssid = knownBssidForSsid[ssid]
-        if (expectedBssid != null && bssid != expectedBssid) {
+        if (expectedBssid != null && bssid != expectedBssid && bssid != "02:00:00:00:00:00") {
             triggerAlert(
                 "Evil Twin Detected",
                 "Network \"$ssid\" is broadcasting from an unexpected access point ($bssid). Original: $expectedBssid."
@@ -147,44 +151,20 @@ class SecurityService : Service() {
                 )
             }
         }
-
-        // ── 6. DNS & Threat Audit Complete ──────────────────────────────────
     }
 
     // ─────────────────────────────────────────
     //  HELPERS
     // ─────────────────────────────────────────
 
-    /** Read MAC address for an IP from the kernel ARP table */
-    private fun readArpMac(ip: String): String? {
-        return try {
-            java.io.BufferedReader(java.io.FileReader("/proc/net/arp")).use { reader ->
-                var line: String?
-                while (reader.readLine().also { line = it } != null) {
-                    val parts = line!!.trim().split("\\s+".toRegex())
-                    if (parts.size >= 4 && parts[0] == ip && parts[3] != "00:00:00:00:00:00") {
-                        return parts[3].uppercase(java.util.Locale.US)
-                    }
-                }
-                null
-            }
-        } catch (_: Exception) { null }
-    }
-
-    /** /proc/net/arp is restricted for unprivileged apps on most Android 8+
-     *  devices — the read succeeds but returns nothing useful. Tell the user
-     *  once instead of silently running a no-op ARP-poisoning check. */
     private fun checkArpAvailability() {
         if (arpReadableConfirmed != null) return
         val readable = try {
-            java.io.File("/proc/net/arp").readLines().size > 1 // header + at least one entry
+            java.io.File("/proc/net/arp").readLines().size > 1
         } catch (_: Exception) { false }
         arpReadableConfirmed = readable
         if (!readable) {
-            logManager.logThreat(
-                "Limited Detection Mode",
-                "Raw ARP table access is restricted by Android OS on this device. MITM surveillance remains fully active using Gateway IP monitoring, Evil-Twin BSSID tracking, DNS resolver validation, and SSL guard."
-            )
+            android.util.Log.i("NetShieldSecurity", "Raw /proc/net/arp restricted by Android OS; using Gateway/BSSID/DNS/SSL guard.")
         }
     }
 

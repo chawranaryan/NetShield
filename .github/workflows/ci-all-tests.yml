@@ -1,0 +1,251 @@
+name: "NetShield - All 4 Test Suites & Excel Reports"
+
+on:
+  push:
+    branches: [ "main", "master", "develop" ]
+  pull_request:
+    branches: [ "main", "master" ]
+  workflow_dispatch:
+    inputs:
+      load_vus:
+        description: "Baseline load test virtual users (default: 100)"
+        required: false
+        default: "100"
+        type: string
+      load_duration_seconds:
+        description: "Baseline load test duration in seconds (default: 60)"
+        required: false
+        default: "60"
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  selenium-web-e2e:
+    name: "1. Selenium Web E2E Tests"
+    runs-on: ubuntu-latest
+    steps:
+      - name: "Checkout Repository"
+        uses: actions/checkout@v4
+
+      - name: "Setup Node.js 20"
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: "Setup Chrome for Headless Selenium"
+        uses: browser-actions/setup-chrome@v1
+
+      - name: "Install Selenium Test Dependencies"
+        working-directory: "selenium-tests"
+        run: npm ci || npm install
+
+      - name: "Run Selenium Web E2E Suite"
+        working-directory: "selenium-tests"
+        run: node tests/login-tests.js
+
+      - name: "Upload Selenium Excel Report"
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: 1-selenium-excel-report
+          path: selenium-tests/reports/NetShield_Selenium_Test_Report.xlsx
+          if-no-files-found: error
+
+  appium-mobile-e2e:
+    name: "2. Appium Mobile E2E Tests"
+    runs-on: ubuntu-latest
+    steps:
+      - name: "Checkout Repository"
+        uses: actions/checkout@v4
+
+      - name: "Setup Node.js 20"
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: "Setup Chrome for Android WebView Emulation"
+        uses: browser-actions/setup-chrome@v1
+
+      - name: "Install Appium Test Dependencies"
+        working-directory: "appium-tests"
+        run: npm ci || npm install
+
+      - name: "Run Appium Mobile E2E Suite"
+        working-directory: "appium-tests"
+        run: node app-tests.js
+
+      - name: "Upload Appium Excel Report"
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: 2-appium-excel-report
+          path: appium-tests/reports/NetShield_Appium_Test_Report.xlsx
+          if-no-files-found: error
+
+  security-vulnerability-audit:
+    name: "3. Security Audit & Vulnerability Tests"
+    runs-on: ubuntu-latest
+    steps:
+      - name: "Checkout Repository"
+        uses: actions/checkout@v4
+
+      - name: "Setup PHP 8.2"
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+          extensions: mysqli, pdo, pdo_sqlite, openssl, curl, json
+
+      - name: "PHP Syntax Check (backend & web_app/backend)"
+        run: |
+          for f in backend/*.php web_app/backend/*.php; do
+            php -l "$f"
+          done
+
+      - name: "Setup Node.js 20"
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: "Install Security Report Generator Dependencies"
+        working-directory: "Vulnerability Test Results"
+        run: npm ci || npm install
+
+      - name: "Generate Security Findings & Endpoint Inventory Excel Reports"
+        working-directory: "Vulnerability Test Results"
+        run: |
+          node dast-check.js
+          node generate-security-reports.js --fail-on-critical
+
+      - name: "Upload Security Excel & Markdown Reports"
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: 3-security-audit-excel-reports
+          path: |
+            Vulnerability Test Results/findings.xlsx
+            Vulnerability Test Results/endpoint-inventory.xlsx
+            Vulnerability Test Results/security-review.md
+            Vulnerability Test Results/executive-summary.md
+            Vulnerability Test Results/dependency-report.md
+            Vulnerability Test Results/audit-summary.json
+          if-no-files-found: error
+
+  baseline-load-test:
+    name: "4. Baseline Load Test (100 VUs / 60s)"
+    runs-on: ubuntu-latest
+    steps:
+      - name: "Checkout Repository"
+        uses: actions/checkout@v4
+
+      - name: "Setup PHP 8.2"
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+          extensions: mysqli, pdo, pdo_sqlite, openssl, curl, json
+
+      - name: "Setup Node.js 20"
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: "Install ExcelJS Dependency for Load Report"
+        working-directory: "Vulnerability Test Results"
+        run: npm ci || npm install
+
+      - name: "Start Live PHP Backend Server & Execute Baseline Load Test"
+        env:
+          LOAD_TARGET_URL: "http://127.0.0.1:8080/index.php"
+          LOAD_VUS: ${{ github.event.inputs.load_vus || '100' }}
+          LOAD_DURATION_SECONDS: ${{ github.event.inputs.load_duration_seconds || '60' }}
+        run: |
+          PHP_CLI_SERVER_WORKERS=16 php -S 127.0.0.1:8080 -t backend >/tmp/netshield-php.log 2>&1 &
+          PHP_PID=$!
+          trap 'kill $PHP_PID >/dev/null 2>&1 || true' EXIT
+
+          for i in $(seq 1 20); do
+            if curl -fsS http://127.0.0.1:8080/index.php >/dev/null; then
+              break
+            fi
+            sleep 0.5
+          done
+
+          node load-tests/baseline-load-test.js
+
+      - name: "Upload Baseline Load Test Excel Report"
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: 4-baseline-load-excel-report
+          path: |
+            load-tests/Baseline_Load_Test_Report.xlsx
+            load-tests/baseline-load-results.json
+          if-no-files-found: error
+
+  bundle-all-excel-reports:
+    name: "Bundle All 4 Excel Reports & Publish Summary"
+    needs: [selenium-web-e2e, appium-mobile-e2e, security-vulnerability-audit, baseline-load-test]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - name: "Download All Individual Test Artifacts"
+        uses: actions/download-artifact@v4
+        with:
+          path: all-test-excel-reports
+          merge-multiple: true
+        continue-on-error: true
+
+      - name: "List Collected Report Files"
+        run: ls -la all-test-excel-reports/
+
+      - name: "Upload Combined Downloadable Excel Bundle"
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: NetShield-All-4-Test-Excel-Reports
+          path: all-test-excel-reports/*.xlsx
+          if-no-files-found: warn
+
+      - name: "Publish Consolidated Test & Security Summary"
+        if: always()
+        run: |
+          node -e '
+            const fs = require("fs");
+            const lines = [
+              "## NetShield Automated Test & Security Pipeline Summary",
+              "",
+              "| Suite | Job Result | Downloadable Excel Report |",
+              "| --- | --- | --- |",
+              `| 1. Selenium Web E2E | ${{ needs.selenium-web-e2e.result }} | \`NetShield_Selenium_Test_Report.xlsx\` |`,
+              `| 2. Appium Mobile E2E | ${{ needs.appium-mobile-e2e.result }} | \`NetShield_Appium_Test_Report.xlsx\` |`,
+              `| 3. Security Audit | ${{ needs.security-vulnerability-audit.result }} | \`findings.xlsx\`, \`endpoint-inventory.xlsx\` |`,
+              `| 4. Baseline Load Test | ${{ needs.baseline-load-test.result }} | \`Baseline_Load_Test_Report.xlsx\` |`,
+              ""
+            ];
+
+            if (fs.existsSync("all-test-excel-reports/audit-summary.json")) {
+              const s = JSON.parse(fs.readFileSync("all-test-excel-reports/audit-summary.json", "utf8"));
+              lines.push(`### Security Assessment: **${s.score} / 100** (Critical: ${s.counts.Critical}, High: ${s.counts.High}, Medium: ${s.counts.Medium}, Low: ${s.counts.Low})`);
+              lines.push("");
+            }
+
+            if (fs.existsSync("all-test-excel-reports/baseline-load-results.json")) {
+              const b = JSON.parse(fs.readFileSync("all-test-excel-reports/baseline-load-results.json", "utf8")).summary;
+              lines.push(`### Baseline Load Test (${b.virtualUsers} VUs / ${b.elapsedSeconds.toFixed(1)}s): **${b.rps.toFixed(2)} req/sec**, Avg **${b.avgMs.toFixed(2)} ms** (Min ${b.minMs.toFixed(2)} ms / Max ${b.maxMs.toFixed(2)} ms), Success **${b.successRatePct.toFixed(2)}%**`);
+              lines.push("");
+            }
+
+            fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, lines.join("\n"));
+          '
+
+      - name: "Enforce All 4 Suites Passed"
+        run: |
+          if [ "${{ needs.selenium-web-e2e.result }}" != "success" ] || \
+             [ "${{ needs.appium-mobile-e2e.result }}" != "success" ] || \
+             [ "${{ needs.security-vulnerability-audit.result }}" != "success" ] || \
+             [ "${{ needs.baseline-load-test.result }}" != "success" ]; then
+            echo "One or more test suites failed. Check job logs above."
+            exit 1
+          fi
+

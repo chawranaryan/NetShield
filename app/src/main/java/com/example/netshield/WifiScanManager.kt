@@ -40,10 +40,23 @@ class WifiScanManager(private val context: Context) {
             "185936", "38A4ED", "640980" -> "Xiaomi"
             "001E10", "00259E", "0425C5" -> "Huawei"
             "08606E", "3C7C3F", "50465D" -> "Asus"
-            "0017F2", "001C10", "C8D7B0" -> "Apple"
-            "00166C", "0021A0", "002345" -> "Samsung"
-            else -> "Nokia"
+            "0017F2", "001C10", "C8D7B0", "3C0630", "A483E7" -> "Apple"
+            "00166C", "0021A0", "002345", "5001BB", "8425DB" -> "Samsung"
+            "D83ADD", "F0B429", "AC50DE" -> "OnePlus / Oppo"
+            "00155D", "3497F6", "482C6A", "C0B5D7" -> "Intel / Host PC"
+            else -> "Generic AP"
         }
+    }
+
+    private fun extractSsid(result: ScanResult): String {
+        val raw = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            result.wifiSsid?.toString() ?: result.SSID
+        } else {
+            @Suppress("DEPRECATION")
+            result.SSID
+        }
+        val clean = raw?.trim()?.replace("\"", "") ?: ""
+        return if (clean == "<unknown ssid>") "" else clean
     }
 
     /**
@@ -62,9 +75,10 @@ class WifiScanManager(private val context: Context) {
         val ssidBssidMap = mutableMapOf<String, MutableList<String>>()
 
         for (r in scanResults) {
-            val ssid = r.SSID?.trim()?.replace("\"", "") ?: continue
-            if (ssid.isEmpty()) continue
+            val rawSsid = extractSsid(r)
             val bssid = r.BSSID ?: ""
+            if (rawSsid.isEmpty() && bssid.isEmpty()) continue
+            val ssid = if (rawSsid.isNotEmpty()) rawSsid else "[Hidden Network]"
 
             if (!ssidBssidMap.containsKey(ssid)) {
                 ssidBssidMap[ssid] = mutableListOf()
@@ -77,9 +91,10 @@ class WifiScanManager(private val context: Context) {
         var youAlreadyAssigned = false
 
         for (r in scanResults) {
-            val ssid = r.SSID?.trim()?.replace("\"", "") ?: continue
-            if (ssid.isEmpty()) continue
+            val rawSsid = extractSsid(r)
             val bssid = r.BSSID ?: ""
+            if (rawSsid.isEmpty() && bssid.isEmpty()) continue
+            val ssid = if (rawSsid.isNotEmpty()) rawSsid else "[Hidden Network]"
             val upperBssid = bssid.uppercase(Locale.US)
 
             var isYou = false

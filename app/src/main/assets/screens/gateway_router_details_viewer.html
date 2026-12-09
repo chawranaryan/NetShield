@@ -47,7 +47,7 @@
         NetShield.injectTopBar('Gateway Details');
         NetShield.injectBottomNav('scan');
 
-        window.onload = function() {
+        function updateGatewayRouter() {
             if (window.Android && window.Android.getGatewayInfo) {
                 const info = JSON.parse(window.Android.getGatewayInfo());
                 document.getElementById('gw-ip').innerText = info.gatewayIp || '192.168.1.1';
@@ -59,7 +59,11 @@
                 document.getElementById('ssid-val').innerText = info.ssid || 'WiShield_Home_Mesh';
                 document.getElementById('rssi-val').innerText = (info.rssi || -42) + " dBm";
             }
-        };
+        }
+
+        window.onNetworkChanged = updateGatewayRouter;
+        setInterval(updateGatewayRouter, 3000);
+        window.onload = updateGatewayRouter;
     </script>
 </body>
 </html>

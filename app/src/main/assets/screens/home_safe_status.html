@@ -45,14 +45,27 @@
         </section>
 
         <section class="grid grid-cols-2 gap-4">
-            <button onclick="NetShield.startScan()" class="col-span-2 glass-card p-4 rounded-2xl flex items-center justify-between group border border-white/10 hover:border-[#4edea3]/40 transition-all">
+            <button onclick="NetShield.navigateTo('network_scanner_tool')" class="col-span-2 glass-card p-4 rounded-2xl flex items-center justify-between group border border-[#4edea3]/30 bg-[#4edea3]/5 hover:border-[#4edea3]/60 transition-all">
                 <div class="flex items-center gap-4">
                     <div class="w-12 h-12 rounded-xl bg-[#4edea3] flex items-center justify-center text-[#003824] shadow-[0_0_20px_rgba(78,222,163,0.3)]">
+                        <span class="material-symbols-outlined text-2xl">devices</span>
+                    </div>
+                    <div class="text-left">
+                        <p class="font-bold text-white text-sm font-display uppercase tracking-wider">Connected Devices Scanner</p>
+                        <p class="text-xs text-gray-400">Map active hardware & IP nodes on current Wi-Fi</p>
+                    </div>
+                </div>
+                <span class="material-symbols-outlined text-[#4edea3] group-hover:translate-x-1 transition-transform">chevron_right</span>
+            </button>
+
+            <button onclick="NetShield.navigateTo('available_networks_list')" class="col-span-2 glass-card p-4 rounded-2xl flex items-center justify-between group border border-white/10 hover:border-sky-400/40 transition-all">
+                <div class="flex items-center gap-4">
+                    <div class="w-12 h-12 rounded-xl bg-sky-400/10 border border-sky-400/20 flex items-center justify-center text-sky-400">
                         <span class="material-symbols-outlined text-2xl">radar</span>
                     </div>
                     <div class="text-left">
-                        <p class="font-bold text-white text-sm font-display uppercase tracking-wider">Quick Network Scan</p>
-                        <p class="text-xs text-gray-400">Discover active devices & anomalies</p>
+                        <p class="font-bold text-white text-sm font-display uppercase tracking-wider">Wi-Fi Spectrum Scanner</p>
+                        <p class="text-xs text-gray-400">Nearby access points, frequencies & channel graphs</p>
                     </div>
                 </div>
                 <span class="material-symbols-outlined text-gray-500 group-hover:translate-x-1 transition-transform">chevron_right</span>
@@ -63,7 +76,7 @@
                 <p class="text-lg font-bold text-white mt-1 font-display">Overview</p>
             </div>
 
-            <div onclick="NetShield.navigateTo('network_speed_latency_test')" class="glass-card p-4 rounded-2xl clickable border border-white/10">
+            <div onclick="NetShield.navigateTo('real_time_monitoring_graph_screen')" class="glass-card p-4 rounded-2xl clickable border border-white/10">
                 <span class="text-[10px] text-gray-400 uppercase font-bold tracking-widest font-mono">Latency</span>
                 <p id="latency-display" class="text-lg font-bold text-[#4edea3] mt-1 font-mono">12 ms</p>
             </div>
@@ -95,9 +108,9 @@
                 signalIcon.innerText = levels[levelIdx];
             }
 
-            if (window.Android.getSpeedTestData) {
-                const speedData = JSON.parse(window.Android.getSpeedTestData());
-                document.getElementById('latency-display').innerText = speedData.ping + " ms";
+            if (window.Android.getPingLatency) {
+                const pingVal = window.Android.getPingLatency();
+                document.getElementById('latency-display').innerText = pingVal + " ms";
             }
 
             if (status.threatDetected) {

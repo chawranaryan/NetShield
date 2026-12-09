@@ -3,7 +3,7 @@
 <head>
     <meta charset="utf-8"/>
     <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
-    <title>WiShield - ARP Spoofing Guard</title>
+    <title>WiShield - ARP Spoofing Protection</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="../app.js"></script>
     <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;600;700;900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet"/>
@@ -11,12 +11,14 @@
     <style>
         body { background-color: #0B0E14; color: #e5e2e3; font-family: 'Inter', sans-serif; }
         .font-display { font-family: 'Space Grotesk', sans-serif; }
-        @keyframes pulse-red { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.7; transform: scale(1.05); } }
-        .threat-pulse { animation: pulse-red 2s infinite; }
+        .glass-card { background: rgba(20, 27, 38, 0.75); backdrop-filter: blur(20px); border: 1px solid rgba(255, 255, 255, 0.08); }
+        .badge { display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 9999px; font-weight: 700; letter-spacing: 0.03em; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+        .badge-low { background: rgba(16, 185, 129, 0.15); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.3); }
+        .badge-high { background: rgba(239, 68, 68, 0.15); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.35); }
     </style>
 </head>
 <body class="bg-[#0B0E14] text-[#e5e2e3] min-h-screen">
-    <main class="pt-24 pb-32 px-5 max-w-xl mx-auto space-y-6">
+    <main class="pt-24 pb-32 px-4 max-w-2xl mx-auto space-y-5">
 
         <!-- 1. DISCONNECTED STATE -->
         <div id="state-disconnected" class="hidden space-y-6 text-center py-6">
@@ -25,91 +27,87 @@
             </div>
             <div>
                 <h2 class="text-2xl font-black text-white font-display">Wi-Fi Disconnected</h2>
-                <p class="text-xs text-gray-400 max-w-sm mx-auto mt-1">Connect to an active Wi-Fi network to enable real-time ARP Spoofing Guard surveillance.</p>
+                <p class="text-xs text-gray-400 max-w-sm mx-auto mt-1">Connect to an active Wi-Fi network to enable real-time ARP Spoofing Protection.</p>
             </div>
-
-            <div class="glass-card rounded-2xl p-5 border border-white/10 space-y-3 text-left">
-                <div class="flex items-center gap-3">
-                    <span class="material-symbols-outlined text-gray-400">info</span>
-                    <div>
-                        <p class="text-xs font-bold text-white font-display">Guard Status</p>
-                        <p class="text-[11px] text-gray-400">Idle (Waiting for network interface connection)</p>
-                    </div>
-                </div>
-            </div>
-
-            <button onclick="checkArpState()" class="w-full py-3.5 glass-card hover:bg-white/5 text-[#4edea3] font-bold rounded-xl active:scale-95 transition-all text-xs font-display uppercase tracking-wider border border-[#4edea3]/30">
+            <button onclick="runArpSpoofAudit()" class="w-full py-3.5 glass-card hover:bg-white/5 text-[#4edea3] font-bold rounded-xl active:scale-95 transition-all text-xs font-display uppercase tracking-wider border border-[#4edea3]/30">
                 Refresh Interface Status
             </button>
         </div>
 
-        <!-- 2. SAFE / PROTECTED STATE -->
-        <div id="state-safe" class="hidden space-y-6">
-            <section class="text-center py-4">
-                <div id="safe-icon" class="inline-flex items-center justify-center w-20 h-20 rounded-full bg-[#4edea3]/10 border-2 border-[#4edea3] mb-4 text-[#4edea3] shadow-[0_0_35px_rgba(78,222,163,0.2)]">
-                    <span class="material-symbols-outlined text-4xl" style="font-variation-settings: 'FILL' 1;">gpp_good</span>
-                </div>
-                <h2 class="text-2xl font-black text-white mb-1 font-display">ARP Guard Protected</h2>
-                <p id="safe-subtext" class="text-xs text-gray-400">No ARP cache poisoning or Gateway MAC conflicts detected.</p>
-            </section>
+        <!-- 2. ACTIVE WEB-STYLE ARP SPOOFING PROTECTION VIEW -->
+        <div id="state-active" class="space-y-5">
 
-            <section class="glass-card rounded-2xl p-5 border border-[#4edea3]/20 bg-[#4edea3]/5 shadow-2xl space-y-4">
-                <div class="flex justify-between items-center pb-3 border-b border-white/5">
-                    <span class="text-xs text-gray-400 font-mono">Gateway IP Target</span>
-                    <span id="safe-gateway-ip" class="font-mono text-white text-xs font-bold">192.168.1.1</span>
+            <!-- Header & Audit Button -->
+            <div class="glass-card p-5 rounded-2xl border border-white/10 space-y-4">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div>
+                        <h2 class="text-xl font-black text-white font-display">ARP Spoofing Protection</h2>
+                        <p class="text-gray-400 text-xs mt-1 leading-relaxed">Monitors duplicate IP-to-MAC mappings in local network ARP cache layer to neutralize poisoning attacks.</p>
+                    </div>
+                    <button id="arp-audit-btn" onclick="runArpSpoofAudit()" class="w-full sm:w-auto px-4 py-2.5 bg-[#4edea3] text-[#003824] font-bold rounded-xl text-xs font-display uppercase tracking-wider flex items-center justify-center gap-1.5 active:scale-95 transition-all shadow-[0_0_18px_rgba(78,222,163,0.25)] shrink-0">
+                        <span id="arp-audit-icon" class="material-symbols-outlined text-base">find_replace</span>
+                        <span id="arp-audit-btn-text">Audit ARP Cache</span>
+                    </button>
                 </div>
-                <div class="flex justify-between items-center pb-3 border-b border-white/5">
-                    <span class="text-xs text-gray-400 font-mono">Gateway MAC Address</span>
-                    <span id="safe-gateway-mac" class="font-mono text-[#4edea3] text-xs font-bold">Matching</span>
-                </div>
-                <div class="flex justify-between items-center pb-3 border-b border-white/5">
-                    <span class="text-xs text-gray-400 font-mono">ARP Table Integrity</span>
-                    <span id="safe-arp-integrity" class="font-mono text-[#4edea3] text-xs font-bold">Verified</span>
-                </div>
-                <div class="flex justify-between items-center">
-                    <span class="text-xs text-gray-400 font-mono">Subnet Threat Level</span>
-                    <span class="font-mono text-[#4edea3] text-xs font-bold uppercase">Zero Threats</span>
-                </div>
-            </section>
 
-            <button onclick="checkArpState(); NetShield.showToast('ARP table verified clean');" class="w-full py-3.5 bg-[#4edea3] hover:bg-[#3ecb92] text-[#0B0E14] font-black rounded-xl active:scale-95 transition-all text-xs font-display uppercase tracking-wider shadow-[0_0_20px_rgba(78,222,163,0.25)]">
-                Run Instant ARP Audit
-            </button>
-        </div>
-
-        <!-- 3. THREAT DETECTED / POISONING ALERT STATE -->
-        <div id="state-threat" class="hidden space-y-6">
-            <section class="text-center py-4">
-                <div class="inline-flex items-center justify-center w-20 h-20 rounded-full bg-red-500/20 border-2 border-red-500 mb-4 threat-pulse shadow-[0_0_35px_rgba(239,68,68,0.3)]">
-                    <span class="material-symbols-outlined text-red-500 text-4xl" style="font-variation-settings: 'FILL' 1;">warning</span>
+                <!-- Status Banner -->
+                <div id="arp-status-banner" class="bg-emerald-500/10 border border-emerald-500/20 p-3.5 rounded-xl text-emerald-400 text-xs flex flex-col gap-2">
+                    <div class="flex items-start gap-2.5">
+                        <span id="arp-status-icon" class="material-symbols-outlined text-lg shrink-0 mt-0.5">check_circle</span>
+                        <span id="arp-status-msg" class="font-medium leading-relaxed">ARP Guard Protected: Subnet cache verified clean. Zero threats detected.</span>
+                    </div>
+                    <div class="flex justify-end">
+                        <span id="arp-last-timestamp" class="text-[10px] text-emerald-400/80 font-mono">Last Checked: Initializing...</span>
+                    </div>
                 </div>
-                <h2 class="text-2xl font-black text-red-500 mb-1 font-display">ARP Poisoning Alert</h2>
-                <p class="text-xs text-gray-400">Unauthorized IP-MAC mapping conflict detected on your subnet.</p>
-            </section>
-
-            <section class="glass-card rounded-2xl p-5 border border-red-500/30 bg-red-500/5 shadow-2xl space-y-4">
-                <div class="flex justify-between items-center pb-3 border-b border-white/5">
-                    <span class="text-xs text-gray-400 font-mono">Gateway IP Target</span>
-                    <span id="threat-gateway-ip" class="font-mono text-white text-xs font-bold">192.168.1.1</span>
-                </div>
-                <div class="flex justify-between items-center pb-3 border-b border-white/5">
-                    <span class="text-xs text-gray-400 font-mono">Legitimate Gateway MAC</span>
-                    <span id="threat-legit-mac" class="font-mono text-[#4edea3] text-xs font-bold">74:AC:B9:4E:10:9A</span>
-                </div>
-                <div class="flex justify-between items-center">
-                    <span class="text-xs text-gray-400 font-mono">Rogue Attacker MAC</span>
-                    <span id="threat-rogue-mac" class="font-mono text-red-400 text-xs font-bold">00:0C:29:4F:89:1B</span>
-                </div>
-            </section>
-
-            <div class="grid grid-cols-2 gap-3">
-                <button onclick="NetShield.showToast('Rogue MAC isolated'); NetShield.navigateTo('home_safe_status');" class="py-3.5 bg-red-600 hover:bg-red-500 text-white font-bold rounded-xl active:scale-95 transition-all text-xs font-display uppercase tracking-wider shadow-[0_0_20px_rgba(239,68,68,0.3)]">
-                    Isolate Attacker
-                </button>
-                <button onclick="NetShield.goBack()" class="py-3.5 glass-card text-gray-300 font-bold rounded-xl active:scale-95 transition-all text-xs font-display uppercase tracking-wider border-white/10">
-                    Dismiss
-                </button>
             </div>
+
+            <!-- Active Subnet ARP Cache Mappings Table -->
+            <div class="glass-card p-4 rounded-2xl border border-white/10">
+                <div class="flex justify-between items-center mb-3 pb-2.5 border-b border-white/10">
+                    <div class="flex items-center gap-2">
+                        <span class="material-symbols-outlined text-cyan-400 text-base">table_rows</span>
+                        <h3 class="font-bold text-white text-sm font-display">Active Subnet ARP Cache Mappings</h3>
+                    </div>
+                    <span class="text-[10px] text-gray-400 font-mono">Physical Hardware Table</span>
+                </div>
+
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse min-w-[540px]">
+                        <thead>
+                            <tr class="border-b border-white/10 text-[10px] font-mono uppercase tracking-wider text-gray-400">
+                                <th class="py-2.5 px-2">IP Address</th>
+                                <th class="py-2.5 px-2">Physical Hardware MAC</th>
+                                <th class="py-2.5 px-2">Allocation</th>
+                                <th class="py-2.5 px-2">Network Role</th>
+                                <th class="py-2.5 px-2">Integrity Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="arp-results-tbody" class="divide-y divide-white/5 text-xs">
+                            <tr>
+                                <td colspan="5" class="text-center py-6 text-gray-400 font-mono text-xs">
+                                    Querying physical system ARP table...
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Active ARP Table & Cache Inspection History -->
+            <div class="bg-black/60 rounded-2xl border border-white/10 p-4 font-mono text-[11px]">
+                <div class="flex justify-between items-center mb-3 pb-2 border-b border-white/10 gap-2">
+                    <span class="text-cyan-400 font-bold flex items-center gap-1.5 text-xs">
+                        <span class="material-symbols-outlined text-sm">list_alt</span>
+                        <span>ARP Cache Inspection History</span>
+                    </span>
+                    <span id="arp-alert-badge" class="text-gray-400 text-[10px] shrink-0">0 Poisoning Alerts</span>
+                </div>
+                <div id="arp-log-output" class="space-y-1.5 text-gray-300 max-h-48 overflow-y-auto pr-1">
+                    <div class="text-cyan-300">[INFO] Initializing ARP cache inspection...</div>
+                </div>
+            </div>
+
         </div>
 
     </main>
@@ -118,44 +116,182 @@
         NetShield.injectTopBar('ARP Guard');
         NetShield.injectBottomNav('tools');
 
-        function checkArpState() {
-            const isConnected = NetShield.isWifiConnected();
-            const disconnectedEl = document.getElementById('state-disconnected');
-            const safeEl         = document.getElementById('state-safe');
-            const threatEl       = document.getElementById('state-threat');
+        let isAuditing = false;
 
-            disconnectedEl.classList.add('hidden');
-            safeEl.classList.add('hidden');
-            threatEl.classList.add('hidden');
+        function formatMac(mac) {
+            if (!mac) return '00:00:00:00:00:00';
+            if (NetShield.formatMacAddress) return NetShield.formatMacAddress(mac);
+            return String(mac).replace(/-/g, ':').toUpperCase();
+        }
 
-            if (!isConnected) {
-                disconnectedEl.classList.remove('hidden');
-                return;
+        function setAuditLoading(loading) {
+            isAuditing = loading;
+            const btn = document.getElementById('arp-audit-btn');
+            const icon = document.getElementById('arp-audit-icon');
+            const txt = document.getElementById('arp-audit-btn-text');
+            if (btn) btn.disabled = loading;
+            if (icon) {
+                icon.textContent = loading ? 'sync' : 'find_replace';
+                if (loading) icon.classList.add('animate-spin');
+                else icon.classList.remove('animate-spin');
+            }
+            if (txt) txt.textContent = loading ? 'Auditing...' : 'Audit ARP Cache';
+        }
+
+        function renderArpAuditData(res) {
+            setAuditLoading(false);
+
+            const nowStr = new Date().toLocaleTimeString();
+            const tsEl = document.getElementById('arp-last-timestamp');
+            const statusBanner = document.getElementById('arp-status-banner');
+            const statusIcon = document.getElementById('arp-status-icon');
+            const statusMsg = document.getElementById('arp-status-msg');
+            const alertBadge = document.getElementById('arp-alert-badge');
+            const tbody = document.getElementById('arp-results-tbody');
+            const logBox = document.getElementById('arp-log-output');
+
+            if (tsEl) tsEl.textContent = `Last Checked: ${nowStr}`;
+
+            const entries = Array.isArray(res.entries) ? res.entries : [];
+            const isConsistent = res.is_consistent !== false && !res.poisoning_detected;
+            const gwIp = res.gateway_ip || '192.168.1.1';
+            const gwMac = res.gateway_mac || '';
+            const localIp = res.local_ip || '';
+            const localMac = res.local_mac || '';
+
+            if (statusBanner && statusIcon && statusMsg) {
+                if (isConsistent) {
+                    statusBanner.className = 'bg-emerald-500/10 border border-emerald-500/20 p-3.5 rounded-xl text-emerald-400 text-xs flex flex-col gap-2';
+                    statusIcon.textContent = 'check_circle';
+                    statusMsg.textContent = res.message || 'ARP Guard Protected: Subnet cache verified clean. Zero threats detected.';
+                    if (tsEl) tsEl.className = 'text-[10px] text-emerald-400/80 font-mono';
+                } else {
+                    statusBanner.className = 'bg-red-500/10 border border-red-500/30 p-3.5 rounded-xl text-red-400 text-xs flex flex-col gap-2';
+                    statusIcon.textContent = 'warning';
+                    statusMsg.textContent = res.message || 'WARNING: Duplicate MAC conflict detected in ARP cache! Potential ARP Poisoning Attack.';
+                    if (tsEl) tsEl.className = 'text-[10px] text-red-400/80 font-mono';
+                }
             }
 
-            const mitmStatus = NetShield.getMitmStatus();
+            if (alertBadge) {
+                const conflictCount = (res.conflicts && res.conflicts.length) ? res.conflicts.length : (isConsistent ? 0 : 1);
+                alertBadge.textContent = conflictCount === 0 ? '0 Poisoning Alerts' : `${conflictCount} Poisoning Alert(s)`;
+                alertBadge.className = conflictCount === 0 ? 'text-gray-400 text-[10px] shrink-0' : 'text-red-400 font-bold text-[10px] animate-pulse shrink-0';
+            }
 
-            const gatewayInfo = (window.Android && window.Android.getGatewayInfo)
-                ? JSON.parse(window.Android.getGatewayInfo())
-                : { gatewayIp: mitmStatus.gateway || "192.168.1.1", gatewayMac: "74:AC:B9:4E:10:9A" };
+            if (tbody) {
+                if (entries.length === 0) {
+                    tbody.innerHTML = '<tr><td colspan="5" class="text-center py-6 text-gray-400 font-mono text-xs">No ARP entries detected in cache.</td></tr>';
+                } else {
+                    tbody.innerHTML = entries.map(e => {
+                        const isGw = !!e.is_gateway;
+                        const isLocal = !!e.is_local_host || e.type === 'physical';
+                        const isPoisoned = e.status && String(e.status).toUpperCase().includes('POISONED');
+                        const statusBadge = isPoisoned
+                            ? '<span class="badge badge-high text-[9px]">CONFLICT / POISONED</span>'
+                            : '<span class="badge badge-low text-[9px]">VERIFIED</span>';
+                        const roleBadge = isGw
+                            ? '<span class="badge bg-cyan-500/20 text-cyan-400 border border-cyan-500/30 text-[9px]">DEFAULT GATEWAY</span>'
+                            : isLocal
+                                ? '<span class="badge bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 text-[9px]">LOCAL HOST</span>'
+                                : '<span class="text-gray-400 text-[11px] font-mono">Subnet Device</span>';
 
-            const isPoisoned = mitmStatus.threatDetected || (mitmStatus.arpStatus && mitmStatus.arpStatus.toUpperCase().includes("POISON"));
+                        return `
+                            <tr class="${isPoisoned ? 'bg-red-500/10' : ''}">
+                                <td class="py-3 px-2 font-mono font-bold ${isGw ? 'text-cyan-400' : isLocal ? 'text-emerald-400' : 'text-white'}">${e.ip || '—'}</td>
+                                <td class="py-3 px-2 font-mono ${isPoisoned ? 'text-red-400 font-bold' : isLocal ? 'text-emerald-300 font-bold' : isGw ? 'text-cyan-300 font-bold' : 'text-gray-300'}">
+                                    ${formatMac(e.mac)} ${isLocal ? '<span class="text-[9px] text-emerald-400/80 ml-1">(Physical Adapter)</span>' : ''}
+                                </td>
+                                <td class="py-3 px-2 uppercase text-gray-400 font-mono text-[10px]">${e.type || 'dynamic'}</td>
+                                <td class="py-3 px-2">${roleBadge}</td>
+                                <td class="py-3 px-2">${statusBadge}</td>
+                            </tr>
+                        `;
+                    }).join('');
+                }
+            }
 
-            if (isPoisoned) {
-                document.getElementById('threat-gateway-ip').innerText = gatewayInfo.gatewayIp || mitmStatus.gateway || "192.168.1.1";
-                document.getElementById('threat-legit-mac').innerText = gatewayInfo.gatewayMac || "74:AC:B9:4E:10:9A";
-                document.getElementById('threat-rogue-mac').innerText = "00:0C:29:4F:89:1B";
-                threatEl.classList.remove('hidden');
-            } else {
-                document.getElementById('safe-gateway-ip').innerText = gatewayInfo.gatewayIp || mitmStatus.gateway || "192.168.1.1";
-                document.getElementById('safe-gateway-mac').innerText = gatewayInfo.gatewayMac || "Matching";
-                document.getElementById('safe-arp-integrity').innerText = mitmStatus.arpStatus || "Verified";
-                safeEl.classList.remove('hidden');
+            if (logBox) {
+                logBox.innerHTML = `
+                    <div class="text-emerald-400 font-bold">[${nowStr}] ARP table scan successful — ${entries.length} active mapping(s) analyzed.</div>
+                    <div class="text-gray-300">[${nowStr}] Default gateway interface verified: ${gwIp} -> ${formatMac(gwMac)}</div>
+                    ${localMac ? `<div class="text-gray-300">[${nowStr}] Local physical adapter verified: ${localIp || 'Device'} -> ${formatMac(localMac)}</div>` : ''}
+                    ${!isConsistent
+                        ? `<div class="text-red-400 font-bold">[${nowStr}] [CRITICAL] ARP cache conflict detected! An unauthorized host is spoofing MAC addresses.</div>`
+                        : `<div class="text-cyan-300">[${nowStr}] Subnet integrity verified. Zero threats detected.</div>`}
+                `;
+                logBox.scrollTop = logBox.scrollHeight;
             }
         }
 
-        setInterval(checkArpState, 3000);
-        window.onload = checkArpState;
+        function runArpSpoofAudit() {
+            if (isAuditing) return;
+
+            const isConnected = NetShield.isWifiConnected();
+            const disconnectedEl = document.getElementById('state-disconnected');
+            const activeEl = document.getElementById('state-active');
+
+            if (!isConnected) {
+                disconnectedEl.classList.remove('hidden');
+                activeEl.classList.add('hidden');
+                return;
+            }
+
+            disconnectedEl.classList.add('hidden');
+            activeEl.classList.remove('hidden');
+
+            const nowStr = new Date().toLocaleTimeString();
+            const logBox = document.getElementById('arp-log-output');
+            if (logBox) {
+                logBox.innerHTML = `
+                    <div class="text-cyan-300 font-bold">[${nowStr}] Polling physical network interface ARP cache table...</div>
+                    <div class="text-gray-300">[${nowStr}] Analyzing IP-to-MAC associations for duplicate MAC bindings...</div>
+                `;
+            }
+
+            setAuditLoading(true);
+
+            if (window.Android && typeof window.Android.runArpAudit === 'function') {
+                window.Android.runArpAudit();
+            } else {
+                // Fallback for preview mode outside Android WebView
+                const arpRaw = (window.Android && window.Android.getArpTable) ? JSON.parse(window.Android.getArpTable()) : null;
+                if (arpRaw) {
+                    renderArpAuditData(arpRaw);
+                } else {
+                    const gw = NetShield.getGatewayInfo();
+                    const mitm = NetShield.getMitmStatus();
+                    renderArpAuditData({
+                        success: true,
+                        gateway_ip: gw.gatewayIp || '192.168.1.1',
+                        gateway_mac: gw.gatewayMac || gw.wifiMac || '00:00:00:00:00:00',
+                        local_ip: gw.localIp || '192.168.1.105',
+                        local_mac: gw.deviceMac || '02:00:00:00:00:00',
+                        is_consistent: !mitm.threatDetected,
+                        entries: [
+                            { ip: gw.gatewayIp || '192.168.1.1', mac: gw.gatewayMac || '00:00:00:00:00:00', type: 'dynamic', is_gateway: true, is_local_host: false, status: mitm.threatDetected ? 'POISONED / CONFLICT' : 'Verified' },
+                            { ip: gw.localIp || '192.168.1.105', mac: gw.deviceMac || '02:00:00:00:00:00', type: 'physical', is_gateway: false, is_local_host: true, status: 'Verified' }
+                        ]
+                    });
+                }
+            }
+        }
+
+        window.onArpAuditComplete = function(jsonStr) {
+            try {
+                const parsed = typeof jsonStr === 'string' ? JSON.parse(jsonStr) : jsonStr;
+                renderArpAuditData(parsed);
+            } catch (e) {
+                setAuditLoading(false);
+                NetShield.showToast('Failed to parse ARP audit response');
+            }
+        };
+
+        window.onNetworkChanged = function() {
+            runArpSpoofAudit();
+        };
+
+        window.onload = runArpSpoofAudit;
     </script>
 </body>
 </html>

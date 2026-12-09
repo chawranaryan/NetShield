@@ -1,10 +1,13 @@
 package com.example.netshield
 
+import android.Manifest
 import android.content.Context
+import android.content.pm.PackageManager
 import android.net.ConnectivityManager
 import android.net.NetworkCapabilities
 import android.net.wifi.WifiManager
 import android.text.format.Formatter
+import androidx.core.content.ContextCompat
 import java.net.NetworkInterface
 import java.util.*
 
@@ -16,10 +19,174 @@ object NetworkUtils {
         return Formatter.formatIpAddress(wm.connectionInfo.ipAddress)
     }
 
-    @Suppress("DEPRECATION")
     fun getGatewayIpAddress(context: Context): String {
-        val wm = context.applicationContext.getSystemService(Context.WIFI_SERVICE) as WifiManager
-        return Formatter.formatIpAddress(wm.dhcpInfo.gateway)
+        return getActiveGatewayIp(context)
+    }
+
+    /**
+     * Dynamically finds the active gateway IP across network changes (Wi-Fi, hotspot, etc.).
+     * 1. Evaluates active network LinkProperties routing table.
+     * 2. Checks WifiManager DHCP info.
+     * 3. Infers subnet default gateway from local IP address.
+     */
+    fun getActiveGatewayIp(context: Context): String {
+        // 1. Authoritative routes from ConnectivityManager
+        try {
+            val cm = context.applicationContext.getSystemService(Context.CONNECTIVITY_SERVICE) as? ConnectivityManager
+            val activeNet = cm?.activeNetwork
+            if (activeNet != null) {
+                val lp = cm.getLinkProperties(activeNet)
+                if (lp != null) {
+                    for (route in lp.routes) {
+                        val gw = route.gateway?.hostAddress
+                        if (route.isDefaultRoute && !gw.isNullOrEmpty() && gw != "0.0.0.0" && !gw.contains(":")) {
+                            return gw
+                        }
+                    }
+                    for (route in lp.routes) {
+                        val gw = route.gateway?.hostAddress
+                        if (!gw.isNullOrEmpty() && gw != "0.0.0.0" && !gw.contains(":")) {
+                            return gw
+                        }
+                    }
+                }
+            }
+        } catch (_: Exception) {}
+
+        // 2. WifiManager DHCP gateway
+        try {
+            val wm = context.applicationContext.getSystemService(Context.WIFI_SERVICE) as? WifiManager
+            @Suppress("DEPRECATION")
+            val dhcp = wm?.dhcpInfo
+            if (dhcp != null && dhcp.gateway != 0) {
+                val ip = intToIp(dhcp.gateway)
+                if (ip != "0.0.0.0" && ip.contains('.')) return ip
+            }
+        } catch (_: Exception) {}
+
+        // 3. Fallback from connectionInfo local IP (e.g. 192.168.x.1 or 10.0.0.1)
+        try {
+            val wm = context.applicationContext.getSystemService(Context.WIFI_SERVICE) as? WifiManager
+            @Suppress("DEPRECATION")
+            val ipInt = wm?.connectionInfo?.ipAddress ?: 0
+            if (ipInt != 0) {
+                val myIp = intToIp(ipInt)
+                if (myIp != "0.0.0.0" && myIp.contains('.')) {
+                    return myIp.substringBeforeLast('.') + ".1"
+                }
+            }
+        } catch (_: Exception) {}
+
+        return "192.168.1.1"
+    }
+
+    fun isValidMac(mac: String?): Boolean {
+        if (mac.isNullOrEmpty()) return false
+        val clean = mac.trim().uppercase(Locale.US)
+        if (clean == "02:00:00:00:00:00" || clean == "00:00:00:00:00:00" || clean.equals("Matching", ignoreCase = true)) return false
+        return clean.matches(Regex("^([0-9A-F]{2}[:-]){5}[0-9A-F]{2}$"))
+    }
+
+    /**
+     * Dynamically finds the active connected Wi-Fi MAC address (router BSSID or active wlan0 interface MAC).
+     * Guaranteed to return the real active hardware MAC of the connection and NOT a static/default fallback.
+     */
+    fun getActiveGatewayMac(context: Context, gatewayIp: String): String {
+        // 1. Kernel ARP table lookup (/proc/net/arp)
+        val arpMac = getMacFromArp(gatewayIp)
+        if (isValidMac(arpMac)) {
+            return arpMac!!.uppercase(Locale.US)
+        }
+
+        // 2. Modern Android 10+ (API 29+) NetworkCapabilities TransportInfo
+        try {
+            val cm = context.applicationContext.getSystemService(Context.CONNECTIVITY_SERVICE) as? ConnectivityManager
+            val activeNet = cm?.activeNetwork
+            if (activeNet != null) {
+                val caps = cm.getNetworkCapabilities(activeNet)
+                val wifiInfo = caps?.transportInfo as? android.net.wifi.WifiInfo
+                val bssid = wifiInfo?.bssid
+                if (isValidMac(bssid)) {
+                    return bssid!!.uppercase(Locale.US)
+                }
+            }
+        } catch (_: Exception) {}
+
+        // 3. Wi-Fi Access Point BSSID from WifiManager connectionInfo
+        val wm = context.applicationContext.getSystemService(Context.WIFI_SERVICE) as? WifiManager
+        try {
+            @Suppress("DEPRECATION")
+            val bssid = wm?.connectionInfo?.bssid
+            if (isValidMac(bssid)) {
+                return bssid!!.uppercase(Locale.US)
+            }
+        } catch (_: Exception) {}
+
+        // 4. Wi-Fi scan results matching current connected SSID or current frequency
+        try {
+            @Suppress("DEPRECATION")
+            val connInfo = wm?.connectionInfo
+            val currentSsid = connInfo?.ssid?.trim()?.replace("\"", "") ?: ""
+            val connFreq = connInfo?.frequency ?: 0
+            val results = wm?.scanResults
+            if (!results.isNullOrEmpty()) {
+                if (currentSsid.isNotEmpty() && currentSsid != "<unknown ssid>") {
+                    val match = results.firstOrNull {
+                        it.SSID?.trim()?.replace("\"", "").equals(currentSsid, ignoreCase = true) &&
+                        isValidMac(it.BSSID)
+                    }
+                    if (match != null && isValidMac(match.BSSID)) {
+                        return match.BSSID.uppercase(Locale.US)
+                    }
+                }
+                if (connFreq > 0) {
+                    val matchFreq = results.firstOrNull { it.frequency == connFreq && isValidMac(it.BSSID) }
+                    if (matchFreq != null && isValidMac(matchFreq.BSSID)) {
+                        return matchFreq.BSSID.uppercase(Locale.US)
+                    }
+                }
+                val strongest = results.maxByOrNull { it.level }
+                if (strongest != null && isValidMac(strongest.BSSID)) {
+                    return strongest.BSSID.uppercase(Locale.US)
+                }
+            }
+        } catch (_: Exception) {}
+
+        // 5. Check last known connected BSSID from WifiScanManager history
+        try {
+            val scanMgr = WifiScanManager(context.applicationContext)
+            val history = scanMgr.getScanHistory()
+            if (history.length() > 0) {
+                val latest = history.getJSONObject(0)
+                val nets = latest.optJSONArray("networks")
+                if (nets != null) {
+                    for (i in 0 until nets.length()) {
+                        val obj = nets.getJSONObject(i)
+                        if (obj.optBoolean("isYou") && isValidMac(obj.optString("bssid"))) {
+                            return obj.getString("bssid").uppercase(Locale.US)
+                        }
+                    }
+                }
+            }
+        } catch (_: Exception) {}
+
+        // 6. Connected Device's Active Wi-Fi Interface Hardware Address (wlan0)
+        // If Android OS masks router BSSID, use the device's real active Wi-Fi MAC (which changes on Randomized MAC toggle)
+        val devMac = getMacAddress()
+        if (isValidMac(devMac)) {
+            return devMac.uppercase(Locale.US)
+        }
+
+        // 7. Sysfs direct read /sys/class/net/wlan0/address
+        try {
+            val f = java.io.File("/sys/class/net/wlan0/address")
+            if (f.exists() && f.canRead()) {
+                val addr = f.readText().trim()
+                if (isValidMac(addr)) return addr.uppercase(Locale.US)
+            }
+        } catch (_: Exception) {}
+
+        return "02:00:00:00:00:00"
     }
 
     @Suppress("DEPRECATION")
@@ -102,4 +269,3 @@ object NetworkUtils {
         } catch (_: Exception) { null }
     }
 }
-

@@ -53,8 +53,10 @@
                         <label class="field-label">Full Operative Name</label>
                         <div class="tech-border rounded-xl flex items-center px-4 py-2.5">
                             <span class="material-symbols-outlined text-gray-400 text-lg mr-3">badge</span>
-                            <input id="name" class="bg-transparent border-none focus:ring-0 text-white w-full text-sm outline-none placeholder-gray-600" placeholder="Agent Smith" type="text" required/>
+                            <input id="name" minlength="8" maxlength="15" class="bg-transparent border-none focus:ring-0 text-white w-full text-sm outline-none placeholder-gray-600" placeholder="Agent_007!" type="text" required/>
                         </div>
+                        <p class="text-[10px] text-gray-500 ml-1 font-mono">8–15 chars including letters, numbers &amp; symbols</p>
+                        <p id="name-error" class="hidden text-[11px] text-red-400 ml-1 font-mono"></p>
                     </div>
 
                     <!-- Username -->
@@ -63,8 +65,10 @@
                         <div class="tech-border rounded-xl flex items-center px-4 py-2.5">
                             <span class="material-symbols-outlined text-gray-400 text-lg mr-3">alternate_email</span>
                             <span class="text-gray-500 text-sm mr-1">@</span>
-                            <input id="username" class="bg-transparent border-none focus:ring-0 text-white w-full text-sm outline-none placeholder-gray-600" placeholder="agentsmith" type="text" required/>
+                            <input id="username" class="bg-transparent border-none focus:ring-0 text-white w-full text-sm outline-none placeholder-gray-600" placeholder="agent_07" type="text" required/>
                         </div>
+                        <p class="text-[10px] text-gray-500 ml-1 font-mono">At least 1 letter, 1 number &amp; 1 symbol</p>
+                        <p id="username-error" class="hidden text-[11px] text-red-400 ml-1 font-mono"></p>
                     </div>
 
                     <!-- Email -->
@@ -72,8 +76,9 @@
                         <label class="field-label">Email Identity</label>
                         <div class="tech-border rounded-xl flex items-center px-4 py-2.5">
                             <span class="material-symbols-outlined text-gray-400 text-lg mr-3">mail</span>
-                            <input id="email" class="bg-transparent border-none focus:ring-0 text-white w-full text-sm outline-none placeholder-gray-600" placeholder="agent@wishield.sec" type="email" required/>
+                            <input id="email" class="bg-transparent border-none focus:ring-0 text-white w-full text-sm outline-none placeholder-gray-600" placeholder="agent@gmail.com" type="email" required/>
                         </div>
+                        <p id="email-error" class="hidden text-[11px] text-red-400 ml-1 font-mono"></p>
                     </div>
 
                     <!-- Phone -->
@@ -81,8 +86,9 @@
                         <label class="field-label">Phone Number</label>
                         <div class="tech-border rounded-xl flex items-center px-4 py-2.5">
                             <span class="material-symbols-outlined text-gray-400 text-lg mr-3">phone</span>
-                            <input id="phone" class="bg-transparent border-none focus:ring-0 text-white w-full text-sm outline-none placeholder-gray-600" placeholder="+1 234 567 8900" type="tel"/>
+                            <input id="phone" inputmode="numeric" maxlength="10" oninput="this.value = this.value.replace(/\D/g, '').slice(0, 10);" class="bg-transparent border-none focus:ring-0 text-white w-full text-sm outline-none placeholder-gray-600" placeholder="9876543210" type="tel"/>
                         </div>
+                        <p id="phone-error" class="hidden text-[11px] text-red-400 ml-1 font-mono"></p>
                     </div>
 
                     <!-- Next button -->
@@ -95,13 +101,14 @@
                 <!-- ── STEP 2 ─────────────────────────────────────────── -->
                 <div id="step2" class="hidden flex flex-col gap-4">
 
-                    <!-- Date of Birth -->
+                    <!-- Date of Birth (Optional) -->
                     <div class="flex flex-col gap-1.5">
-                        <label class="field-label">Date of Birth</label>
+                        <label class="field-label">Date of Birth <span class="text-gray-500 lowercase font-normal">(optional)</span></label>
                         <div class="tech-border rounded-xl flex items-center px-4 py-2.5">
                             <span class="material-symbols-outlined text-gray-400 text-lg mr-3">cake</span>
                             <input id="dob" class="bg-transparent border-none focus:ring-0 text-white w-full text-sm outline-none placeholder-gray-600 [color-scheme:dark]" type="date"/>
                         </div>
+                        <p id="dob-error" class="hidden text-[11px] text-red-400 ml-1 font-mono"></p>
                     </div>
 
                     <!-- Gender -->
@@ -160,7 +167,7 @@
                         <label class="field-label">Passcode Encryption</label>
                         <div class="tech-border rounded-xl flex items-center px-4 py-2.5">
                             <span class="material-symbols-outlined text-gray-400 text-lg mr-3">lock</span>
-                            <input id="password" oninput="checkStrength()" class="bg-transparent border-none focus:ring-0 text-white w-full text-sm outline-none placeholder-gray-600" placeholder="••••••••" type="password"/>
+                            <input id="password" minlength="8" maxlength="16" oninput="checkStrength()" class="bg-transparent border-none focus:ring-0 text-white w-full text-sm outline-none placeholder-gray-600" placeholder="••••••••" type="password"/>
                             <button type="button" onclick="togglePass('password','eye1')" class="ml-2 text-gray-500 focus:outline-none">
                                 <span id="eye1" class="material-symbols-outlined text-base">visibility</span>
                             </button>
@@ -170,6 +177,7 @@
                             <div id="strength-bar" class="h-full w-0 rounded-full"></div>
                         </div>
                         <p id="strength-text" class="text-[9px] text-gray-500 ml-1 font-mono"></p>
+                        <p id="password-error" class="hidden text-[11px] text-red-400 ml-1 font-mono"></p>
                     </div>
 
                     <!-- Confirm Password -->
@@ -177,11 +185,12 @@
                         <label class="field-label">Confirm Passcode</label>
                         <div class="tech-border rounded-xl flex items-center px-4 py-2.5">
                             <span class="material-symbols-outlined text-gray-400 text-lg mr-3">lock_reset</span>
-                            <input id="confirmPassword" class="bg-transparent border-none focus:ring-0 text-white w-full text-sm outline-none placeholder-gray-600" placeholder="••••••••" type="password"/>
+                            <input id="confirmPassword" minlength="8" maxlength="16" class="bg-transparent border-none focus:ring-0 text-white w-full text-sm outline-none placeholder-gray-600" placeholder="••••••••" type="password"/>
                             <button type="button" onclick="togglePass('confirmPassword','eye2')" class="ml-2 text-gray-500 focus:outline-none">
                                 <span id="eye2" class="material-symbols-outlined text-base">visibility</span>
                             </button>
                         </div>
+                        <p id="confirmPassword-error" class="hidden text-[11px] text-red-400 ml-1 font-mono"></p>
                     </div>
 
                     <!-- Buttons row -->
@@ -208,19 +217,111 @@
     </main>
 
     <script>
+        function clearFieldErrors() {
+            ['name-error', 'username-error', 'email-error', 'phone-error', 'dob-error', 'password-error', 'confirmPassword-error'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) { el.textContent = ''; el.classList.add('hidden'); }
+            });
+            const banner = document.getElementById('signup-error');
+            if (banner) banner.classList.add('hidden');
+        }
+
+        function showFieldError(errId, msg) {
+            const el = document.getElementById(errId);
+            if (el) {
+                el.textContent = msg;
+                el.classList.remove('hidden');
+            }
+        }
+
+        function validateStep1Fields() {
+            clearFieldErrors();
+            const nameEl  = document.getElementById('name');
+            const userEl  = document.getElementById('username');
+            const emailEl = document.getElementById('email');
+            const phoneEl = document.getElementById('phone');
+
+            const name  = nameEl.value.trim();
+            const user  = userEl.value.trim();
+            const email = emailEl.value.trim().toLowerCase();
+            const phone = phoneEl.value.replace(/\D/g, '');
+            const hasAlphaNumSym = (v) => /[A-Za-z]/.test(v) && /[0-9]/.test(v) && /[^A-Za-z0-9\s]/.test(v);
+
+            let firstBad = null;
+            let firstMsg = '';
+
+            if (!name) {
+                firstMsg = 'Full Operative Name is required.';
+                showFieldError('name-error', firstMsg);
+                firstBad = firstBad || nameEl;
+            } else if (name.length < 8 || name.length > 15) {
+                firstMsg = 'Operative name must be 8 to 15 characters.';
+                showFieldError('name-error', firstMsg);
+                firstBad = firstBad || nameEl;
+            } else if (!hasAlphaNumSym(name)) {
+                firstMsg = 'Operative name must include letters, numbers, and symbols.';
+                showFieldError('name-error', firstMsg);
+                firstBad = firstBad || nameEl;
+            }
+
+            if (!user) {
+                const msg = 'Username / handle is required.';
+                showFieldError('username-error', msg);
+                if (!firstMsg) firstMsg = msg;
+                firstBad = firstBad || userEl;
+            } else if (user.length < 3) {
+                const msg = 'Username must be at least 3 characters.';
+                showFieldError('username-error', msg);
+                if (!firstMsg) firstMsg = msg;
+                firstBad = firstBad || userEl;
+            } else if (!hasAlphaNumSym(user)) {
+                const msg = 'Username must contain at least 1 letter, 1 number, and 1 symbol.';
+                showFieldError('username-error', msg);
+                if (!firstMsg) firstMsg = msg;
+                firstBad = firstBad || userEl;
+            }
+
+            const domainPart = email.includes('@') ? email.split('@').slice(1).join('@') : '';
+            if (!email) {
+                const msg = 'Email address is required.';
+                showFieldError('email-error', msg);
+                if (!firstMsg) firstMsg = msg;
+                firstBad = firstBad || emailEl;
+            } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+                const msg = 'Please enter a valid email address.';
+                showFieldError('email-error', msg);
+                if (!firstMsg) firstMsg = msg;
+                firstBad = firstBad || emailEl;
+            } else if (!(domainPart.endsWith('.com') || domainPart.includes('.com.'))) {
+                const msg = 'Email address must include .com (e.g., name@gmail.com).';
+                showFieldError('email-error', msg);
+                if (!firstMsg) firstMsg = msg;
+                firstBad = firstBad || emailEl;
+            }
+
+            if (!phone) {
+                const msg = 'Phone number is required.';
+                showFieldError('phone-error', msg);
+                if (!firstMsg) firstMsg = msg;
+                firstBad = firstBad || phoneEl;
+            } else if (phone.length !== 10) {
+                const msg = 'Phone number must be exactly 10 digits.';
+                showFieldError('phone-error', msg);
+                if (!firstMsg) firstMsg = msg;
+                firstBad = firstBad || phoneEl;
+            }
+
+            if (firstBad) {
+                showSignupError(firstMsg);
+                firstBad.focus();
+                return false;
+            }
+            return true;
+        }
+
         /* ── Step Navigation ─────────────────── */
         function goToStep2() {
-            const name  = document.getElementById('name').value.trim();
-            let user  = document.getElementById('username').value.trim();
-            const email = document.getElementById('email').value.trim();
-            if (!name)  { showSignupError('Full Operative Name is required.'); return; }
-            if (!email) { showSignupError('Email address is required.'); return; }
-            if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { showSignupError('Enter a valid email address.'); return; }
-            
-            if (!user) {
-                user = email ? email.split('@')[0] : name.toLowerCase().replace(/\s+/g, '');
-                document.getElementById('username').value = user;
-            }
+            if (!validateStep1Fields()) return;
 
             const step1 = document.getElementById('step1');
             const step2 = document.getElementById('step2');
@@ -293,23 +394,39 @@
         /* ── Form submit ─────────────────────── */
         function handleSignup(e) {
             e.preventDefault();
+            if (!validateStep1Fields()) {
+                goToStep1();
+                validateStep1Fields();
+                return;
+            }
+
             const name     = document.getElementById('name').value.trim();
             const username = document.getElementById('username').value.trim();
-            const email    = document.getElementById('email').value.trim();
-            const phone    = document.getElementById('phone').value.trim();
+            const email    = document.getElementById('email').value.trim().toLowerCase();
+            const phone    = document.getElementById('phone').value.replace(/\D/g, '');
             const dob      = document.getElementById('dob').value;
             const gender   = document.getElementById('gender').value;
             const country  = document.getElementById('country').value;
             const pass     = document.getElementById('password').value;
             const confirm  = document.getElementById('confirmPassword').value;
 
-            if (!name || !username || !email || !pass || !confirm) {
-                showSignupError('All required fields must be filled.'); return;
+            if (dob && Number.isNaN(Date.parse(dob))) {
+                showFieldError('dob-error', 'Please enter a valid date of birth.');
+                showSignupError('Please enter a valid date of birth.');
+                return;
             }
-            if (pass.length < 6) {
-                showSignupError('Password must be at least 6 characters.'); return;
+            if (!gender) {
+                showSignupError('Please select your gender.'); return;
+            }
+            if (!country) {
+                showSignupError('Please select your country / region.'); return;
+            }
+            if (!pass || pass.length < 8 || pass.length > 16) {
+                showFieldError('password-error', 'Password must be 8 to 16 characters.');
+                showSignupError('Password must be 8 to 16 characters.'); return;
             }
             if (pass !== confirm) {
+                showFieldError('confirmPassword-error', 'Passwords do not match.');
                 showSignupError('Passwords do not match.'); return;
             }
             if (window.Android && window.Android.performSignup) {

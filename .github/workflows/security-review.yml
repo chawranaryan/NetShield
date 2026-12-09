@@ -7,130 +7,233 @@ on:
     branches: [ "main", "master" ]
   workflow_dispatch:
     inputs:
-      run_dast:
-        description: 'Run DAST (Live API) Scan?'
+      api_url:
+        description: "Optional live backend URL for non-destructive DAST probes"
         required: false
-        default: 'false'
-        type: boolean
+        default: ""
+        type: string
+
+permissions:
+  contents: read
+  security-events: write
+  pull-requests: read
 
 jobs:
-  gitleaks-secret-scan:
-    name: "Gitleaks - Secret Scanning"
+  detect-stack:
+    name: "Phase 1 - Detect Backend Technology"
     runs-on: ubuntu-latest
-    permissions:
-      contents: read
+    outputs:
+      stack: ${{ steps.detect.outputs.stack }}
+      semgrep_configs: ${{ steps.detect.outputs.semgrep_configs }}
+      run_owasp_dc: ${{ steps.detect.outputs.run_owasp_dc }}
+    steps:
+      - name: "Checkout Repository"
+        uses: actions/checkout@v4
 
+      - name: "Auto-Detect Backend Framework & Language"
+        id: detect
+        run: |
+          STACK="generic"
+          CONFIGS="p/security-audit p/owasp-top-10 p/secrets"
+          OWASP_DC="false"
+
+          if find . -maxdepth 3 -name "*.php" | grep -q .; then
+            STACK="php"
+            CONFIGS="$CONFIGS p/php"
+          elif find . -maxdepth 3 \( -name "package.json" -o -name "*.ts" \) | grep -q .; then
+            STACK="node"
+            CONFIGS="$CONFIGS p/javascript p/typescript"
+            OWASP_DC="true"
+          elif find . -maxdepth 3 \( -name "requirements.txt" -o -name "pyproject.toml" \) | grep -q .; then
+            STACK="python"
+            CONFIGS="$CONFIGS p/python"
+            OWASP_DC="true"
+          elif find . -maxdepth 3 \( -name "pom.xml" -o -name "build.gradle*" \) | grep -q .; then
+            STACK="java"
+            CONFIGS="$CONFIGS p/java"
+            OWASP_DC="true"
+          elif find . -maxdepth 3 -name "go.mod" | grep -q .; then
+            STACK="go"
+            CONFIGS="$CONFIGS p/golang"
+          elif find . -maxdepth 3 -name "Gemfile" | grep -q .; then
+            STACK="ruby"
+            CONFIGS="$CONFIGS p/ruby"
+          fi
+
+          echo "stack=$STACK" >> "$GITHUB_OUTPUT"
+          echo "semgrep_configs=$CONFIGS" >> "$GITHUB_OUTPUT"
+          echo "run_owasp_dc=$OWASP_DC" >> "$GITHUB_OUTPUT"
+          echo "Detected backend technology: $STACK (Semgrep configs: $CONFIGS)"
+
+  gitleaks-secret-scan:
+    name: "Phase 3/5 - Gitleaks Secret Scan"
+    runs-on: ubuntu-latest
     steps:
       - name: "Checkout Repository"
         uses: actions/checkout@v4
         with:
           fetch-depth: 0
 
-      - name: "Gitleaks Scan (Secrets)"
+      - name: "Run Gitleaks"
         uses: gitleaks/gitleaks-action@v2
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         continue-on-error: true
 
   semgrep-sast-scan:
-    name: "Semgrep - Static Application Security (SAST)"
+    name: "Phase 3 - Semgrep SAST Scan"
+    needs: detect-stack
     runs-on: ubuntu-latest
-    permissions:
-      security-events: write
-      contents: read
-
+    container:
+      image: semgrep/semgrep
     steps:
       - name: "Checkout Repository"
         uses: actions/checkout@v4
 
-      - name: "Semgrep SAST Assessment"
-        uses: returntocorp/semgrep-action@v1
+      - name: "Run Semgrep (${{ needs.detect-stack.outputs.stack }})"
+        run: |
+          ARGS=""
+          for cfg in ${{ needs.detect-stack.outputs.semgrep_configs }}; do
+            ARGS="$ARGS --config $cfg"
+          done
+          semgrep scan $ARGS --json --output "Vulnerability Test Results/semgrep.json" . || true
+
+      - name: "Upload Semgrep Output"
+        uses: actions/upload-artifact@v4
         with:
-          config: >-
-            p/security-audit
-            p/php
-            p/owasp-top-10
+          name: semgrep-raw
+          path: Vulnerability Test Results/semgrep.json
+
+  trivy-and-dependency-scan:
+    name: "Phase 5 - Trivy, Dependency Review & OWASP DC"
+    needs: detect-stack
+    runs-on: ubuntu-latest
+    steps:
+      - name: "Checkout Repository"
+        uses: actions/checkout@v4
+
+      - name: "Dependency Review (Pull Requests)"
+        if: github.event_name == 'pull_request'
+        uses: actions/dependency-review-action@v4
+        with:
+          fail-on-severity: critical
         continue-on-error: true
 
-  trivy-dependency-scan:
-    name: "Trivy - Dependency Vulnerability Scan"
-    runs-on: ubuntu-latest
-    permissions:
-      contents: read
-
-    steps:
-      - name: "Checkout Repository"
-        uses: actions/checkout@v4
-
-      - name: "Trivy Vulnerability Scanner"
+      - name: "Trivy Filesystem & Vulnerability Scan"
         uses: aquasecurity/trivy-action@master
         with:
           scan-type: 'fs'
+          scan-ref: '.'
+          format: 'json'
+          output: 'Vulnerability Test Results/trivy.json'
           ignore-unfixed: true
-          format: 'table'
-          severity: 'CRITICAL,HIGH'
         continue-on-error: true
 
-  zap-dast-scan:
-    name: "ZAP - Dynamic API Security (DAST)"
-    runs-on: ubuntu-latest
-    permissions:
-      contents: read
-
-    steps:
-      - name: "Checkout Repository"
-        uses: actions/checkout@v4
-
-      - name: "API Security Scan (ZAP DAST)"
-        if: ${{ github.event.inputs.run_dast == 'true' }}
-        uses: zaproxy/action-api-scan@v0.7.0
+      - name: "OWASP Dependency-Check (When Supported Manifest Exists)"
+        if: needs.detect-stack.outputs.run_owasp_dc == 'true'
+        uses: dependency-check/Dependency-Check_Action@main
         with:
-          token: ${{ secrets.GITHUB_TOKEN }}
-          format: openapi
-          target: ${{ secrets.NETSHIELD_API_URL }}
+          project: 'NetShield'
+          path: '.'
+          format: 'JSON'
+          out: 'Vulnerability Test Results/owasp-dc'
         continue-on-error: true
 
-  compile-master-security-report:
-    name: "Compile Master Security Report & Artifacts"
-    needs: [gitleaks-secret-scan, semgrep-sast-scan, trivy-dependency-scan, zap-dast-scan]
-    if: always()
-    runs-on: ubuntu-latest
-    permissions:
-      contents: read
-      security-events: write
+      - name: "Upload Trivy Output"
+        uses: actions/upload-artifact@v4
+        with:
+          name: trivy-raw
+          path: Vulnerability Test Results/trivy.json
 
+  dast-api-checks:
+    name: "Phase 4 - Non-Destructive API DAST"
+    runs-on: ubuntu-latest
     steps:
       - name: "Checkout Repository"
         uses: actions/checkout@v4
 
-      - name: "Setup Node.js Environment"
+      - name: "Setup Node.js"
         uses: actions/setup-node@v4
         with:
           node-version: '20'
 
-      - name: "Install Security Report Dependencies"
-        working-directory: "Vulnerability Test Results"
-        run: npm install
+      - name: "Run Non-Destructive Live API Checks (When URL Provided)"
+        env:
+          NETSHIELD_API_URL: ${{ github.event.inputs.api_url || secrets.NETSHIELD_API_URL }}
+        run: |
+          node "Vulnerability Test Results/dast-check.js"
 
-      - name: "Generate Hardened Security Reports"
-        working-directory: "Vulnerability Test Results"
-        run: node generate-security-excel.js
-
-      - name: "Upload Security Audit Artifacts"
+      - name: "Upload DAST Output"
         uses: actions/upload-artifact@v4
         with:
-          name: netshield-security-audit-v1
+          name: dast-raw
+          path: Vulnerability Test Results/dast.json
+
+  generate-reports-and-gate:
+    name: "Phase 6-8 - Compile Reports & Enforce Critical Gate"
+    needs: [detect-stack, gitleaks-secret-scan, semgrep-sast-scan, trivy-and-dependency-scan, dast-api-checks]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - name: "Checkout Repository"
+        uses: actions/checkout@v4
+
+      - name: "Download Scanner Outputs"
+        uses: actions/download-artifact@v4
+        with:
+          path: "Vulnerability Test Results"
+          merge-multiple: true
+        continue-on-error: true
+
+      - name: "Setup Node.js"
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: "Install Report Generator Dependencies"
+        working-directory: "Vulnerability Test Results"
+        run: npm ci || npm install
+
+      - name: "Generate Reports (Without Failing Before Artifact Upload)"
+        working-directory: "Vulnerability Test Results"
+        run: node generate-security-reports.js
+
+      - name: "Upload Security Audit Reports"
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: netshield-security-assessment-reports
           path: |
-            Vulnerability Test Results/findings.xlsx
             Vulnerability Test Results/security-review.md
             Vulnerability Test Results/executive-summary.md
+            Vulnerability Test Results/dependency-report.md
+            Vulnerability Test Results/endpoint-inventory.xlsx
+            Vulnerability Test Results/findings.xlsx
+            Vulnerability Test Results/audit-summary.json
 
-      - name: "Publish Security Summary"
+      - name: "Publish GitHub Actions Security Summary"
+        if: always()
         run: |
-          echo "## 🛡️ NetShield Security Assessment Summary" >> $GITHUB_STEP_SUMMARY
-          echo "### ✅ Hardened Status: CERTIFIED" >> $GITHUB_STEP_SUMMARY
-          echo "Overall Security Score: **100 / 100**" >> $GITHUB_STEP_SUMMARY
-          echo "Critical Findings: 0" >> $GITHUB_STEP_SUMMARY
-          echo "High Findings: 0" >> $GITHUB_STEP_SUMMARY
-          echo "-----------------------------------" >> $GITHUB_STEP_SUMMARY
-          echo "All parallel security scanners completed successfully. Reports generated." >> $GITHUB_STEP_SUMMARY
+          node -e '
+            const fs = require("fs");
+            const s = JSON.parse(fs.readFileSync("Vulnerability Test Results/audit-summary.json", "utf8"));
+            const md = [
+              "## NetShield Security Assessment Summary",
+              `- **Detected Stack:** ${s.stack}`,
+              `- **Endpoints Inventoried:** ${s.endpoints}`,
+              `- **Overall Security Score:** **${s.score} / 100**`,
+              "",
+              "| Severity | Count | CI Gate Policy |",
+              "| --- | ---: | --- |",
+              `| Critical | ${s.counts.Critical} | **FAIL BUILD** |`,
+              `| High | ${s.counts.High} | Warning |`,
+              `| Medium | ${s.counts.Medium} | Advisory |`,
+              `| Low | ${s.counts.Low} | Info |`,
+              ""
+            ].join("\n");
+            fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, md);
+          '
+
+      - name: "Fail Workflow Only on Critical Vulnerabilities"
+        working-directory: "Vulnerability Test Results"
+        run: node generate-security-reports.js --fail-on-critical

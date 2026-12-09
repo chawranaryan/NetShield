@@ -54,9 +54,8 @@
 
         function updateGraph() {
             let ping = 14;
-            if (window.Android && window.Android.getSpeedTestData) {
-                const data = JSON.parse(window.Android.getSpeedTestData());
-                ping = data.ping || 14;
+            if (window.Android && window.Android.getPingLatency) {
+                ping = Number(window.Android.getPingLatency()) || 14;
             } else {
                 ping = Math.floor(12 + Math.random() * 8);
             }

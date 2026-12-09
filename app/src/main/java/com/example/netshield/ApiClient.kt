@@ -18,8 +18,8 @@ import java.net.URL
  */
 object ApiClient {
 
-    private val BASE_URL = BuildConfig.API_BASE_URL
-    private const val API_KEY = "netshield-dev-key-change-me"
+    private val BASE_URL = BuildConfig.API_BASE_URL.replace("\\s+".toRegex(), "").trimEnd('/')
+    private val API_KEY = BuildConfig.API_KEY
     private const val TIMEOUT_MS = 6000
 
     init {
@@ -41,7 +41,7 @@ object ApiClient {
                 doOutput = true
                 setRequestProperty("Content-Type", "application/json; utf-8")
                 setRequestProperty("Accept", "application/json")
-                setRequestProperty("X-API-Key", API_KEY)
+                if (API_KEY.isNotEmpty()) setRequestProperty("X-API-Key", API_KEY)
             }
             connection.outputStream.use { it.write(body.toString().toByteArray(Charsets.UTF_8)) }
 

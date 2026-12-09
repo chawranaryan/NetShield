@@ -1,16 +1,37 @@
-# NetShield Secure Environment Configuration
-# FIXED F-001: Move secrets from PHP code to Server Environment
-
-SetEnv NETSHIELD_SMTP_USER "chawranaryannimmala@gmail.com"
-SetEnv NETSHIELD_SMTP_PASS "byzo pmkp zaxr cntj"
-SetEnv NETSHIELD_SMTP_FROM "chawranaryannimmala@gmail.com"
-SetEnv NETSHIELD_API_KEY "netshield-prod-key-77b2a9c1f"
-
-# Protect sensitive files
-<FilesMatch "\.(sqlite|php|sql|log)$">
-    Order allow,deny
-    Allow from all
-</FilesMatch>
+# NetShield Hardened Apache Security Configuration
+# Configure secrets (NETSHIELD_SMTP_USER, NETSHIELD_SMTP_PASS, NETSHIELD_API_KEY,
+# NETSHIELD_TOKEN_SECRET, NETSHIELD_DB_PASSWORD) in server environment variables or
+# a .env file outside the web root — NEVER hardcode credentials inside .htaccess.
 
 # Disable directory listing
 Options -Indexes
+
+# Block direct HTTP download of database, schema, log, env, JSON, and config files
+<FilesMatch "\.(sqlite|sqlite3|db|sql|log|env|json|bak|example|lock)$">
+    <IfModule mod_authz_core.c>
+        Require all denied
+    </IfModule>
+    <IfModule !mod_authz_core.c>
+        Order allow,deny
+        Deny from all
+    </IfModule>
+</FilesMatch>
+
+<Files "composer.json">
+    <IfModule mod_authz_core.c>
+        Require all denied
+    </IfModule>
+    <IfModule !mod_authz_core.c>
+        Order allow,deny
+        Deny from all
+    </IfModule>
+</Files>
+
+# Security Response Headers
+<IfModule mod_headers.c>
+    Header always set X-Content-Type-Options "nosniff"
+    Header always set X-Frame-Options "DENY"
+    Header always set Referrer-Policy "no-referrer"
+    Header always set Content-Security-Policy "default-src 'none'; frame-ancestors 'none'"
+    Header always set Cache-Control "no-store, no-cache, must-revalidate"
+</IfModule>

@@ -1,0 +1,92 @@
+{
+  "summary": {
+    "timestamp": "2026-12-09T08:14:01.046Z",
+    "targetUrl": "http://localhost/NetShield/backend/index.php",
+    "virtualUsers": 100,
+    "configuredDurationSeconds": 60,
+    "elapsedSeconds": 60.0191728,
+    "totalRequests": 37852,
+    "successCount": 37852,
+    "failureCount": 0,
+    "successRatePct": 100,
+    "statusCounts": {
+      "200": 37852
+    },
+    "rps": 630.6651397234851,
+    "minMs": 3.8114999999961583,
+    "avgMs": 158.20045308041963,
+    "maxMs": 958.5401999999995,
+    "p50Ms": 152.06210000000283,
+    "p90Ms": 193.03089999999793,
+    "p95Ms": 252.57470000000103,
+    "p99Ms": 405.04329999999754
+  },
+  "intervals": [
+    {
+      "interval": "0s-10s",
+      "requests": 6163,
+      "success": 6163,
+      "failures": 0,
+      "rps": 616.3,
+      "minMs": 4.73,
+      "avgMs": 160.72,
+      "maxMs": 446.2,
+      "p95Ms": 244.29
+    },
+    {
+      "interval": "10s-20s",
+      "requests": 5246,
+      "success": 5246,
+      "failures": 0,
+      "rps": 524.6,
+      "minMs": 4.55,
+      "avgMs": 189.87,
+      "maxMs": 958.54,
+      "p95Ms": 392.06
+    },
+    {
+      "interval": "20s-30s",
+      "requests": 5659,
+      "success": 5659,
+      "failures": 0,
+      "rps": 565.9,
+      "minMs": 5.1,
+      "avgMs": 176.52,
+      "maxMs": 940.02,
+      "p95Ms": 275.88
+    },
+    {
+      "interval": "30s-40s",
+      "requests": 6825,
+      "success": 6825,
+      "failures": 0,
+      "rps": 682.5,
+      "minMs": 4.33,
+      "avgMs": 146.44,
+      "maxMs": 485.97,
+      "p95Ms": 182.66
+    },
+    {
+      "interval": "40s-50s",
+      "requests": 7092,
+      "success": 7092,
+      "failures": 0,
+      "rps": 709.2,
+      "minMs": 3.81,
+      "avgMs": 140.51,
+      "maxMs": 475.55,
+      "p95Ms": 172.88
+    },
+    {
+      "interval": "50s-60s",
+      "requests": 6867,
+      "success": 6867,
+      "failures": 0,
+      "rps": 686.7,
+      "minMs": 4.68,
+      "avgMs": 146.6,
+      "maxMs": 423.37,
+      "p95Ms": 187.87
+    }
+  ]
+}

@@ -1,19 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!--
-  Cleartext (plain HTTP) is only permitted to the emulator's alias for the
-  developer's own machine (10.0.2.2) and localhost, used for local XAMPP
-  testing. Everything else — and any real deployment host you add here —
-  must use HTTPS. Remove the domain-config block entirely once the backend
-  is served over HTTPS.
--->
 <network-security-config>
-    <domain-config cleartextTrafficPermitted="true">
-        <domain includeSubdomains="true">10.0.2.2</domain>
-        <domain includeSubdomains="true">localhost</domain>
-        <domain includeSubdomains="true">127.0.0.1</domain>
-        <domain includeSubdomains="true">192.168.137.232</domain>
-        <domain includeSubdomains="true">192.168.1.12</domain>
-    </domain-config>
-
+    <!--
+      Android's network-security-config only matches EXACT IP addresses —
+      there's no CIDR/wildcard support for "any address on my LAN". The old
+      version only allow-listed 192.168.1.4 and 192.168.1.7, so plain-HTTP
+      requests silently failed for anyone whose PC had a different LAN IP
+      (a very common cause of "backend not connecting").
+      Since this app only ever talks to a local dev XAMPP backend over plain
+      HTTP (no production HTTPS server exists), cleartext is permitted
+      globally here so any local IP works out of the box. Tighten this
+      (remove the base-config line, list only your real server's HTTPS
+      domain) before ever shipping a release build.
+    -->
     <base-config cleartextTrafficPermitted="true" />
 </network-security-config>

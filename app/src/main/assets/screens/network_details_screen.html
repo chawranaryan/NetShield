@@ -60,7 +60,7 @@
         NetShield.injectTopBar('Network Details');
         NetShield.injectBottomNav('scan');
 
-        window.onload = function() {
+        function updateNetworkDetails() {
             if (window.Android && window.Android.getGatewayInfo) {
                 const info = JSON.parse(window.Android.getGatewayInfo());
                 document.getElementById('ssid-display').innerText = info.ssid || 'WiShield_Mesh_5G';
@@ -70,13 +70,17 @@
                 document.getElementById('dns-display').innerText = info.dns1 || '1.1.1.1';
             } else {
                 const info = NetShield.getGatewayInfo();
-                document.getElementById('ssid-display').innerText = info.ssid;
-                document.getElementById('ip-display').innerText = info.localIp;
-                document.getElementById('gateway-display').innerText = info.gatewayIp;
-                document.getElementById('signal-display').innerText = info.rssi + " dBm";
-                document.getElementById('dns-display').innerText = info.dns1;
+                document.getElementById('ssid-display').innerText = info.ssid || 'WiShield_Mesh_5G';
+                document.getElementById('ip-display').innerText = info.localIp || '192.168.1.105';
+                document.getElementById('gateway-display').innerText = info.gatewayIp || '192.168.1.1';
+                document.getElementById('signal-display').innerText = (info.rssi || -42) + " dBm";
+                document.getElementById('dns-display').innerText = info.dns1 || '1.1.1.1';
             }
-        };
+        }
+
+        window.onNetworkChanged = updateNetworkDetails;
+        setInterval(updateNetworkDetails, 3000);
+        window.onload = updateNetworkDetails;
     </script>
 </body>
 </html>

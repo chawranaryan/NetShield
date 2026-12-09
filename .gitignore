@@ -13,6 +13,10 @@
 .externalNativeBuild
 .cxx
 local.properties
-backend/config.php
+.env
+storage/
+backend/security_threats.json
+*.sqlite
+*.sqlite3
 node_modules/
 ~$*.xlsx

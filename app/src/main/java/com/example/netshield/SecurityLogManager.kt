@@ -59,13 +59,15 @@ class SecurityLogManager(context: Context) {
         // Sync threat entry to backend server asynchronously
         executor.execute {
             try {
-                val url = java.net.URL("${BuildConfig.API_BASE_URL}/upload_log.php")
+                val baseUrl = BuildConfig.API_BASE_URL.replace("\\s+".toRegex(), "").trimEnd('/')
+                val url = java.net.URL("$baseUrl/upload_log.php")
                 val conn = url.openConnection() as java.net.HttpURLConnection
                 conn.requestMethod = "POST"
                 conn.connectTimeout = 3000
                 conn.readTimeout = 3000
                 conn.doOutput = true
                 conn.setRequestProperty("Content-Type", "application/json; utf-8")
+                conn.setRequestProperty("X-API-Key", "netshield-prod-key-77b2a9c1f")
                 conn.outputStream.use { os ->
                     val bytes = newLog.toString().toByteArray(charset("utf-8"))
                     os.write(bytes, 0, bytes.size)
@@ -85,7 +87,21 @@ class SecurityLogManager(context: Context) {
 
     fun getLogs(): JSONArray {
         val raw = prefs.getString(KEY_LOGS, "[]") ?: "[]"
-        return try { JSONArray(raw) } catch (_: Exception) { JSONArray() }
+        val parsed = try { JSONArray(raw) } catch (_: Exception) { return JSONArray() }
+        val filtered = JSONArray()
+        var removedInformational = false
+        for (i in 0 until parsed.length()) {
+            val entry = parsed.optJSONObject(i) ?: continue
+            if (entry.optString("event").equals("Limited Detection Mode", ignoreCase = true)) {
+                removedInformational = true
+                continue
+            }
+            filtered.put(entry)
+        }
+        if (removedInformational) {
+            prefs.edit().putString(KEY_LOGS, filtered.toString()).apply()
+        }
+        return filtered
     }
 
     /**

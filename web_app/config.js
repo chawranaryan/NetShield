@@ -15,7 +15,7 @@ const NetShieldConfig = {
         return './backend';
     },
 
-    API_KEY: "netshield-dev-key-change-me",
+    API_KEY: (typeof window !== 'undefined' && window.NETSHIELD_API_KEY) ? window.NETSHIELD_API_KEY : "",
     APP_NAME: "NetShield Enterprise Matrix",
     VERSION: "2.4.0-web",
     AUTO_REFRESH_INTERVAL_MS: 5000

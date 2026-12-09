@@ -93,6 +93,8 @@
             }
         }
 
+        window.onNetworkChanged = updateDisplay;
+        setInterval(updateDisplay, 3000);
         window.onload = updateDisplay;
     </script>
 </body>

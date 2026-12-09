@@ -33,14 +33,46 @@ const NetShield = {
     },
 
     goBack: function() {
-        if (window.Android && window.Android.navigateBack) {
-            window.Android.navigateBack();
+        const path = (window.location.pathname || '').toLowerCase();
+        
+        // Tools sub-screens -> tools_menu
+        if (path.includes('scanner') || path.includes('speed') || path.includes('mitm') ||
+            path.includes('arp') || path.includes('evil_twin') || path.includes('dns') ||
+            path.includes('ping') || path.includes('port') || path.includes('deep_analysis') ||
+            path.includes('available_networks') || path.includes('ip_mac') || path.includes('gateway_router') ||
+            path.includes('real_time') || path.includes('risk_analysis') || path.includes('quick_scan') ||
+            path.includes('global_search') || path.includes('refresh_rescan') || path.includes('no_threat') ||
+            path.includes('connecting') || path.includes('connection_')) {
+            this.navigateTo('tools_menu');
+            return;
+        }
+
+        // Settings sub-screens -> main_settings_screen
+        if (path.includes('help_center') || path.includes('faq') || path.includes('contact_support') ||
+            path.includes('permissions') || path.includes('security_level') || path.includes('export_share') ||
+            path.includes('how_it_works') || path.includes('activity_logs') || path.includes('detailed_log') ||
+            path.includes('attack_history') || path.includes('filter_sort') || path.includes('logout_confirmation')) {
+            this.navigateTo('main_settings_screen');
+            return;
+        }
+
+        // Alerts sub-screens -> notifications_list_screen
+        if (path.includes('alert_details') || path.includes('alert_popup') || path.includes('threat_details') ||
+            path.includes('high_risk') || path.includes('medium_risk') || path.includes('low_risk')) {
+            this.navigateTo('notifications_list_screen');
+            return;
+        }
+
+        // Auth sub-screens -> login_screen
+        if (path.includes('otp_verification') || path.includes('forgot_password') || path.includes('reset_password')) {
+            this.navigateTo('login_screen');
+            return;
+        }
+
+        if (window.history.length > 1) {
+            window.history.back();
         } else {
-            if (window.history.length > 1) {
-                window.history.back();
-            } else {
-                this.navigateTo('home_safe_status');
-            }
+            this.navigateTo('home_safe_status');
         }
     },
 
@@ -141,7 +173,45 @@ const NetShield = {
         if (window.Android && window.Android.getMitmStatus) {
             try { return JSON.parse(window.Android.getMitmStatus()); } catch (_) {}
         }
-        return { threatDetected: false, arpAvailable: true, arpStatus: "Verified", gatewayStatus: "Matching", dnsStatus: "Consistent", sslStatus: "Secured", riskLevel: "Low" };
+        let mac = "";
+        if (window.Android && window.Android.getGatewayInfo) {
+            try {
+                const g = JSON.parse(window.Android.getGatewayInfo());
+                if (g && (g.gatewayMac || g.wifiMac)) mac = g.gatewayMac || g.wifiMac;
+            } catch (_) {}
+        }
+        return { 
+            threatDetected: false, 
+            arpAvailable: true, 
+            arpStatus: "Verified", 
+            gatewayStatus: "Matching", 
+            gatewayIp: "192.168.1.1",
+            gateway: "192.168.1.1",
+            gatewayMac: mac,
+            wifiMac: mac,
+            dnsStatus: "Consistent", 
+            sslStatus: "Secured", 
+            riskLevel: "Low" 
+        };
+    },
+
+    getGatewayInfo: function() {
+        if (window.Android && window.Android.getGatewayInfo) {
+            try { return JSON.parse(window.Android.getGatewayInfo()); } catch (_) {}
+        }
+        const mitm = this.getMitmStatus();
+        const mac = mitm.gatewayMac || mitm.wifiMac || "";
+        return {
+            gatewayIp: mitm.gatewayIp || mitm.gateway || "192.168.1.1",
+            gatewayMac: mac,
+            wifiMac: mac,
+            gateway: mitm.gatewayIp || mitm.gateway || "192.168.1.1",
+            ssid: mitm.ssid || "Wi-Fi Network",
+            rssi: -50,
+            signalLevel: 4,
+            arpAvailable: true,
+            localIp: "192.168.1.100"
+        };
     },
 
     runMitmAudit: function() {
@@ -150,12 +220,16 @@ const NetShield = {
         } else {
             setTimeout(() => {
                 if (window.onMitmAuditComplete) {
+                    const info = NetShield.getGatewayInfo();
                     window.onMitmAuditComplete(JSON.stringify({
                         timestamp: Date.now(),
                         arpAvailable: true,
                         arpStatus: "Verified",
                         gatewayPingOk: true,
                         gatewayStatus: "Matching",
+                        gatewayIp: info.gatewayIp || "192.168.1.1",
+                        gatewayMac: info.gatewayMac || "",
+                        wifiMac: info.gatewayMac || "",
                         dnsOk: true,
                         dnsStatus: "Consistent",
                         sslOk: true,
@@ -177,17 +251,14 @@ const NetShield = {
         };
     },
 
-    getSpeedTestData: function() {
-        if (window.Android && window.Android.getSpeedTestData) {
-            try { return JSON.parse(window.Android.getSpeedTestData()); } catch (_) {}
+    getApiBaseUrl: function() {
+        if (window.Android && typeof window.Android.getApiBaseUrl === 'function') {
+            try {
+                const u = window.Android.getApiBaseUrl();
+                if (u && u.length > 0) return u.replace(/\/+$/, '');
+            } catch (_) {}
         }
-        return {
-            download: 85.4,
-            upload: 42.1,
-            ping: 14,
-            provider: "Local ISP / Gateway",
-            location: "Detected Gateway Location"
-        };
+        return 'http://192.168.1.6/NetShield/backend';
     },
 
     getActivityLogs: function() {
@@ -218,6 +289,15 @@ const NetShield = {
     // ── UI HELPERS (Edge-to-Edge) ───────────────────────────────────────────
 
     injectBottomNav: function(activeTab) {
+        const path = (window.location.pathname || '').split('/').pop().replace('.html', '').toLowerCase();
+        const mainScreens = ['home_safe_status', 'home_suspicious_status', 'home_danger_status', 'notifications_list_screen', 'notifications_list', 'tools_menu', 'main_settings_screen'];
+        const isMainScreen = mainScreens.includes(path);
+
+        // Hide bottom navigation options when in sub-screens
+        if (!isMainScreen) {
+            return;
+        }
+
         const navHtml = `
             <nav class="fixed bottom-0 left-0 w-full z-50 flex justify-around items-center px-2 pb-5 pt-2 bg-[#141B26]/90 backdrop-blur-2xl border-t border-white/10 shadow-[0_-4px_25px_rgba(0,0,0,0.6)]">
                 ${this._navItem('home_safe_status', 'shield', 'Home', activeTab === 'home')}
@@ -241,6 +321,17 @@ const NetShield = {
     },
 
     injectTopBar: function(title) {
+        const path = (window.location.pathname || '').split('/').pop().replace('.html', '').toLowerCase();
+        const mainScreens = ['home_safe_status', 'home_suspicious_status', 'home_danger_status', 'notifications_list_screen', 'notifications_list', 'tools_menu', 'main_settings_screen'];
+        const isMainScreen = mainScreens.includes(path);
+
+        // Hide top back button on Home, Alerts, Tools, Settings main screens only
+        const backButtonHtml = isMainScreen ? '' : `
+            <button onclick="NetShield.goBack()" class="w-9 h-9 flex items-center justify-center rounded-lg bg-white/5 border border-white/10 text-gray-300 active:scale-95 transition-all">
+                <span class="material-symbols-outlined text-lg">arrow_back</span>
+            </button>
+        `;
+
         const isAlertsScreen = title && (title.toLowerCase().includes('alert') || title.toLowerCase().includes('notification'));
         const bellButtonHtml = isAlertsScreen ? `
             <button onclick="NetShield.navigateTo('notifications_list_screen')" class="w-9 h-9 flex items-center justify-center rounded-lg bg-emerald-500/10 border border-emerald-500/20 text-[#4edea3]">
@@ -251,15 +342,44 @@ const NetShield = {
         const headerHtml = `
             <header class="fixed top-0 w-full z-50 flex justify-between items-center px-5 h-16 bg-[#0B0E14]/85 backdrop-blur-xl border-b border-white/10 shadow-lg">
                 <div class="flex items-center gap-3">
-                    <button onclick="NetShield.goBack()" class="w-9 h-9 flex items-center justify-center rounded-lg bg-white/5 border border-white/10 text-gray-300">
-                        <span class="material-symbols-outlined text-lg">arrow_back</span>
-                    </button>
-                    <h1 class="text-lg font-extrabold text-white tracking-widest uppercase font-display">${title}</h1>
+                    ${backButtonHtml}
+                    <h1 class="text-lg font-extrabold text-[#4edea3] tracking-widest uppercase font-display">${title}</h1>
                 </div>
-                ${bellButtonHtml}
+                <div class="flex items-center gap-3">
+                    ${bellButtonHtml}
+                    <div id="backend-status-dot" onclick="NetShield.checkBackendStatus()" title="Backend Status: Checking..." class="w-3 h-3 rounded-full transition-all duration-500 bg-red-500 shadow-[0_0_10px_#ef4444] cursor-pointer"></div>
+                </div>
             </header>
         `;
         document.body.insertAdjacentHTML('afterbegin', headerHtml);
+        setTimeout(() => this.checkBackendStatus(), 100);
+    },
+
+    checkBackendStatus: function() {
+        // Non-blocking: kicks off a native background check and returns
+        // immediately. The result arrives later via window.onBackendStatus.
+        // (Previously this called the synchronous window.Android.isBackendConnected()
+        // bridge method, which ran on the WebView's JS thread and could block
+        // page interaction for several seconds — the main cause of app lag.)
+        if (window.Android && typeof window.Android.checkBackendStatusAsync === 'function') {
+            try { window.Android.checkBackendStatusAsync(); } catch (_) {}
+        } else if (window.Android && typeof window.Android.isBackendConnected === 'function') {
+            // Fallback for older native builds without the async method.
+            try { this.setBackendStatusDot(window.Android.isBackendConnected()); } catch (_) {}
+        }
+    },
+
+    setBackendStatusDot: function(isConnected) {
+        const dots = document.querySelectorAll('#backend-status-dot, .backend-status-dot');
+        dots.forEach(dot => {
+            if (isConnected) {
+                dot.className = 'w-3 h-3 rounded-full transition-all duration-500 bg-white shadow-[0_0_10px_#ffffff] cursor-pointer';
+                dot.title = 'Backend Connected (Online)';
+            } else {
+                dot.className = 'w-3 h-3 rounded-full transition-all duration-500 bg-red-500 shadow-[0_0_10px_#ef4444] cursor-pointer';
+                dot.title = 'Backend Disconnected (Offline)';
+            }
+        });
     },
 
     formatMacAddress: function(mac) {
@@ -298,6 +418,8 @@ window.onSecurityAlert = (reason) => {
     if (reason.includes("MITM") || reason.includes("Poisoning")) NetShield.navigateTo('mitm_attack_detection_screen');
 };
 
+window.onBackendStatus = (isConnected) => { NetShield.setBackendStatusDot(isConnected); };
+
 // ── EDGE-TO-EDGE VIEWPORT CONFIGURATION ──────────────────────────────────────
 (function setupViewport() {
     let meta = document.querySelector('meta[name="viewport"]');
@@ -324,3 +446,17 @@ globalStyle.textContent = `
     .glass-card { background: rgba(20, 27, 38, 0.75); backdrop-filter: blur(20px); border: 1px solid rgba(255, 255, 255, 0.08); }
 `;
 document.head.appendChild(globalStyle);
+
+window.NetShieldConfig = {
+    getApiBaseUrl: function() {
+        return NetShield.getApiBaseUrl();
+    }
+};
+
+// Auto-refresh backend status indicator dot every 20 seconds (was 4s —
+// far more often than needed, and each check used to block the UI).
+setInterval(() => {
+    if (typeof NetShield !== 'undefined' && typeof NetShield.checkBackendStatus === 'function') {
+        NetShield.checkBackendStatus();
+    }
+}, 20000);

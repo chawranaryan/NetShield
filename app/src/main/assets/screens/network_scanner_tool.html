@@ -15,9 +15,12 @@
 </head>
 <body class="bg-[#0B0E14] text-[#e5e2e3] min-h-screen">
     <main class="pt-24 pb-32 px-5 max-w-2xl mx-auto space-y-6">
-        <section class="flex flex-col gap-1">
-            <h2 class="text-2xl font-black text-white font-display">Active Network Nodes</h2>
-            <p class="text-xs text-gray-400">Mapping connected hardware devices on current subnet.</p>
+        <section class="flex items-center justify-between">
+            <div class="flex flex-col gap-1">
+                <h2 class="text-2xl font-black text-white font-display">Active Network Nodes</h2>
+                <p class="text-xs text-gray-400">Mapping connected hardware devices on current subnet.</p>
+            </div>
+            <span id="device-count-badge" class="px-3 py-1 bg-white/5 border border-white/10 rounded-full font-mono text-xs text-[#4edea3] font-bold">Scanning...</span>
         </section>
 
         <div id="device-list" class="space-y-3">
@@ -62,15 +65,25 @@
                 ? 'bg-red-500/20 text-red-400 border border-red-500/30' 
                 : 'bg-[#4edea3]/20 text-[#4edea3] border border-[#4edea3]/30';
 
-            card.className = `glass-card p-4 rounded-2xl flex items-center justify-between border-l-4 ${borderColor} clickable overflow-hidden border-t border-r border-b border-white/5`;
+            const vendorBadge = (device.vendor && device.vendor !== 'Generic' && device.vendor !== 'Connected Node') 
+                ? `<span class="text-[9px] font-mono text-[#4edea3] bg-[#4edea3]/10 border border-[#4edea3]/20 px-1.5 py-0.5 rounded ml-1.5 font-normal">${device.vendor}</span>` 
+                : '';
+
+            card.className = `glass-card p-4 rounded-2xl flex items-center justify-between border-l-4 ${borderColor} clickable overflow-hidden border-t border-r border-b border-white/5 active:scale-[0.99] transition-transform`;
+            card.onclick = () => {
+                NetShield.showToast(`Selected Node: ${device.ip}`);
+            };
             card.innerHTML = `
                 <div class="flex items-center gap-3 min-w-0 flex-1">
                     <div class="w-10 h-10 rounded-xl bg-white/5 flex items-center justify-center shrink-0 border border-white/10">
                         <span class="material-symbols-outlined ${isMyDevice ? 'text-emerald-400' : 'text-gray-300'}">${iconName}</span>
                     </div>
                     <div class="min-w-0 flex-1">
-                        <h3 class="font-bold text-white text-sm truncate font-display">${device.hostname || device.ip}</h3>
-                        <p class="text-[10px] font-mono text-gray-400 truncate">${device.ip}${device.mac && device.mac !== 'Unknown' ? ' • ' + (NetShield.formatMacAddress ? NetShield.formatMacAddress(device.mac) : String(device.mac).toUpperCase()) : ''}</p>
+                        <div class="flex items-center flex-wrap gap-1">
+                            <h3 class="font-bold text-white text-sm truncate font-display">${device.hostname || device.ip}</h3>
+                            ${vendorBadge}
+                        </div>
+                        <p class="text-[10px] font-mono text-gray-400 truncate mt-0.5">${device.ip}${device.mac && device.mac !== 'Unknown' ? ' • ' + (NetShield.formatMacAddress ? NetShield.formatMacAddress(device.mac) : String(device.mac).toUpperCase()) : ''}</p>
                     </div>
                 </div>
                 <span class="text-[9px] font-bold px-2.5 py-1 rounded-full ${statusBg} uppercase shrink-0 ml-3 font-mono">${device.status || 'Online'}</span>
@@ -81,8 +94,10 @@
         function startScan() {
             const container = document.getElementById('device-list');
             const btn = document.getElementById('rescan-btn');
+            const badge = document.getElementById('device-count-badge');
             btn.disabled = true;
             btn.classList.add('opacity-50');
+            badge.innerText = 'Scanning...';
 
             container.innerHTML = `
                 <div class="p-10 text-center glass-card rounded-2xl border border-white/10">
@@ -97,27 +112,34 @@
                     btn.disabled = false;
                     btn.classList.remove('opacity-50');
                     container.innerHTML = '';
+                    const gwInfo = NetShield.getGatewayInfo();
+                    const liveGwMac = (gwInfo.gatewayMac && gwInfo.gatewayMac !== "Matching" && !gwInfo.gatewayMac.startsWith("00:00") && gwInfo.gatewayMac !== "02:00:00:00:00:00") ? gwInfo.gatewayMac : (gwInfo.wifiMac || gwInfo.deviceMac || "Connected");
                     const sampleDevices = [
-                        { hostname: "Gateway Router", ip: "192.168.1.1", mac: "74:AC:B9:4E:10:9A", status: "Online", isGateway: true },
-                        { hostname: "Operative Mobile", ip: "192.168.1.105", mac: "02:00:00:44:55:66", status: "Online", isGateway: false },
-                        { hostname: "Smart Workstation", ip: "192.168.1.140", mac: "BC:24:11:88:99:AA", status: "Online", isGateway: false }
+                        { hostname: "Gateway Router", ip: gwInfo.gatewayIp || "192.168.1.1", mac: liveGwMac, vendor: "TP-Link", status: "Online", isGateway: true },
+                        { hostname: "Operative Mobile", ip: "192.168.1.105", mac: "02:00:00:44:55:66", vendor: "Samsung", status: "This Device", isGateway: false, isMyDevice: true },
+                        { hostname: "Workstation Host", ip: "192.168.1.140", mac: "BC:24:11:88:99:AA", vendor: "Apple", status: "Online", isGateway: false }
                     ];
                     sampleDevices.forEach(d => container.appendChild(renderDevice(d)));
+                    badge.innerText = `${sampleDevices.length} Nodes Online`;
                 }, 800);
             }
         }
 
         window.onDeviceDiscovery = function(json) {
             const container = document.getElementById('device-list');
+            const badge = document.getElementById('device-count-badge');
             let devices;
             try { devices = JSON.parse(json); } catch(_) { return; }
+            if (!Array.isArray(devices) || devices.length === 0) return;
             container.innerHTML = '';
             devices.forEach(d => container.appendChild(renderDevice(d)));
+            badge.innerText = `${devices.length} Nodes Found`;
         };
 
         window.onDeviceDiscoveryComplete = function(json) {
             const container = document.getElementById('device-list');
             const btn = document.getElementById('rescan-btn');
+            const badge = document.getElementById('device-count-badge');
             btn.disabled = false;
             btn.classList.remove('opacity-50');
 
@@ -126,9 +148,11 @@
             container.innerHTML = '';
             if (!devices || devices.length === 0) {
                 container.innerHTML = '<div class="text-center p-10 glass-card rounded-2xl text-gray-400 font-mono text-xs border border-white/10">NO_DEVICES_DISCOVERED</div>';
+                badge.innerText = '0 Nodes';
                 return;
             }
             devices.forEach(d => container.appendChild(renderDevice(d)));
+            badge.innerText = `${devices.length} Nodes Online`;
             NetShield.showToast("Network Scan Complete");
         };
 

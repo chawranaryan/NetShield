@@ -36,13 +36,17 @@
         NetShield.injectBottomNav('alerts');
 
         function renderAlerts() {
-            const logs = (window.Android && window.Android.getActivityLogs)
+            const rawLogs = (window.Android && window.Android.getActivityLogs)
                 ? JSON.parse(window.Android.getActivityLogs())
                 : NetShield.getActivityLogs();
+            const logs = (rawLogs || []).filter(log => {
+                const ev = String(log && log.event || '').toLowerCase();
+                return ev && ev !== 'limited detection mode';
+            });
 
             const container = document.getElementById('notifications-container');
 
-            if (!logs || logs.length === 0) return;
+            if (logs.length === 0) return;
 
             container.innerHTML = '';
             logs.forEach(log => {

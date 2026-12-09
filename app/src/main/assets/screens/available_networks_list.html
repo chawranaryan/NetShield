@@ -24,7 +24,10 @@
             </button>
             <h1 class="text-xl font-bold text-white font-display">Wi-Fi Scanner</h1>
         </div>
-        <div class="flex items-center gap-4">
+        <div class="flex items-center gap-3">
+            <button onclick="rescanSpectrum()" title="Rescan Wi-Fi Spectrum" class="text-sky-400 hover:text-sky-300 active:scale-95 flex items-center">
+                <span id="rescan-icon" class="material-symbols-outlined text-xl">refresh</span>
+            </button>
             <button onclick="openSortModal()" class="flex items-center gap-1 text-sky-400 font-bold font-mono text-sm hover:text-sky-300 active:scale-95">
                 <span>AZ</span>
                 <span class="material-symbols-outlined text-base">unfold_more</span>
@@ -195,18 +198,56 @@
         let filterBand = 'all';
         let filterYouOnly = false;
 
+        function mergeScanEntries(incoming) {
+            if (!Array.isArray(incoming)) return;
+            const merged = new Map();
+            const keyFor = (r) => {
+                const bssidKey = (r.bssid && r.bssid !== "00:00:00:00:00:00" && r.bssid !== "N/A") ? String(r.bssid).toUpperCase() : '';
+                return bssidKey || (String(r.ssid || '').toLowerCase() + '_' + (r.band || '2.4'));
+            };
+            (rawScanResults || []).forEach(r => {
+                if (r && (r.ssid || r.bssid)) merged.set(keyFor(r), r);
+            });
+            incoming.forEach(r => {
+                if (!r || (!r.ssid && !r.bssid)) return;
+                const k = keyFor(r);
+                const prev = merged.get(k);
+                // Prefer entry with isYou or real BSSID/RSSI
+                if (!prev || (!prev.isYou && (r.isYou || r.is_connected === 1))) {
+                    merged.set(k, r);
+                } else {
+                    merged.set(k, { ...prev, ...r, isYou: prev.isYou || r.isYou || r.is_connected === 1 });
+                }
+            });
+            rawScanResults = Array.from(merged.values());
+        }
+
         function startWifiScanning() {
             if (window.Android && window.Android.startWifiScan) {
                 window.Android.startWifiScan();
             }
-            // Fetch initial results or fallback
+            // Fetch initial local hardware results
             const results = (window.Android && window.Android.getScanResults)
                 ? JSON.parse(window.Android.getScanResults())
                 : NetShield.getScanResults();
 
-            rawScanResults = results;
+            rawScanResults = results || [];
             renderAccessPoints();
             renderChannelGraphs();
+
+            // Always also query backend Wi-Fi spectrum so all available nearby networks merge cleanly
+            if (window.Android && window.Android.fetchBackendWifiScans) {
+                window.Android.fetchBackendWifiScans();
+            }
+        }
+
+        function rescanSpectrum() {
+            const icon = document.getElementById('rescan-icon');
+            if (icon) icon.classList.add('animate-spin');
+            startWifiScanning();
+            setTimeout(() => {
+                if (icon) icon.classList.remove('animate-spin');
+            }, 1500);
         }
 
         function switchTab(tab) {
@@ -242,28 +283,32 @@
             // Deduplicate by unique BSSID or SSID + Band combination so networks don't appear duplicated
             const uniqueMap = new Map();
             rawScanResults.forEach(ap => {
-                const key = (ap.bssid && ap.bssid !== "00:00:00:00:00:00") ? ap.bssid : (ap.ssid + '_' + (ap.band || '2.4'));
+                if (!ap || (!ap.ssid && !ap.bssid)) return;
+                const bssidKey = (ap.bssid && ap.bssid !== "00:00:00:00:00:00" && ap.bssid !== "N/A") ? ap.bssid.toUpperCase() : '';
+                const key = bssidKey || (String(ap.ssid).toLowerCase() + '_' + (ap.band || '2.4'));
                 if (!uniqueMap.has(key)) {
                     uniqueMap.set(key, ap);
                 }
             });
 
             let filtered = Array.from(uniqueMap.values()).filter(ap => {
-                if (filterBand === '2.4' && !ap.band.includes('2.4')) return false;
-                if (filterBand === '5' && !ap.band.includes('5')) return false;
-                if (filterYouOnly && !ap.isYou) return false;
+                const isConn = ap.isYou || ap.is_connected === 1 || ap.internet_status === 'Connected';
+                if (filterBand === '2.4' && !String(ap.band || '').includes('2.4')) return false;
+                if (filterBand === '5' && !String(ap.band || '').includes('5')) return false;
+                if (filterYouOnly && !isConn) return false;
                 return true;
             });
 
             filtered.sort((a, b) => {
                 if (currentSort === 'signal') return b.rssi - a.rssi;
-                if (currentSort === 'name') return a.ssid.localeCompare(b.ssid);
+                if (currentSort === 'name') return (a.ssid || '').localeCompare(b.ssid || '');
                 if (currentSort === 'channel') return (a.channel || 0) - (b.channel || 0);
                 return 0;
             });
 
             let html = '';
             filtered.forEach(ap => {
+                const isYou = ap.isYou || ap.is_connected === 1 || ap.internet_status === 'Connected';
                 const rssi = ap.rssi || -70;
                 let signalBarColor = 'bg-[#ef4444]'; // Red for weak
                 if (rssi >= -60) {
@@ -272,12 +317,12 @@
                     signalBarColor = 'bg-[#eab308]'; // Amber for medium
                 }
 
-                const vendor = ap.vendor || 'Nokia';
-                const band = ap.band || (ap.frequency && ap.frequency.includes('5') ? '5 GHz' : '2.4 GHz');
+                const vendor = ap.vendor || 'Generic AP';
+                const band = ap.band || (ap.frequency && String(ap.frequency).includes('5') ? '5 GHz' : '2.4 GHz');
                 const channel = ap.channel || 1;
                 const channelWidth = ap.channelWidth || '20 MHz';
                 const security = ap.security || 'WPA2';
-                const macDisplay = NetShield.formatMacAddress ? NetShield.formatMacAddress(ap.bssid) : String(ap.bssid).toUpperCase();
+                const macDisplay = (ap.bssid && ap.bssid !== 'N/A') ? (NetShield.formatMacAddress ? NetShield.formatMacAddress(ap.bssid) : String(ap.bssid).toUpperCase()) : 'N/A';
 
                 html += `
                     <div class="relative bg-black px-4 py-5 flex items-stretch justify-between border-b border-white/10 hover:bg-white/[0.02]">
@@ -321,15 +366,15 @@
                                     <span class="material-symbols-outlined text-[13px]">equalizer</span>
                                 </span>
 
-                                ${ap.isYou ? `
+                                ${isYou ? `
                                     <!-- Connected "You" Badge -->
-                                    <span class="inline-flex items-center gap-1 bg-[#27272a] text-white font-bold text-[11px] px-2.5 py-1 rounded-full border border-white/10">
-                                        <span>You</span>
-                                        <span class="material-symbols-outlined text-[13px]">person</span>
+                                    <span class="inline-flex items-center gap-1 bg-emerald-500/20 text-[#4edea3] font-bold text-[11px] px-2.5 py-1 rounded-full border border-emerald-500/30">
+                                        <span>Connected (You)</span>
+                                        <span class="material-symbols-outlined text-[13px]">verified</span>
                                     </span>
                                 ` : ''}
 
-                                ${(ap.isYou && ap.linkSpeed) ? `
+                                ${(isYou && ap.linkSpeed) ? `
                                     <!-- Speed Badge -->
                                     <span class="inline-flex items-center gap-1 bg-[#27272a] text-gray-300 text-[11px] px-2.5 py-1 rounded-full border border-white/5 font-medium">
                                         <span>${ap.linkSpeed}</span>
@@ -347,6 +392,10 @@
 
             if (container.innerHTML !== html) {
                 container.innerHTML = html;
+            }
+            const allBtn = document.getElementById('top-btn-band-all');
+            if (allBtn) {
+                allBtn.textContent = `All Bands (${uniqueMap.size})`;
             }
         }
 
@@ -459,9 +508,11 @@
         window.onWifiScanResults = function(json) {
             let results;
             try { results = JSON.parse(json); } catch(e) { return; }
-            rawScanResults = results;
-            renderAccessPoints();
-            renderChannelGraphs();
+            if (Array.isArray(results) && results.length > 0) {
+                mergeScanEntries(results);
+                renderAccessPoints();
+                renderChannelGraphs();
+            }
         };
 
         window.onload = startWifiScanning;

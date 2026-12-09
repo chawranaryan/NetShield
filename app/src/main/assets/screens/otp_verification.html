@@ -24,13 +24,18 @@
             <h1 class="text-3xl font-black text-white mb-2 font-display">Check Your Email</h1>
             <p id="otp-subtitle" class="text-sm text-gray-400 mb-8 max-w-xs mx-auto">We've dispatched a 6-digit security sequence code to your email.</p>
 
-            <div id="otp-container" class="flex justify-center gap-2 mb-8">
-                <input class="otp-input w-12 h-14 text-center font-bold text-2xl glass-card text-[#4edea3] rounded-xl outline-none" maxlength="1" type="tel" pattern="[0-9]*" autocomplete="one-time-code" />
-                <input class="otp-input w-12 h-14 text-center font-bold text-2xl glass-card text-[#4edea3] rounded-xl outline-none" maxlength="1" type="tel" pattern="[0-9]*" />
-                <input class="otp-input w-12 h-14 text-center font-bold text-2xl glass-card text-[#4edea3] rounded-xl outline-none" maxlength="1" type="tel" pattern="[0-9]*" />
-                <input class="otp-input w-12 h-14 text-center font-bold text-2xl glass-card text-[#4edea3] rounded-xl outline-none" maxlength="1" type="tel" pattern="[0-9]*" />
-                <input class="otp-input w-12 h-14 text-center font-bold text-2xl glass-card text-[#4edea3] rounded-xl outline-none" maxlength="1" type="tel" pattern="[0-9]*" />
-                <input class="otp-input w-12 h-14 text-center font-bold text-2xl glass-card text-[#4edea3] rounded-xl outline-none" maxlength="1" type="tel" pattern="[0-9]*" />
+            <div id="otp-container" class="flex justify-center gap-2 mb-4">
+                <input class="otp-input w-12 h-14 text-center font-bold text-2xl glass-card text-[#4edea3] rounded-xl outline-none" maxlength="1" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="one-time-code" />
+                <input class="otp-input w-12 h-14 text-center font-bold text-2xl glass-card text-[#4edea3] rounded-xl outline-none" maxlength="1" type="text" inputmode="numeric" pattern="[0-9]*" />
+                <input class="otp-input w-12 h-14 text-center font-bold text-2xl glass-card text-[#4edea3] rounded-xl outline-none" maxlength="1" type="text" inputmode="numeric" pattern="[0-9]*" />
+                <input class="otp-input w-12 h-14 text-center font-bold text-2xl glass-card text-[#4edea3] rounded-xl outline-none" maxlength="1" type="text" inputmode="numeric" pattern="[0-9]*" />
+                <input class="otp-input w-12 h-14 text-center font-bold text-2xl glass-card text-[#4edea3] rounded-xl outline-none" maxlength="1" type="text" inputmode="numeric" pattern="[0-9]*" />
+                <input class="otp-input w-12 h-14 text-center font-bold text-2xl glass-card text-[#4edea3] rounded-xl outline-none" maxlength="1" type="text" inputmode="numeric" pattern="[0-9]*" />
+            </div>
+
+            <div id="otp-error" class="hidden mb-4 flex items-center justify-center gap-2 bg-red-500/10 border border-red-500/30 rounded-xl px-4 py-2.5 text-xs text-red-400 font-bold">
+                <span class="material-symbols-outlined text-sm">error</span>
+                <span id="otp-error-text"></span>
             </div>
 
             <button id="verify-btn" onclick="handleVerify()" class="w-full h-14 bg-[#4edea3] text-[#003824] font-bold rounded-xl flex items-center justify-center gap-2 active:scale-95 transition-all shadow-[0_0_20px_rgba(78,222,163,0.25)] font-display text-sm uppercase tracking-wider">
@@ -53,45 +58,82 @@
 
         // Paste support
         document.addEventListener('paste', (e) => {
-            const pasteData = (e.clipboardData || window.clipboardData).getData('text').trim();
-            if (/^\d{6}$/.test(pasteData)) {
+            const pasteData = ((e.clipboardData || window.clipboardData).getData('text') || '').replace(/\D/g, '');
+            if (pasteData.length >= 6) {
                 e.preventDefault();
-                pasteData.split('').forEach((char, idx) => {
+                pasteData.slice(0, 6).split('').forEach((char, idx) => {
                     if (inputs[idx]) inputs[idx].value = char;
                 });
-                checkComplete();
+                inputs[5].focus();
+                hideOtpError();
             }
         });
 
-        // Auto-focus and numeric navigation
-        inputs.forEach((input, index) => {
-            input.addEventListener('input', (e) => {
-                const val = e.target.value;
-                if (val.length === 1 && index < inputs.length - 1) {
-                    inputs[index + 1].focus();
-                }
-                checkComplete();
-            });
-
-            input.addEventListener('keydown', (e) => {
-                if (e.key === 'Backspace' && !e.target.value && index > 0) {
-                    inputs[index - 1].focus();
-                }
-            });
-        });
-
-        function checkComplete() {
-            let code = "";
-            inputs.forEach(i => code += i.value);
-            if (code.length === 6) {
-                handleVerify();
+        function showOtpError(msg) {
+            const errBox = document.getElementById('otp-error');
+            const errText = document.getElementById('otp-error-text');
+            if (errBox && errText) {
+                errText.textContent = msg || 'Invalid verification code.';
+                errBox.classList.remove('hidden');
             }
         }
 
+        function hideOtpError() {
+            const errBox = document.getElementById('otp-error');
+            if (errBox) errBox.classList.add('hidden');
+        }
+
+        // Auto-focus and clean numeric navigation (never wipes digits synchronously on 6th key)
+        inputs.forEach((input, index) => {
+            input.addEventListener('focus', () => {
+                input.select();
+            });
+
+            input.addEventListener('input', (e) => {
+                hideOtpError();
+                const digits = (e.target.value || '').replace(/\D/g, '');
+                if (!digits) {
+                    e.target.value = '';
+                    return;
+                }
+                if (digits.length > 1) {
+                    // Distribute multi-digit autofill / fast paste across remaining boxes
+                    for (let k = 0; k < digits.length && (index + k) < inputs.length; k++) {
+                        inputs[index + k].value = digits[k];
+                    }
+                    const nextIdx = Math.min(inputs.length - 1, index + digits.length);
+                    inputs[nextIdx].focus();
+                    return;
+                }
+                e.target.value = digits;
+                if (index < inputs.length - 1) {
+                    inputs[index + 1].focus();
+                }
+            });
+
+            input.addEventListener('keydown', (e) => {
+                if (e.key === 'Backspace') {
+                    if (e.target.value) {
+                        e.target.value = '';
+                        e.preventDefault();
+                    } else if (index > 0) {
+                        inputs[index - 1].value = '';
+                        inputs[index - 1].focus();
+                        e.preventDefault();
+                    }
+                } else if (e.key === 'Enter') {
+                    e.preventDefault();
+                    handleVerify();
+                }
+            });
+        });
+
         function handleVerify() {
+            hideOtpError();
             let code = "";
-            inputs.forEach(i => code += i.value);
+            inputs.forEach(i => code += (i.value || '').replace(/\D/g, ''));
             if (code.length < 6) {
+                showOtpError("Please enter all 6 digits.");
                 NetShield.showToast("Please enter all 6 digits.");
                 return;
             }
@@ -104,7 +146,7 @@
                 if (!res.success) {
                     verifyBtn.disabled = false;
                     verifyBtn.innerHTML = 'Verify Identity <span class="material-symbols-outlined text-xl">verified</span>';
-                    clearOtp();
+                    showOtpError(res.error || "Invalid or expired verification code.");
                 }
             } else {
                 const res = NetShield.verifyOtp(code);
@@ -114,7 +156,7 @@
                 } else {
                     verifyBtn.disabled = false;
                     verifyBtn.innerHTML = 'Verify Identity <span class="material-symbols-outlined text-xl">verified</span>';
-                    clearOtp();
+                    showOtpError(res.error || "Invalid or expired verification code.");
                 }
             }
         }
@@ -125,8 +167,10 @@
         }
 
         window.onOtpError = function(msg) {
+            verifyBtn.disabled = false;
+            verifyBtn.innerHTML = 'Verify Identity <span class="material-symbols-outlined text-xl">verified</span>';
+            showOtpError(msg || "Invalid Sequence Code");
             NetShield.showToast(msg || "Invalid Sequence Code");
-            clearOtp();
         };
 
         window.onload = () => {

@@ -20,8 +20,21 @@ android {
 
     buildTypes {
         debug {
-            // 10.0.2.2 is the emulator's alias for your dev machine's localhost (XAMPP).
-            buildConfigField("String", "API_BASE_URL", "\"http://192.168.1.7/netshield_db\"")
+            // ⚠️ REPLACE 192.168.1.7 WITH YOUR PC'S OWN LAN IP ⚠️
+            // This must be the IPv4 address of the computer running XAMPP
+            // (Apache), on the SAME Wi-Fi network as your phone/emulator —
+            // NOT a random/placeholder IP. Find yours with:
+            //   Windows:      ipconfig            → "IPv4 Address"
+            //   macOS/Linux:  ifconfig | grep inet
+            // If you're using the Android *emulator* (not a real phone),
+            // leave this as-is — 10.0.2.2 (an emulator-only alias already
+            // tried automatically by ApiClient) will reach your host PC.
+            // MainActivity also auto-discovers a handful of nearby hosts on
+            // your subnet as a fallback, but setting the real IP here is
+            // faster and more reliable than relying on that.
+            buildConfigField("String", "API_BASE_URL", "\"http://192.168.1.6/NetShield/backend\"")
+            buildConfigField("String", "API_KEY", "\"${System.getenv("NETSHIELD_API_KEY") ?: ""}\"")
+
         }
         release {
             isMinifyEnabled = false
@@ -29,7 +42,9 @@ android {
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
             )
-            buildConfigField("String", "API_BASE_URL", "\"http://192.168.1.7/netshield_db\"")
+            buildConfigField("String", "API_BASE_URL", "\"https://api.netshield.sec/NetShield/backend\"")
+            buildConfigField("String", "API_KEY", "\"${System.getenv("NETSHIELD_API_KEY") ?: ""}\"")
+
         }
     }
     compileOptions {

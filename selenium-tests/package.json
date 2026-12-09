@@ -1,30 +1,13 @@
 {
-  "name": "selenium-tests",
+  "name": "netshield-selenium-e2e-tests",
   "version": "1.0.0",
-  "description": "Selenium E2E Web Frontend Test Suite & Excel Test Matrix Generator for NetShield",
+  "description": "Selenium WebDriver E2E functionality test suite for NetShield / WiShield Web Frontend with Excel reporting",
   "main": "tests/login-tests.js",
   "scripts": {
-    "test": "mocha tests/login-tests.js --timeout 60000",
-    "test:login": "node tests/login-tests.js",
-    "generate-excel": "node generate-excel-300.js"
+    "test": "node tests/login-tests.js"
   },
-  "keywords": [
-    "selenium",
-    "testing",
-    "e2e",
-    "excel",
-    "test-matrix"
-  ],
-  "author": "",
-  "license": "ISC",
   "dependencies": {
     "exceljs": "^4.4.0",
-    "selenium-webdriver": "^4.18.1"
-  },
-  "devDependencies": {
-    "chai": "^4.3.10",
-    "chromedriver": "^122.0.0",
-    "geckodriver": "^4.3.0",
-    "mocha": "^10.3.0"
+    "selenium-webdriver": "^4.27.0"
   }
 }
