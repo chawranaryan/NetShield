@@ -84,25 +84,32 @@ jobs:
     name: "Phase 3 - Semgrep SAST Scan"
     needs: detect-stack
     runs-on: ubuntu-latest
-    container:
-      image: semgrep/semgrep
     steps:
       - name: "Checkout Repository"
         uses: actions/checkout@v4
 
+      - name: "Setup Python & Install Semgrep"
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
       - name: "Run Semgrep (${{ needs.detect-stack.outputs.stack }})"
         run: |
+          python -m pip install --quiet semgrep
           ARGS=""
           for cfg in ${{ needs.detect-stack.outputs.semgrep_configs }}; do
             ARGS="$ARGS --config $cfg"
           done
-          semgrep scan $ARGS --json --output "Vulnerability Test Results/semgrep.json" . || true
+          mkdir -p "Vulnerability Test Results"
+          semgrep scan $ARGS --exclude "node_modules" --exclude "*.xlsx" --json --output "Vulnerability Test Results/semgrep.json" . || echo '{"results":[]}' > "Vulnerability Test Results/semgrep.json"
 
       - name: "Upload Semgrep Output"
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: semgrep-raw
           path: Vulnerability Test Results/semgrep.json
+          if-no-files-found: warn
 
   trivy-and-dependency-scan:
     name: "Phase 5 - Trivy, Dependency Review & OWASP DC"

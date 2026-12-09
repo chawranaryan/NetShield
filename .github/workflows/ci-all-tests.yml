@@ -34,8 +34,15 @@ jobs:
         with:
           node-version: '20'
 
-      - name: "Setup Chrome for Headless Selenium"
-        uses: browser-actions/setup-chrome@v1
+      - name: "Verify Chrome for Headless Selenium"
+        run: |
+          if ! command -v google-chrome >/dev/null 2>&1; then
+            sudo apt-get update && sudo apt-get install -y wget gnupg2
+            wget -q https://dl.google.com/linux/direct/google-chrome-stable_current_amd64.deb
+            sudo apt-get install -y ./google-chrome-stable_current_amd64.deb
+            rm -f google-chrome-stable_current_amd64.deb
+          fi
+          google-chrome --version
 
       - name: "Install Selenium Test Dependencies"
         working-directory: "selenium-tests"
@@ -65,8 +72,15 @@ jobs:
         with:
           node-version: '20'
 
-      - name: "Setup Chrome for Android WebView Emulation"
-        uses: browser-actions/setup-chrome@v1
+      - name: "Verify Chrome for Android WebView Emulation"
+        run: |
+          if ! command -v google-chrome >/dev/null 2>&1; then
+            sudo apt-get update && sudo apt-get install -y wget gnupg2
+            wget -q https://dl.google.com/linux/direct/google-chrome-stable_current_amd64.deb
+            sudo apt-get install -y ./google-chrome-stable_current_amd64.deb
+            rm -f google-chrome-stable_current_amd64.deb
+          fi
+          google-chrome --version
 
       - name: "Install Appium Test Dependencies"
         working-directory: "appium-tests"

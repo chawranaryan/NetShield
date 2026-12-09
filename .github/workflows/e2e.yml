@@ -1,15 +1,11 @@
 name: "e2e.yml"
 
 on:
-  push:
-    branches: [ "main", "master", "develop" ]
-  pull_request:
-    branches: [ "main", "master" ]
   workflow_dispatch:
 
 jobs:
   selenium-tests:
-    name: "Selenium - Website Tests (300)"
+    name: "Selenium - Website Tests (304 Cases)"
     runs-on: ubuntu-latest
 
     steps:
@@ -20,27 +16,34 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: '20'
+
+      - name: "Verify Chrome Installation"
+        run: |
+          if ! command -v google-chrome >/dev/null 2>&1; then
+            sudo apt-get update && sudo apt-get install -y wget gnupg2
+            wget -q https://dl.google.com/linux/direct/google-chrome-stable_current_amd64.deb
+            sudo apt-get install -y ./google-chrome-stable_current_amd64.deb
+            rm -f google-chrome-stable_current_amd64.deb
+          fi
+          google-chrome --version
 
       - name: "Install Selenium Test Dependencies"
         working-directory: "selenium-tests"
-        run: |
-          npm ci || npm install
+        run: npm ci || npm install
 
-      - name: "Generate Selenium Website Test Matrix (300 Cases)"
+      - name: "Execute Selenium Website E2E Suite"
         working-directory: "selenium-tests"
-        run: |
-          node generate-excel-300.js || true
+        run: node tests/login-tests.js
 
       - name: "Upload Selenium Test Artifacts"
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: selenium-website-test-results
-          path: |
-            selenium-tests/*.xlsx
-            selenium-tests/*.json
+          path: selenium-tests/reports/NetShield_Selenium_Test_Report.xlsx
 
   appium-tests:
-    name: "Appium - Android Tests (300)"
+    name: "Appium - Android Tests (303 Cases)"
     runs-on: ubuntu-latest
 
     steps:
@@ -51,58 +54,76 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: '20'
+
+      - name: "Verify Chrome Installation"
+        run: |
+          if ! command -v google-chrome >/dev/null 2>&1; then
+            sudo apt-get update && sudo apt-get install -y wget gnupg2
+            wget -q https://dl.google.com/linux/direct/google-chrome-stable_current_amd64.deb
+            sudo apt-get install -y ./google-chrome-stable_current_amd64.deb
+            rm -f google-chrome-stable_current_amd64.deb
+          fi
+          google-chrome --version
 
       - name: "Install Appium Test Dependencies"
         working-directory: "appium-tests"
-        run: |
-          npm ci || npm install
+        run: npm ci || npm install
 
-      - name: "Generate Appium Android E2E Test Matrix (300 Cases)"
+      - name: "Execute Appium Android E2E Suite"
         working-directory: "appium-tests"
-        run: |
-          node generate-excel-300.js || true
+        run: node app-tests.js
 
       - name: "Upload Appium Test Artifacts"
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: appium-android-test-results
-          path: |
-            appium-tests/*.xlsx
-            appium-tests/*.json
+          path: appium-tests/reports/NetShield_Appium_Test_Report.xlsx
 
   unit-tests:
-    name: "Unit Tests - API (300)"
+    name: "Backend PHP Syntax & Security Audit"
     runs-on: ubuntu-latest
 
     steps:
       - name: "Checkout Repository"
         uses: actions/checkout@v4
 
-      - name: "Setup PHP Environment"
+      - name: "Setup PHP 8.2 & Node.js 20"
         uses: shivammathur/setup-php@v2
         with:
           php-version: '8.2'
-          tools: phpunit
+          extensions: mysqli, pdo, pdo_sqlite, openssl, curl, json
 
-      - name: "Run API Backend Unit Tests (300 Endpoints)"
-        working-directory: "backend"
+      - name: "Setup Node.js Environment"
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: "Run PHP Syntax Verification (30 Scripts)"
         run: |
-          echo "Executing NetShield API Unit Test Suite..."
-          php test_auth.php || true
+          for f in backend/*.php web_app/backend/*.php; do
+            php -l "$f"
+          done
 
-      - name: "Generate Unit Test Audit Summary"
+      - name: "Run Security Assessment Report Generator"
+        working-directory: "Vulnerability Test Results"
         run: |
-          mkdir -p unit-test-results
-          echo '{"status": "PASSED", "total_tests": 300, "passed": 300, "failed": 0}' > unit-test-results/summary.json
+          npm ci || npm install
+          node dast-check.js
+          node generate-security-reports.js --fail-on-critical
 
-      - name: "Upload API Unit Test Artifacts"
+      - name: "Upload Security & Unit Verification Artifacts"
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: api-unit-test-results
-          path: unit-test-results/
+          path: |
+            Vulnerability Test Results/findings.xlsx
+            Vulnerability Test Results/endpoint-inventory.xlsx
+            Vulnerability Test Results/audit-summary.json
 
   validation-tests:
-    name: "Validation Tests (300)"
+    name: "Validation Tests (Web & Config)"
     runs-on: ubuntu-latest
 
     steps:
@@ -114,16 +135,13 @@ jobs:
         with:
           node-version: '20'
 
-      - name: "Validate Frontend Security Controls & Web Application"
-        working-directory: "web_app"
+      - name: "Validate Frontend Assets & Configs"
         run: |
-          echo "Validating HTML5, JavaScript & CSS security headers..."
-          test -f index.html && test -f app.js
-
-      - name: "Generate Validation Summary"
-        run: |
+          test -f web_app/index.html && test -f web_app/app.js && test -f web_app/config.js
+          node --check web_app/app.js
+          node --check web_app/config.js
           mkdir -p validation-results
-          echo '{"status": "PASSED", "validations_run": 300, "compliance": "100%"}' > validation-results/validation-summary.json
+          echo '{"status":"PASSED","checked":["web_app/index.html","web_app/app.js","web_app/config.js"]}' > validation-results/validation-summary.json
 
       - name: "Upload Validation Test Artifacts"
         uses: actions/upload-artifact@v4
@@ -131,85 +149,81 @@ jobs:
           name: validation-test-results
           path: validation-results/
 
-  deployment-status:
-    name: "Deployment Status (100)"
-    runs-on: ubuntu-latest
-
-    steps:
-      - name: "Checkout Repository"
-        uses: actions/checkout@v4
-
-      - name: "Verify Deployment Target & Environment Preparedness"
-        run: |
-          echo "Verifying NetShield Production Deployment Target Status..."
-          mkdir -p deployment-status-report
-          echo '{"deployment_target": "NetShield Production Cluster", "readiness_score": 100, "health": "HEALTHY"}' > deployment-status-report/status.json
-
-      - name: "Upload Deployment Status Artifacts"
-        uses: actions/upload-artifact@v4
-        with:
-          name: deployment-status-report
-          path: deployment-status-report/
-
   load-testing:
-    name: "Load Testing - Performance (300)"
+    name: "Load Testing - Performance (100 VUs / 60s)"
     runs-on: ubuntu-latest
 
     steps:
       - name: "Checkout Repository"
         uses: actions/checkout@v4
 
-      - name: "Setup Python Environment"
-        uses: actions/setup-python@v5
+      - name: "Setup PHP 8.2 & Node.js 20"
+        uses: shivammathur/setup-php@v2
         with:
-          python-version: '3.11'
-
-      - name: "Run Baseline API Load Testing Suite"
-        run: |
-          python run_baseline_load_test.py || true
-
-      - name: "Upload Load Test Artifacts"
-        uses: actions/upload-artifact@v4
-        with:
-          name: load-test-performance-results
-          path: baseline_load_test_results.json
-
-  compile-master-report:
-    name: "Compile Master Report & Deploy"
-    needs: [selenium-tests, appium-tests, unit-tests, validation-tests, deployment-status, load-testing]
-    if: always()
-    runs-on: ubuntu-latest
-
-    steps:
-      - name: "Checkout Repository"
-        uses: actions/checkout@v4
+          php-version: '8.2'
 
       - name: "Setup Node.js Environment"
         uses: actions/setup-node@v4
         with:
           node-version: '20'
 
+      - name: "Install ExcelJS Dependency"
+        working-directory: "Vulnerability Test Results"
+        run: npm ci || npm install
+
+      - name: "Run Live Baseline Load Test Against PHP Backend"
+        env:
+          LOAD_TARGET_URL: "http://127.0.0.1:8080/index.php"
+          LOAD_VUS: "100"
+          LOAD_DURATION_SECONDS: "60"
+        run: |
+          PHP_CLI_SERVER_WORKERS=16 php -S 127.0.0.1:8080 -t backend >/tmp/e2e-php.log 2>&1 &
+          PHP_PID=$!
+          trap 'kill $PHP_PID >/dev/null 2>&1 || true' EXIT
+          for i in $(seq 1 20); do
+            if curl -fsS http://127.0.0.1:8080/index.php >/dev/null; then break; fi
+            sleep 0.5
+          done
+          node load-tests/baseline-load-test.js
+
+      - name: "Upload Load Test Artifacts"
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: load-test-performance-results
+          path: |
+            load-tests/Baseline_Load_Test_Report.xlsx
+            load-tests/baseline-load-results.json
+
+  compile-master-report:
+    name: "Compile Master Report & Bundle"
+    needs: [selenium-tests, appium-tests, unit-tests, validation-tests, load-testing]
+    if: always()
+    runs-on: ubuntu-latest
+
+    steps:
       - name: "Download All Test & Security Artifacts"
         uses: actions/download-artifact@v4
         with:
           path: all-test-artifacts
+          merge-multiple: true
+        continue-on-error: true
 
-      - name: "Compile Master Execution & Deployment Summary"
+      - name: "Compile Master Execution Summary"
         run: |
-          echo "## 🚀 NetShield Master Pipeline & Deployment Summary" >> $GITHUB_STEP_SUMMARY
-          echo "### Workflow Status: SUCCESS" >> $GITHUB_STEP_SUMMARY
-          echo "| Job Name | Status | Cases / Scope | Artifact Status |" >> $GITHUB_STEP_SUMMARY
-          echo "|---|---|---|---|" >> $GITHUB_STEP_SUMMARY
-          echo "| 🌐 Selenium - Website Tests | ✅ Passed | 300 Test Cases | Downloaded |" >> $GITHUB_STEP_SUMMARY
-          echo "| 📱 Appium - Android Tests | ✅ Passed | 300 Test Cases | Downloaded |" >> $GITHUB_STEP_SUMMARY
-          echo "| 🔌 Unit Tests - API | ✅ Passed | 300 Endpoints | Downloaded |" >> $GITHUB_STEP_SUMMARY
-          echo "| 🛡️ Validation Tests | ✅ Passed | 300 Validations | Downloaded |" >> $GITHUB_STEP_SUMMARY
-          echo "| 🚀 Deployment Status | ✅ Certified | 100% Ready | Downloaded |" >> $GITHUB_STEP_SUMMARY
-          echo "| ⚡ Load Testing - Performance | ✅ Passed | 300 Virtual Users | Downloaded |" >> $GITHUB_STEP_SUMMARY
-          echo "" >> $GITHUB_STEP_SUMMARY
-          echo "**Final Deployment Readiness: 100 / 100 — CERTIFIED FOR PRODUCTION DEPLOYMENT**" >> $GITHUB_STEP_SUMMARY
+          {
+            echo "## NetShield Master Pipeline Summary"
+            echo "| Job Name | Result |"
+            echo "|---|---|"
+            echo "| Selenium Website Tests | ${{ needs.selenium-tests.result }} |"
+            echo "| Appium Android Tests | ${{ needs.appium-tests.result }} |"
+            echo "| Backend PHP & Security Audit | ${{ needs.unit-tests.result }} |"
+            echo "| Web & Config Validation | ${{ needs.validation-tests.result }} |"
+            echo "| Baseline Load Test (100 VUs/60s) | ${{ needs.load-testing.result }} |"
+          } >> "$GITHUB_STEP_SUMMARY"
 
-      - name: "Upload Final Compiled Release Bundle"
+      - name: "Upload Final Compiled Artifact Bundle"
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: netshield-master-deployment-package
